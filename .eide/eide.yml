@@ -1,0 +1,242 @@
+version: "4.1"
+name: Russian_gas_meter
+type: ARM
+deviceName: null
+packDir: null
+srcDirs:
+  - v2.1/example/server
+  - v2.1/example/source
+  - v2.1/app
+  - v2.1/common
+  - v2.1/example/driver/src
+  - v2.1/example/mdk_startup
+virtualFolder:
+  name: <virtual_root>
+  files: []
+  folders: []
+dependenceList: []
+outDir: build
+miscInfo:
+  uid: 4b7872f7253306071a5bec5eb34becd6
+targets:
+  Debug:
+    cppPreprocessAttrs:
+      defineList:
+        - DEBUG_KEEP_SWD
+        - DEBUG_SKIP_CRC
+      incList:
+        - v2.1/example/source
+        - v2.1/example/driver
+        - v2.1/example/driver/inc
+        - v2.1/common
+        - v2.1/app
+        - v2.1/example/server
+        - ../../../../../../AppData/Local/Arm/Packs/ARM/CMSIS/5.9.0/CMSIS/Core/Include
+      libList: []
+    excludeList:
+      - v2.1/example/server/pana_umu_server_1.c
+      - v2.1/example/server/HC32L196_WZ_data.c
+    settings:
+      debugger: cortex-debug
+    toolchain: AC6
+    toolchainConfigMap:
+      AC5:
+        archExtensions: ""
+        cpuType: Cortex-M0+
+        floatingPointHardware: none
+        options:
+          version: 4
+          afterBuildTasks: []
+          asm-compiler: {}
+          beforeBuildTasks: []
+          c/cpp-compiler:
+            CXX_FLAGS: --diag_suppress=1 --diag_suppress=1295
+            C_FLAGS: --diag_suppress=1 --diag_suppress=1295
+            c99-mode: true
+            one-elf-section-per-function: true
+            optimization: level-0
+          global:
+            output-debug-info: enable
+            use-microLIB: true
+          linker:
+            $outputTaskExcludes:
+              - .bin
+            output-format: elf
+        scatterFilePath: <YOUR_SCATTER_FILE>.sct
+        storageLayout:
+          RAM:
+            - id: 1
+              isChecked: true
+              mem:
+                size: "0x8000"
+                startAddr: "0x20000000"
+              noInit: false
+              tag: IRAM
+          ROM:
+            - id: 1
+              isChecked: true
+              isStartup: true
+              mem:
+                size: "0x40000"
+                startAddr: "0x00000000"
+              tag: IROM
+        useCustomScatterFile: false
+      AC6:
+        archExtensions: ""
+        cpuType: Cortex-M0+
+        floatingPointHardware: none
+        options:
+          version: 3
+          afterBuildTasks: []
+          asm-compiler:
+            $use: asm-auto
+            misc-controls: ""
+          beforeBuildTasks: []
+          c/cpp-compiler:
+            language-c: c99
+            language-cpp: c++11
+            link-time-optimization: false
+            optimization: level-0
+            short-enums#wchar: true
+          global:
+            output-debug-info: enable
+            use-microLIB: true
+          linker:
+            $outputTaskExcludes:
+              - .bin
+            misc-controls: --diag_suppress=L6329 v2.1/example/MDK/HC32L17X.lib
+            output-format: elf
+        scatterFilePath: <YOUR_SCATTER_FILE>.sct
+        storageLayout:
+          RAM:
+            - id: 1
+              isChecked: true
+              mem:
+                size: "0x8000"
+                startAddr: "0x20000000"
+              noInit: false
+              tag: IRAM
+          ROM:
+            - id: 1
+              isChecked: true
+              isStartup: true
+              mem:
+                size: "0x40000"
+                startAddr: "0x00000000"
+              tag: IROM
+        useCustomScatterFile: false
+      GCC:
+        archExtensions: ""
+        cpuType: Cortex-M0+
+        floatingPointHardware: none
+        options:
+          version: 5
+          afterBuildTasks: []
+          asm-compiler:
+            ASM_FLAGS: ""
+          beforeBuildTasks: []
+          c/cpp-compiler:
+            CXX_FLAGS: ""
+            C_FLAGS: ""
+            language-c: c11
+            language-cpp: c++11
+            one-elf-section-per-data: true
+            one-elf-section-per-function: true
+            optimization: level-debug
+            warnings: all-warnings
+          global:
+            $float-abi-type: softfp
+            misc-control: ""
+            not-use-syscalls: true
+            output-debug-info: enable
+            use-newlib-nano: true
+          linker:
+            $outputTaskExcludes:
+              - .bin
+            LD_FLAGS: ""
+            LIB_FLAGS: v2.1/example/gcc_stubs/libhc32l17x_prebuilt.a -lm
+            output-format: elf
+            remove-unused-input-sections: true
+        scatterFilePath: .eide/hc32l176kata.lds
+        storageLayout:
+          RAM: []
+          ROM: []
+        useCustomScatterFile: true
+    uploadConfigMap:
+      JLink:
+        baseAddr: ""
+        bin: ""
+        cpuInfo:
+          cpuName: HC32L19x
+          vendor: HDSC
+        otherCmds: ""
+        proType: 1
+        speed: 4000
+    uploader: JLink
+  Release:
+    cppPreprocessAttrs:
+      defineList: []
+      incList:
+        - v2.1/example/source
+        - v2.1/example/driver
+        - v2.1/example/driver/inc
+        - v2.1/common
+        - v2.1/app
+        - v2.1/example/server
+        - C:/Users/Admin/AppData/Local/Arm/Packs/ARM/CMSIS/5.9.0/CMSIS/Core/Include
+      libList: []
+    excludeList:
+      - v2.1/example/server/pana_umu_server_1.c
+      - v2.1/example/server/HC32L196_WZ_data.c
+    settings:
+      debugger: cortex-debug
+    toolchain: GCC
+    toolchainConfigMap:
+      GCC:
+        archExtensions: ""
+        cpuType: Cortex-M0+
+        floatingPointHardware: none
+        options:
+          version: 5
+          afterBuildTasks: []
+          asm-compiler:
+            ASM_FLAGS: ""
+          beforeBuildTasks: []
+          c/cpp-compiler:
+            CXX_FLAGS: ""
+            C_FLAGS: ""
+            language-c: c11
+            language-cpp: c++11
+            one-elf-section-per-data: true
+            one-elf-section-per-function: true
+            optimization: level-fast
+            warnings: all-warnings
+          global:
+            $float-abi-type: softfp
+            misc-control: ""
+            not-use-syscalls: true
+            output-debug-info: enable
+            use-newlib-nano: true
+          linker:
+            $outputTaskExcludes:
+              - .bin
+            LD_FLAGS: ""
+            LIB_FLAGS: v2.1/example/gcc_stubs/libhc32l17x_prebuilt.a -lm
+            output-format: elf
+            remove-unused-input-sections: true
+        scatterFilePath: .eide/hc32l176kata.lds
+        storageLayout:
+          RAM: []
+          ROM: []
+        useCustomScatterFile: true
+    uploadConfigMap:
+      JLink:
+        baseAddr: ""
+        bin: ""
+        cpuInfo:
+          cpuName: HC32L196MCTA
+          vendor: HDSC
+        otherCmds: ""
+        proType: 1
+        speed: 4000
+    uploader: JLink

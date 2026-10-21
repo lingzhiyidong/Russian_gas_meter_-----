@@ -1,0 +1,118 @@
+{
+    // =========================================================================
+    //  HC32L176KATA 超声波燃气表 —— VS Code 调试配置（cortex-debug + J-Link）
+    // -------------------------------------------------------------------------
+    //  ⚠ 三个必须知道的约束：
+    //
+    //  1) 调试用的 executable 必须和"烧在芯片里的固件"是同一次构建，
+    //     否则符号地址对不上，断点会乱跳。cortex-debug 启动时会自动把
+    //     executable 烧进芯片，所以选哪个配置就等于烧哪个固件。
+    //
+    //  2) 固件在 userSys_Init() 第 ⑭ 步调用 cap_har_init()，里面
+    //     SWD_PinRemap(1) 会把 SWD 引脚复用成普通 IO 并关掉 SWD 时钟
+    //     （PA13 拿去给储能电容充电）。因此：
+    //       · 断点只能有效于 cap_har_init() 之前的代码
+    //       · 一旦 Continue 越过该点，调试会话就会失联（"CPU is not halted"）
+    //     想全程调试，需要把 cap_har_init() 里的 SWD_PinRemap(1) 注释掉，
+    //     或触发表盖开关（PF4 下降沿会调 SWD_PinRemap(2) 恢复 SWD）。
+    //
+    //  3) J-Link 每次连接都会复位并 halt 内核（connect-under-reset），
+    //     所以总能在 app 跑起来之前拿到控制权，可以正常下断点、单步。
+    // =========================================================================
+    "version": "0.2.0",
+    "configurations": [
+        {
+            // ---------------------------------------------------------------
+            // ① 日常推荐：用 EIDE 构建产物
+            //    必须指向 .axf —— 工程 toolchain 已切到 AC6(armclang)，EIDE 只输出
+            //    Russian_gas_meter.axf/.hex/.s19，**不再生成 .elf**。
+            //    （原先这里指向 build/Debug/Russian_gas_meter.elf，那是切 AC6 之前
+            //      GCC 时代留下的孤儿文件，从未随构建更新，导致"调试的固件和 EIDE
+            //      烧录的固件不是同一个"：符号表全错位。已修正并删除该残留。）
+            //    本配置没有配 preLaunchTask，**不会自动构建** ——
+            //    调试前请先手动执行 EIDE 的 build，否则可能下载到上一次的旧产物。
+            // ---------------------------------------------------------------
+            "name": "J-Link · EIDE 构建（日常）",
+            "type": "cortex-debug",
+            "request": "launch",
+            "servertype": "jlink",
+            "serverpath": "C:/Program Files/SEGGER/JLink_V944/JLinkGDBServerCL.exe",
+            "device": "HC32L196MCTA",
+            "interface": "swd",
+            // 注意：cortex-debug 的 J-Link 实现**不认 "speed" 属性**，速度只能通过
+            // serverArgs 传给 JLinkGDBServer（它内部固定拼 -device/-if/-port，
+            // 不加 -speed，默认跑 4000kHz）。
+            // 调试构建（保留 SWD）实测 4000 可用；正式固件（SWD 已关）才需要降到 1000。
+            "serverArgs": ["-speed", "4000"],
+
+
+            "armToolchainPath": "C:/Users/Admin/.eide/tools/gcc_arm/bin",
+
+            "cwd": "${workspaceFolder}",
+            "executable": "${workspaceFolder}/build/Debug/Russian_gas_meter.axf",
+            "svdFile": "${workspaceFolder}/v2.1/example/EWARM/hc32l17x.svd",
+
+            "runToEntryPoint": "main",
+            // 排障用：把 gdb 与 server 之间的所有往来都打到 DEBUG CONSOLE，
+            // 失败时能直接看到原因（定位完毕后可改回 "none"）
+            "showDevDebugOutput": "raw"
+        },
+        {
+            // ---------------------------------------------------------------
+            // ② 完整固件：用 Keil 的 axf（含 err_server/host_pc_ht_server 等
+            //    由 HC32L17X.lib 提供的模块，功能完整；EIDE 那版是空桩）
+            //    注意：没有 preLaunchTask，需要先在 Keil 里编译或在命令行跑
+            //      UV4.exe -b v2.1\example\MDK\HC32L17X.uvprojx -j0 -o build\keil_build.log
+            // ---------------------------------------------------------------
+            "name": "J-Link · Keil 构建（完整固件）",
+            "type": "cortex-debug",
+            "request": "launch",
+            "servertype": "jlink",
+            "serverpath": "C:/Program Files/SEGGER/JLink_V944/JLinkGDBServerCL.exe",
+            "device": "HC32L196MCTA",
+            "interface": "swd",
+            // ⚠ 实测：4000 kHz 时 GDB Server 连不上目标（报 "Could not connect to target"），
+            //    降到 1000 kHz 才能连上。原因是固件把 SWD 引脚复用成 GPIO 后信号质量变差。
+            "serverArgs": ["-speed", "1000"],
+
+
+            "armToolchainPath": "C:/Users/Admin/.eide/tools/gcc_arm/bin",
+
+            "cwd": "${workspaceFolder}",
+            "executable": "${workspaceFolder}/v2.1/example/MDK/output/release/Russia_USM_Direct_UZ.axf",
+            "svdFile": "${workspaceFolder}/v2.1/example/EWARM/hc32l17x.svd",
+
+            "runToEntryPoint": "main",
+            "showDevDebugOutput": "none"
+        },
+        {
+            // ---------------------------------------------------------------
+            // ③ 附加调试：不重新烧录、不改动运行中的程序
+            //    只在 SWD 还活着的时候有效（复位后未跑过 cap_har_init），
+            //    或者触发表盖开关恢复 SWD 之后使用
+            //    executable 只用于取符号、不会下载：这里指向 EIDE(AC6) 产物，
+            //    所以"用 EIDE 烧过片的板子"要用本配置。若板子里是 Keil 烧的
+            //    release 固件，请改用配置 ②（符号必须与芯片里的固件一致）。
+            // ---------------------------------------------------------------
+            "name": "J-Link · Attach（不烧录）",
+            "type": "cortex-debug",
+            "request": "attach",
+            "servertype": "jlink",
+            "serverpath": "C:/Program Files/SEGGER/JLink_V944/JLinkGDBServerCL.exe",
+            "device": "HC32L196MCTA",
+            "interface": "swd",
+            // ⚠ 实测：4000 kHz 时 GDB Server 连不上目标（报 "Could not connect to target"），
+            //    降到 1000 kHz 才能连上。原因是固件把 SWD 引脚复用成 GPIO 后信号质量变差。
+            "serverArgs": ["-speed", "1000"],
+
+
+            "armToolchainPath": "C:/Users/Admin/.eide/tools/gcc_arm/bin",
+
+            "cwd": "${workspaceFolder}",
+            "executable": "${workspaceFolder}/build/Debug/Russian_gas_meter.axf",
+            "svdFile": "${workspaceFolder}/v2.1/example/EWARM/hc32l17x.svd",
+
+            "showDevDebugOutput": "none"
+        }
+    ]
+}
