@@ -7,89 +7,24 @@
 #define BITMAPDPMASK    0xFE
 #define LCDPageNum      21
 
-/*==============================================================================
- * LCD 调试旋钮
- *------------------------------------------------------------------------------
- * ★ 两条由官方 DDL 例程（example/lcd/lcd_mode）确认的铁律：
- *   1) POEN0/POEN1 是【低电平有效】：某位写 0 = 使能该 SEG/COM 输出，写 1 = 关闭。
- *      例程 LcdSegCom.u32Seg0_31 = 0xffffff00 的注释就是"开启SEG0~SEG7"。
- *   2) POEN0 的 bit n 就对应 SEGn（非倒序）。
- *   另：POEN1 中 Seg44..47 = bit13..16，Com0_3 = bit21..24。
- *
- * 芯片真实 SEG 绑定（官方例程 + 原理图 左列 一致）：
- *   SEG0=PA8  SEG1=PC9  SEG2=PC8  SEG3=PC7  SEG4=PC6  SEG5=PB15 SEG6=PB14 SEG7=PB13
- * 原理图红列是【玻璃段号】，与芯片 SEG 号是反序/乱序关系，两者不要混！
- *
- *------------------------------------------------------------------------------
- * LCD_PIN_MAP   引脚表
- *   0 = 旧 25 脚（PA2~PA12/PB0~PB2/PB12~PB15/PC2~PC8，缺 PC9 和 PD8~PD11）
- *   1 = 26 脚（与原理图一致，推荐）
- *   2 = 全部 GPIO 置模拟（纯诊断）
- *
- * LCD_SEG_POEN0 POEN0 原始值（低有效）
- *   0 = 0xFCC00600  等效开 SEG0~8、SEG11~21（旧工程值）
- *   1 = 0x003FFFFF  【错误】实际只开 SEG22~31，玻璃一条也不亮 -> 变暗
- *   2 = 0xFFFFFFFF  全关（诊断基线）
- *   3 = 0xFFF00600  【正确】开 SEG0~8、SEG11~19，即玻璃实际连接的 18 条
- *
- * LCD_SEG_POEN1 POEN1 原始值（低有效）
- *   0 = 0xFE1FFFFF  只开 COM0~3，SEG32~51 全关（旧工程值 -> PD8~PD11 四段恒黑）
- *   1 = 0xFE1E1FFF  【正确】开 COM0~3 + SEG44~47（PD8~PD11 那 4 段）
- *
- * LCD_FULL_ON   1 = 调用 Lcd_FullDisp() 全段点亮
- *============================================================================*/
-#define LCD_PIN_MAP      1
-#define LCD_SEG_POEN0    3
-#define LCD_SEG_POEN1    1
-/* 第二组 LCD RAM 的起始行号：RAM(本值+COM) 对应物理 SEG32~63。
- * 16 个 RAM 字按 RAM0~7=COM0~7 的 SEG0~31、RAM8~15=COM0~7 的 SEG32~63 排布，
- * 4 COM 时高组即 RAM8~RAM11。若 PD8~PD11 那 4 段实测仍不亮，把这里改成 4 再试。 */
-#define LCD_HIBANK_BASE  8
-#define LCD_FULL_ON      0
-
 Display_TypeDef DisplayRAM[4] ={
 	{0},{0},{0},{0}
 };
 uint32_t UnDisplayRAM[4] ={0,0,0,0};
 
-/*==============================================================================
- * LCD 玻璃屏 SEG / COM 引脚对应关系（改映射时只需要改这一处 + 下面的 POEN0 掩码）
- *------------------------------------------------------------------------------
- * 【当前使用：本板实际映射】
- *   SEG0  - SEG3   : PA4  PA5  PA6  PA7
- *   SEG4  - SEG5   : PC4  PC5
- *   SEG6  - SEG8   : PB0  PB1  PB2
- *   SEG9  - SEG12  : PB12 PB13 PB14 PB15
- *   SEG13 - SEG16  : PD8  PD9  PD10 PD11
- *   SEG17 - SEG20  : PC6  PC7  PC8  PC9
- *   SEG21          : PA8
- *   COM0  - COM3   : PA9  PA10 PA11 PA12      (1/4 duty，4 条公共端)
- *   => 22 路 SEG + 4 路 COM，共 26 个引脚
- *   使能掩码：由 LCD_SEG_POEN0 / LCD_SEG_POEN1 决定（见文件顶部旋钮，低电平有效）
- *
- *------------------------------------------------------------------------------
- * 【旧对应关系（保留备查，已停用）】
- *   来源：华大 SDK 板级头 board_stkhc32l17x.h（实为 HC32L136 移植遗留）
- *   COM0 = PA9    COM1 = PA10   COM2 = PA11   COM3 = PA12
- *   SEG0 = PA8    SEG1 = PC9    SEG2 = PC8    SEG3 = PC7
- *   SEG4 = PC6    SEG5 = PB15   SEG6 = PB14   SEG7 = PB13
- *   另有一批只设为模拟模式、未使能段码的脚：
- *       PA2~PA7、PB0~PB2、PB12、PC2~PC5
- *   旧使能掩码 0xFCC00600 = 只开 SEG9/10/22/23/26/27/28/29/30/31（仅 10 路）
- *
- *   注：旧映射的模拟脚列表里含 PC2/PC3，与阀门 A 相（VALVE_INA1/INA2）冲突；
- *       改用新映射后 PC2/PC3 不再属于 LCD，该冲突已消除。
- *============================================================================*/
-
-//初始化外部GPIO引脚（LCD 的 SEG / COM 全部设为模拟模式）
+//初始化外部GPIO引脚
 void App_lcdGpio(void)
 {
     Sysctrl_SetPeripheralGate(SysctrlPeripheralGpio,TRUE);  ///< 开启GPIO时钟
 
-#if (LCD_PIN_MAP == 0)
-    /* ---- 旧 25 脚：PA2~PA12 / PB0~PB2 / PB12~PB15 / PC2~PC8 ---- */
-    Gpio_SetAnalogMode(GpioPortA, GpioPin2);
-    Gpio_SetAnalogMode(GpioPortA, GpioPin3);
+    /* 本板 LCD 引脚（依据原理图：左列=芯片 SEG 号，红列=玻璃段号）
+     *   芯片 SEG0 =PA8    SEG1 =PC9    SEG2 =PC8    SEG3 =PC7
+     *   芯片 SEG4 =PC6    SEG5 =PB15   SEG6 =PB14   SEG7 =PB13
+     *   芯片 SEG8 =PB12   SEG11=PB2    SEG12=PB1    SEG13=PB0
+     *   芯片 SEG14=PC5    SEG15=PC4    SEG16=PA7    SEG17=PA6
+     *   芯片 SEG18=PA5    SEG19=PA4    SEG44~47=PD11~PD8
+     *   COM0~COM3 = PA9~PA12
+     * 下面把 22 个 SEG 脚 + 4 个 COM 脚全部设为模拟模式。 */
     Gpio_SetAnalogMode(GpioPortA, GpioPin4);
     Gpio_SetAnalogMode(GpioPortA, GpioPin5);
     Gpio_SetAnalogMode(GpioPortA, GpioPin6);
@@ -99,70 +34,26 @@ void App_lcdGpio(void)
     Gpio_SetAnalogMode(GpioPortA, GpioPin10);
     Gpio_SetAnalogMode(GpioPortA, GpioPin11);
     Gpio_SetAnalogMode(GpioPortA, GpioPin12);
-    Gpio_SetAnalogMode(GpioPortB, GpioPin0);
-    Gpio_SetAnalogMode(GpioPortB, GpioPin1);
-    Gpio_SetAnalogMode(GpioPortB, GpioPin2);
-    Gpio_SetAnalogMode(GpioPortB, GpioPin12);
-    Gpio_SetAnalogMode(GpioPortB, GpioPin13);
-    Gpio_SetAnalogMode(GpioPortB, GpioPin14);
-    Gpio_SetAnalogMode(GpioPortB, GpioPin15);
-    Gpio_SetAnalogMode(GpioPortC, GpioPin2);
-    Gpio_SetAnalogMode(GpioPortC, GpioPin3);
-    Gpio_SetAnalogMode(GpioPortC, GpioPin4);
-    Gpio_SetAnalogMode(GpioPortC, GpioPin5);
-    Gpio_SetAnalogMode(GpioPortC, GpioPin6);
-    Gpio_SetAnalogMode(GpioPortC, GpioPin7);
-    Gpio_SetAnalogMode(GpioPortC, GpioPin8);
 
-#elif (LCD_PIN_MAP == 1)
-    /* ---- 新 26 脚 ---- */
-    /* SEG0~SEG3 : PA4~PA7 */
-    Gpio_SetAnalogMode(GpioPortA, GpioPin4);
-    Gpio_SetAnalogMode(GpioPortA, GpioPin5);
-    Gpio_SetAnalogMode(GpioPortA, GpioPin6);
-    Gpio_SetAnalogMode(GpioPortA, GpioPin7);
-    /* SEG4~SEG5 : PC4~PC5 */
-    Gpio_SetAnalogMode(GpioPortC, GpioPin4);
-    Gpio_SetAnalogMode(GpioPortC, GpioPin5);
-    /* SEG6~SEG8 : PB0~PB2 */
     Gpio_SetAnalogMode(GpioPortB, GpioPin0);
     Gpio_SetAnalogMode(GpioPortB, GpioPin1);
     Gpio_SetAnalogMode(GpioPortB, GpioPin2);
-    /* SEG9~SEG12 : PB12~PB15 */
     Gpio_SetAnalogMode(GpioPortB, GpioPin12);
     Gpio_SetAnalogMode(GpioPortB, GpioPin13);
     Gpio_SetAnalogMode(GpioPortB, GpioPin14);
     Gpio_SetAnalogMode(GpioPortB, GpioPin15);
-    /* SEG13~SEG16 : PD8~PD11 */
-    Gpio_SetAnalogMode(GpioPortD, GpioPin8);
-    Gpio_SetAnalogMode(GpioPortD, GpioPin9);
-    Gpio_SetAnalogMode(GpioPortD, GpioPin10);
-    Gpio_SetAnalogMode(GpioPortD, GpioPin11);
-    /* SEG17~SEG20 : PC6~PC9 */
+
+    Gpio_SetAnalogMode(GpioPortC, GpioPin4);
+    Gpio_SetAnalogMode(GpioPortC, GpioPin5);
     Gpio_SetAnalogMode(GpioPortC, GpioPin6);
     Gpio_SetAnalogMode(GpioPortC, GpioPin7);
     Gpio_SetAnalogMode(GpioPortC, GpioPin8);
     Gpio_SetAnalogMode(GpioPortC, GpioPin9);
-    /* SEG21 : PA8 */
-    Gpio_SetAnalogMode(GpioPortA, GpioPin8);
-    /* COM0~COM3 : PA9~PA12 */
-    Gpio_SetAnalogMode(GpioPortA, GpioPin9);
-    Gpio_SetAnalogMode(GpioPortA, GpioPin10);
-    Gpio_SetAnalogMode(GpioPortA, GpioPin11);
-    Gpio_SetAnalogMode(GpioPortA, GpioPin12);
 
-#else
-    /* ---- 全部 GPIO 置模拟（纯诊断，会破坏阀门/I2C/RS485 等）---- */
-    {
-        uint8_t port;
-        uint8_t pin;
-        for (port = 0; port < 4u; port++) {
-            for (pin = 0; pin < 16u; pin++) {
-                Gpio_SetAnalogMode((en_gpio_port_t)((uint16_t)port * 0x40u), (en_gpio_pin_t)pin);
-            }
-        }
-    }
-#endif
+    Gpio_SetAnalogMode(GpioPortD, GpioPin8);
+    Gpio_SetAnalogMode(GpioPortD, GpioPin9);
+    Gpio_SetAnalogMode(GpioPortD, GpioPin10);
+    Gpio_SetAnalogMode(GpioPortD, GpioPin11);
 }
 /*****************************************************************************
 *** HC32L136 LCD外设初始化配置函数
@@ -175,29 +66,13 @@ void LcdGlassCfg(void)
     stc_lcd_cfg_t stcLCDcfg;
     stc_lcd_segcom_t	LcdSegCom;
 
-#if (LCD_SEG_POEN0 == 0)
-    /* 旧工程值：等效开 SEG0~8、SEG11~21 */
-    LcdSegCom.u32Seg0_31 =0xFCC00600;
-#elif (LCD_SEG_POEN0 == 1)
-    /* 错误值：实际只开 SEG22~31，玻璃全部不亮 */
-    LcdSegCom.u32Seg0_31 =0x003FFFFF;
-#elif (LCD_SEG_POEN0 == 2)
-    LcdSegCom.u32Seg0_31 =0xFFFFFFFF;
-#else
-    /* 正确值：开 SEG0~8、SEG11~19（玻璃实际连接的 18 条，低有效） */
-    LcdSegCom.u32Seg0_31 =0xFFF00600;
-#endif
-
-#if (LCD_SEG_POEN1 == 0)
-    /* 旧工程值：只开 COM0~3，SEG32~51 全关 -> PD8~PD11 那 4 段恒黑 */
-    LcdSegCom.stc_seg32_51_com0_8_t.seg32_51_com0_8 =0xFE1FFFFF;
-#else
-    /* 正确值：开 COM0~3 + SEG44~47（低有效） */
-    LcdSegCom.stc_seg32_51_com0_8_t.seg32_51_com0_8 =0xFE1E1FFF;
-#endif
+    /* POEN0/POEN1 均为低电平有效（某位写 0 = 使能该 SEG/COM 输出）。
+     * 本板玻璃只连接物理 SEG0~8、SEG11~19、SEG44~47，共 22 条段线。 */
+    LcdSegCom.u32Seg0_31 =0xFFF00600;                            /* 使能 物理SEG0~8、SEG11~19 */
+    LcdSegCom.stc_seg32_51_com0_8_t.seg32_51_com0_8 =0xFE1E1FFF; /* 使能 COM0~3 + 物理SEG44~47 */
     Lcd_SetSegCom(&LcdSegCom);                                      ///< LCD COMSEG端口配置
 
-    stcLCDcfg.LcdBiasSrc =	LcdInResMidPower ; //内部电阻分压，中功耗（已试 HighPower+4k，现象无任何变化 => 不是驱动能力问题）
+    stcLCDcfg.LcdBiasSrc =	LcdInResMidPower ; //内部电阻分压
     stcLCDcfg.LcdDuty    = LcdDuty4;
     stcLCDcfg.LcdBias		 = LcdBias3;
     stcLCDcfg.LcdCpClk	 = LcdClk2k;
@@ -209,12 +84,9 @@ void LcdGlassCfg(void)
     Lcd_Init(&stcLCDcfg);
 
 
-    #if (LCD_FULL_ON)
-    Lcd_FullDisp();              ///< 诊断：全段点亮
-#else
     Lcd_ClearDisp();             ///< 清屏
-#endif
-	// Lcd_FullDisp();
+
+//	Lcd_FullDisp();
 //0 1 2 3 4 5 6 7 8 11 12 13 14 15 16 17 18 19 20 21 24 25
 }
 
@@ -328,20 +200,20 @@ const Bitmap_TypeDef BitmapType0Tbl[DECODE_TAB_NUM] =
     //End of Generation
 };
 /*==============================================================================
- * 逻辑段(0~21) -> 物理 SEG 号 映射表（依据原理图重写，覆盖预编译库里的同名实现）
+ * 玻璃逻辑段(0~21) -> 芯片物理 SEG 号 映射表
  *------------------------------------------------------------------------------
- * 原理图左列 = 芯片 SEG 号，红列 = 玻璃段号，对应关系为：
- *   玻璃段  0.. 8 -> 芯片 SEG 19,18,17,16,15,14,13,12,11   (PA4~PA7,PC4,PC5,PB0~PB2 反序)
- *   玻璃段  9..12 -> 芯片 SEG  8, 7, 6, 5                    (PB12~PB15)
- *   玻璃段 13..16 -> 芯片 SEG 47,46,45,44                    (PD8~PD11，第二组 RAM)
- *   玻璃段 17..21 -> 芯片 SEG  4, 3, 2, 1, 0                 (PC6~PC9,PA8)
+ * 依据原理图（左列=芯片 SEG 号，红列=玻璃段号）：
+ *   玻璃段  0.. 8 -> 芯片 SEG 19,18,17,16,15,14,13,12,11
+ *   玻璃段  9..12 -> 芯片 SEG  8, 7, 6, 5
+ *   玻璃段 13..16 -> 芯片 SEG 47,46,45,44   (PD8~PD11，位于第二组 RAM)
+ *   玻璃段 17..21 -> 芯片 SEG  4, 3, 2, 1, 0
  *
  * 软件内部统一用"逻辑段号"0~21：数码管 p 占逻辑段 2p+1、2p+2（与 RegWrite 位移一致），
- * 图标/单位/冒号也都在 0~21 范围内。最后由下面两个函数换算成物理 SEG 位，
+ * 图标/单位/冒号也都在 0~21 范围内。下面两个函数把逻辑段换算成物理 SEG 位，
  * 分别落到 POEN0 组(RAM0~3) 和 POEN1 组(RAM8~11)。
  *
- * 注：库 HC32L17X.lib 的 lcd_har_bin.o 里那份原实现是给旧板用的
- *     （0~8->0~8、9~19->11~21、20->24、21->25），本板必须用下面这份。
+ * 注：该实现覆盖了预编译库 HC32L17X.lib 里 lcd_har_bin.o 的同名函数
+ *     （库里那份是给旧板用的：0~8->0~8、9~19->11~21、20->24、21->25）。
  *============================================================================*/
 static const uint8_t s_lcdSegMap[22] =
 {
@@ -370,7 +242,7 @@ uint32_t LCD_Port_LCDRAM(uint32_t value)
     return out;
 }
 
-/* 高组：物理 SEG32~63 -> 写入 RAM(LCD_HIBANK_BASE + COM) */
+/* 高组：物理 SEG32~63 -> 写入 RAM(8 + COM) */
 uint32_t LCD_Port_LCDRAM_HI(uint32_t value)
 {
     uint32_t out = 0u;
@@ -507,10 +379,10 @@ void LCD_GLASS_DisplayRefresh(char *value,uint8_t len,BitFie *bitFie)
 		    RegWrite(value,len);
 
     /* 逻辑段 -> 物理 SEG 的换算在 LCD_Port_LCDRAM / LCD_Port_LCDRAM_HI 里完成。
-     * 这里必须同时写两组 RAM：
-     *   RAM0~RAM3   = COM0~COM3 的物理 SEG0~31
-     *   RAM8~RAM11  = COM0~COM3 的物理 SEG32~63
-     * 本板玻璃有 4 段接在物理 SEG44~47（PD8~PD11），只写低组的话这 4 段永远无数据。 */
+     * 必须同时写两组 RAM：
+     *   RAM0~RAM3  = COM0~COM3 的物理 SEG0~31
+     *   RAM8~RAM11 = COM0~COM3 的物理 SEG32~63
+     * 本板有 4 段接在物理 SEG44~47（PD8~PD11），只写低组的话这 4 段永远无数据。 */
     for (uint8_t i = 0u; i < 4u; i++)
     {
         uint32_t logical;
@@ -525,8 +397,8 @@ void LCD_GLASS_DisplayRefresh(char *value,uint8_t len,BitFie *bitFie)
 
         DisplayRAM[i].u32 = LCD_Port_LCDRAM(logical);
 
-        Lcd_WriteRam(i,                                 DisplayRAM[i].u32);
-        Lcd_WriteRam((uint8_t)(LCD_HIBANK_BASE + i),    LCD_Port_LCDRAM_HI(logical));
+        Lcd_WriteRam(i,  DisplayRAM[i].u32);
+        Lcd_WriteRam((uint8_t)(8u + i), LCD_Port_LCDRAM_HI(logical));
     }
 }
 

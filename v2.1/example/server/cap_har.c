@@ -13,11 +13,6 @@ void capDn(void) //关闭电容充电
 
 void cap_har_init(void)
 {
-#ifndef DEBUG_KEEP_SWD
-    /* 调试构建（定义了 DEBUG_KEEP_SWD）时跳过下面整段：
-     *   SWD_PinRemap(1) 会把 PA13/PA14 从 SWD 功能切成普通 IO，
-     *   PA13 随后还被配成推挽输出给储能电容充电 —— 两者都会让 SWD 失效，
-     *   导致 J-Link / GDB Server 断线。正式构建行为完全不变。 */
 	SWD_PinRemap(1);
 	Sysctrl_SetPeripheralGate(SysctrlPeripheralGpio,TRUE);  ///< 使能GPIO时钟	
   stc_gpio_cfg_t stcGpioCfg;
@@ -30,7 +25,6 @@ void cap_har_init(void)
 		stcGpioCfg.enOD = GpioOdDisable;
     Gpio_Init(GpioPortA,GpioPin13, &stcGpioCfg);	
 	capDn();
-#endif /* DEBUG_KEEP_SWD */
 }
 
 

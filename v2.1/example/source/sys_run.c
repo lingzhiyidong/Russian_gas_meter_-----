@@ -200,51 +200,6 @@ static CommandEntry NMode[]=
 };
 
 #define RUN_MAX_VAL   14
-/*==============================================================================
- * 按键直接驱动阀门（调试/测试用，正式固件请把 VALVE_KEY_TEST_EN 置 0）
- *
- *   按住按键约 3 秒 -> 切换一次 开阀/关阀
- *
- *   为什么用轮询而不是原来的中断回调：
- *     PF7 下降沿中断只做三件事——清 rrn_t.key_time、置 key_flag、调用 s_key_cb()；
- *     而 s_key_cb 由 callbackInit() 注册，该函数在 HC32L17X.lib 里，本工程源码缺失，
- *     所以按键事件传不到应用层。getKeyFlag() 只依赖 key_flag 与 rrn_t.key_time，
- *     不依赖那个回调，因此可以安全地在主循环里轮询。
- *
- *   休眠时也能响应：LPTIM0 的 50ms 中断会把主循环唤醒，
- *   rrn_t.key_time 每 50ms +1，所以阈值单位是 50ms。
- *============================================================================*/
-#define VALVE_KEY_TEST_EN      0      /* 1=启用按键开关阀测试  0=关闭（正式固件请置0） */
-#define KEY_VALVE_TRIG_UNIT    3      /* 触发阈值：单位为【秒】（key_time 在 time_har.c 的 minJs>=20 分频后才自增，1 单位=1 秒），3 = 按住 3 秒 */
-
-#if (VALVE_KEY_TEST_EN)
-static void cmd_keyValveTest(void)
-{
-    static uint8_t keyDone = 0;       /* 本次按下是否已触发过，防重复 */
-    uint8_t keyHold = 0;
-
-    if (getKeyFlag(&keyHold) == 0)    /* 未按下 / 已松开 */
-    {
-        keyDone = 0;
-        return;
-    }
-
-    if ((keyDone == 0) && (keyHold >= KEY_VALVE_TRIG_UNIT))
-    {
-        keyDone = 1;
-        /* 当前是关阀(0x22)则开阀，否则关阀 */
-        if (valveSt.valveState.valve_state == 0x22)
-        {
-            ValveCtrl(0);             /* 开阀 */
-        }
-        else
-        {
-            ValveCtrl(1);             /* 关阀 */
-        }
-        lcdPageSwitch(1);             /* 切回主显示页 */
-    }
-}
-#endif
 /*------------------------------------------------------------------------*/
 void NormalMode(void)
 {
@@ -257,9 +212,6 @@ void NormalMode(void)
 	}
 	checkStatus();
 	if(rst.Prod==1) cmd_runPara_EN();
-#if (VALVE_KEY_TEST_EN)
-	cmd_keyValveTest();               /* 按键长按 3 秒切换开/关阀 */
-#endif
 	if(rst.enBit.sysComm==0)
 	{
 			Lpm_GotoDeepSleep(false);
