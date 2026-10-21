@@ -1,4 +1,16 @@
 #include "sysinit.h"
+#include "valve_server.h"
+
+/*==============================================================================
+ * 阀门自动测试（台架专用）
+ *------------------------------------------------------------------------------
+ * 上电初始化完成后自动执行一次「开阀 → 保持 → 关阀」。
+ * 完全不依赖：按键、LPTIM0 的 50ms 时基、32.768kHz 晶振、SWD 调试器。
+ * 用于确认阀门电气/机械本体是否正常。
+ *   正式固件请把 VALVE_BOOT_TEST_EN 置 0。
+ *============================================================================*/
+#define VALVE_BOOT_TEST_EN        1     /* 1 = 上电自动跑一次阀门开/关测试 */
+#define VALVE_BOOT_TEST_HOLD_MS   3000  /* 开阀到位后保持多久再关阀(ms) */
 #include "sys_run.h"
 #include "sq_board_har.h"
 #include "time_har.h"
@@ -146,6 +158,16 @@ void userSys_Init(void)
 				Lpm_GotoDeepSleep(true);
 			}
 	}
-#endif /* DEBUG_SKIP_CRC */	
+#endif /* DEBUG_SKIP_CRC */
+
+#if (VALVE_BOOT_TEST_EN)
+    /* ---- 阀门自动测试：开阀 -> 保持 -> 关阀（每步之间喂狗，避免 WDT 复位）---- */
+    ValveCtrl(0);                    /* 开阀，内部阻塞约 1.2 秒 */
+    Wdt_Feed();
+    delay1ms(VALVE_BOOT_TEST_HOLD_MS);
+    Wdt_Feed();
+    ValveCtrl(1);                    /* 关阀，内部阻塞约 1.2 秒 */
+    Wdt_Feed();
+#endif /* VALVE_BOOT_TEST_EN */	
 	
 }
