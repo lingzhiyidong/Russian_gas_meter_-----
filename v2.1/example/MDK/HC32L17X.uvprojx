@@ -386,19 +386,19 @@
           <GroupName>common</GroupName>
           <Files>
             <File>
-              <FileName>startup_hc32l17x.s</FileName>
+              <FileName>startup_hc32l19x.s</FileName>
               <FileType>2</FileType>
-              <FilePath>.\startup_hc32l17x.s</FilePath>
+              <FilePath>..\mdk_startup\startup_hc32l19x.s</FilePath>
             </File>
             <File>
-              <FileName>system_hc32l17x.c</FileName>
+              <FileName>system_hc32l19x.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\common\system_hc32l17x.c</FilePath>
+              <FilePath>..\..\common\system_hc32l19x.c</FilePath>
             </File>
             <File>
-              <FileName>interrupts_hc32l17x.c</FileName>
+              <FileName>interrupts_hc32l19x.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\common\interrupts_hc32l17x.c</FilePath>
+              <FilePath>..\..\common\interrupts_hc32l19x.c</FilePath>
             </File>
           </Files>
         </Group>
