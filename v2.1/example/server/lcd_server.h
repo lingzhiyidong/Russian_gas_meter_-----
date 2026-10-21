@@ -4,7 +4,18 @@
 #include "ddl.h"
 #include "lcd_har.h"
 
+/* ===========================================================================
+ * 文件：lcd_server.h
+ * 作用：LCD 显示业务层 —— 提示信息码、生产检测显示码、图标枚举、页面枚举、
+ *       显示数据结构 lcd_disp，以及刷页/显示错误/生产检测显示等接口。
+ * 显示链路：业务改 lcd_disp（页面号/数值/图标位）→ LCD_DisplayMeterPage(&lcd_disp)
+ *           → 各页面函数把内容摆成 BitFie 点阵 → LCD_Show() → LCD_GLASS_DisplayRefresh()
+ *           → 写硬件 LCD RAM → 玻璃显示。
+ * =========================================================================*/
+
 /* ============ 掩码定义 ============ */
+/* lcd_disp.info_bits（32 位提示位）的各位掩码：哪一位置起，lcd_err_code_play()
+ * 就按 1<<n 查表显示对应提示/错误码。位序与下面 Info_Code 枚举一致。 */
 #define INFO_BIT_LOW_BAT          (1UL << 0)   /* INFO_00  电池低电           */
 #define INFO_BIT_NO_SIGNAL        (1UL << 1)   /* INFO_01  搜不到信号         */
 #define INFO_BIT_NO_ACK           (1UL << 2)   /* INFO_02  数据没应答         */
@@ -32,6 +43,8 @@
 #define INFO_BIT_LED_OFF          (1UL << 24)  /* INFO_18  LED-OFF            */
 
 // 信息码枚举定义
+/* 提示信息码：写入 lcd_disp.info_bits（按位），lcd_err_play()/lcd_err_code_play()
+ * 按码显示对应文字。注释里的 "Err---xx" 是对外公布的错误编号。 */
 typedef enum
 {
     INFO_00 = 0,    // 00：电池低电
@@ -62,6 +75,12 @@ typedef enum
 } Info_Code;
 
 //生产测试
+/* **生产检测**时 LCD 显示的 8 字符内容码。
+ * 具体文字由 lcd_server.c 的 Prod_Info_GetString() 给出：
+ *   00 "PASS  "  19 "b1_Error"  20 "b2_Error"  21 "E_Error"
+ *   22 "88888888"（全显）  23 "--------"（全横杠）  24 "CrC_Err "（CRC 校验失败）
+ * 01~18 是逐项参数自检（阀门状态/型号/IP/ID/压力补偿/失联天数/各关阀配置/
+ * 近一年累积量/冻结数据/阀门数据/存储索引/APN）。 */
 typedef enum
 {
   Prod_INFO_00 = 0,// PASS
@@ -84,14 +103,16 @@ typedef enum
 	Prod_INFO_17,	//	存储索引读取
 	Prod_INFO_18,    //	读取APN
 	
-	Prod_INFO_19,    // b1 Error
-	Prod_INFO_20,    // b2 Error
-	Prod_INFO_21,    // EEP Error	
-	Prod_INFO_22,    // 全显示
-	Prod_INFO_23,    // 全横杠
-	Prod_INFO_24,    // CRC_ERR
+	Prod_INFO_19,    // b1 Error（外电池电压不在 3.20~4.20V）
+	Prod_INFO_20,    // b2 Error（内电池电压不在 3.20~4.20V）
+	Prod_INFO_21,    // EEP Error（EEPROM 恢复出厂失败）
+	Prod_INFO_22,    // 全显示（所有图标 + 88888888）
+	Prod_INFO_23,    // 全横杠（"--------"，生产检测模式启动标志）
+	Prod_INFO_24,    // CRC_ERR（固件完整性校验失败）
 } PROD_Info_Code;
 
+/* LCD 图标枚举：每个值对应 lcd_server.c 里 UnitInfo[] 映射表的一项
+ * （UnitInfo[] 给出该图标所在 COM 号与位位置），用于 Disp_ShowIcon() */
 typedef enum
 {
     LCD_ICON_REMAIN    = 0U,   // 余量、余额
@@ -133,6 +154,8 @@ typedef enum
 
 
 //显示模式
+/* **LCD 页面枚举**（按键翻页顺序就是这个顺序，共 13 页循环）
+ * 主循环/按键调用 Lcd_play_t(1) 时 lcdPy++，到 NUM 就回绕到 0。 */
 typedef enum 
 {
 	TEMPERATURE           = 0,		//累积量
@@ -140,28 +163,30 @@ typedef enum
 	LCD_BAL								,		//余额
 	LCD_PRICE							,		//单价
 	TEMP  					  		,		//温度
-	VOLTAGEMV							,		//外电池电压
-	VOLTAGEMV2						,		//内电池电压	
+	VOLTAGEMV							,		//外电池电压（LCD 上显示 "bat1 xxx"）
+	VOLTAGEMV2						,		//内电池电压（LCD 上显示 "bat2 xxx"）
 	METERID 							,		//表号
 	METERID2 							,		//表号2
 	WAREVER								,		//型号版本号
 	LCD_DATE							,		//日期
 	LCD_TIME							,		//时间
 	LCD_CRC								,		//crc16校验值
-	NUM										,		//最大值
+	NUM										,		//最大值（页面总数）
 }LCDPageList_TypeDef;
 
 // LCD 显示数据结构体 (仪表专用)
+/* 整屏显示数据（全局实例 lcd_disp，.bss 段，52 字节）
+ * 业务层只改这里的字段，刷页时 LCD_DisplayMeterPage() 负责把它翻译成点阵。 */
 typedef struct {
-		LCDPageList_TypeDef lcdPy;	//模式
+		LCDPageList_TypeDef lcdPy;	//模式    /* 当前显示哪一页（键 Lcd_play_t 翻页） */
     // 工况类型
-		char ID[15];//表号
-		uint16_t bal;			//余额
-		uint8_t batNum;//电池选项 1=外电，2=内电
-		uint8_t idNum;	//表号页 0=第一页，1=第二页
-		BitFie bitFie; //标志现实
-		uint8_t lcd_time[6];
-		uint32_t  info_bits; //错误码显示位
+		char ID[15];//表号                    /* 表号字符串（分两页显示，每页 7 位） */
+		uint16_t bal;			//余额            /* 余额值（当前协议未启用，恒 0） */
+		uint8_t batNum;//电池选项 1=外电，2=内电  /* 电池页显示哪一个：1=外电池(bat1) 2=内电池(bat2) */
+		uint8_t idNum;	//表号页 0=第一页，1=第二页  /* 表号第几页 */
+		BitFie bitFie; //标志现实                     /* 点阵位图：4 个 COM 的段数据 */
+		uint8_t lcd_time[6];                        /* 当前时间缓存（时:分:秒:日:月:年） */
+		uint32_t  info_bits; //错误码显示位           /* 提示/错误位（掩码见上面 INFO_BIT_xxx） */
     // 显示开关（控制哪些段码显示）
     struct {
         uint8_t show_net 		:1;   // 联网显示
@@ -175,14 +200,29 @@ typedef struct {
     } disp_flag;
 
 } LCD_DisplayTypeDef;
+/* 上面这个结构的全局实例（在 lcd_server.c 里定义） */
 extern LCD_DisplayTypeDef lcd_disp;
 
+/* 翻页
+ * num = 1：下一页（lcdPy++，到 NUM-1 后回绕到 0）
+ * 其它值 ：直接回到第 0 页
+ * 按键中断里通过 lcdPageSwitch(1) 调用它。 */
 void Lcd_play_t(uint8_t num);
+/* **按 lcd_disp.lcdPy 刷新一屏**：switch 到对应页面的绘制函数，
+ * 画完后由页面函数调用 LCD_Show() 推到玻璃上。主循环里 cmd_lcdPly 会调用它。 */
 void LCD_DisplayMeterPage(LCD_DisplayTypeDef *disp);
+/* 置起一条提示位（mask 为 INFO_BIT_xxx 掩码，可多位或起来） */
 void LCD_err_Info_Set(uint32_t mask);
+/* 清除一条提示位 */
 void LCD_err_Info_Clr(uint32_t mask);
+/* 查询一条提示位是否置起，返回 true=置起 */
 bool LCD_err_Chk(uint32_t mask);
+/* 显示一条提示信息（把对应位写进 lcd_disp.info_bits 并立即刷新显示） */
 void lcd_err_play(Info_Code code);
+/* **生产检测显示**：把指定提示码的文字（8 个字符）显示到 LCD 上；
+ * 其中 Prod_INFO_22 会额外把所有图标点亮（全显测试）。 */
 void lcd_prod_test(PROD_Info_Code code);
+/* 扫描 lcd_disp.info_bits，若有置位就显示最低位对应的提示并返回 true
+ * 返回 false = 当前没有任何提示要显示 */
 bool lcd_err_code_play(void);
 #endif
