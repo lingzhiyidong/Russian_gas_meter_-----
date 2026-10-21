@@ -214,7 +214,7 @@ static CommandEntry NMode[]=
  *   休眠时也能响应：LPTIM0 的 50ms 中断会把主循环唤醒，
  *   rrn_t.key_time 每 50ms +1，所以阈值单位是 50ms。
  *============================================================================*/
-#define VALVE_KEY_TEST_EN      0      /* 1=启用按键开关阀测试  0=关闭 */
+#define VALVE_KEY_TEST_EN      1      /* 1=启用按键开关阀测试  0=关闭（正式固件请置0） */
 #define KEY_VALVE_TRIG_UNIT    3      /* 触发阈值：单位为【秒】（key_time 在 time_har.c 的 minJs>=20 分频后才自增，1 单位=1 秒），3 = 按住 3 秒 */
 
 #if (VALVE_KEY_TEST_EN)
