@@ -13,10 +13,6 @@ void capDn(void) //关闭电容充电
 
 void cap_har_init(void)
 {
-#ifndef DEBUG_KEEP_SWD
-    /* 调试构建跳过本段：SWD_PinRemap(1) 会把 PA13/PA14 复用成普通 IO，
-     * 之后 J-Link 无法连接、断点失效。正式构建（不定义该宏）行为不变。 */
-
 	SWD_PinRemap(1);
 	Sysctrl_SetPeripheralGate(SysctrlPeripheralGpio,TRUE);  ///< 使能GPIO时钟	
   stc_gpio_cfg_t stcGpioCfg;
@@ -29,7 +25,6 @@ void cap_har_init(void)
 		stcGpioCfg.enOD = GpioOdDisable;
     Gpio_Init(GpioPortA,GpioPin13, &stcGpioCfg);	
 	capDn();
-#endif /* DEBUG_KEEP_SWD */
 }
 
 
