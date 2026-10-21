@@ -136,12 +136,16 @@ void userSys_Init(void)
 	Firmware_CrcInit();
 	App_WdtInit();
 	cap_har_init();
+#ifndef DEBUG_SKIP_CRC
+    /* 调试/台架构建跳过固件完整性校验：新编译的固件字节必然与 EEPROM 里
+     * 登记的 CRC 不同，不跳过会进入 CrC_Err 复位循环，程序永远到不了主循环。 */
 	if (!Firmware_CrcCheck())
 	{
 			while (1) {
 				lcd_prod_test(24);
 				Lpm_GotoDeepSleep(true);
 			}
-	}	
+	}
+#endif /* DEBUG_SKIP_CRC */	
 	
 }
