@@ -361,8 +361,8 @@
       <tvExp>0</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
       <bDave2>0</bDave2>
-      <PathWithFileName>.\startup_hc32l17x.s</PathWithFileName>
-      <FilenameWithoutPath>startup_hc32l17x.s</FilenameWithoutPath>
+      <PathWithFileName>..\mdk_startup\startup_hc32l19x.s</PathWithFileName>
+      <FilenameWithoutPath>startup_hc32l19x.s</FilenameWithoutPath>
       <RteFlg>0</RteFlg>
       <bShared>0</bShared>
     </File>
@@ -373,8 +373,8 @@
       <tvExp>0</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
       <bDave2>0</bDave2>
-      <PathWithFileName>..\..\common\system_hc32l17x.c</PathWithFileName>
-      <FilenameWithoutPath>system_hc32l17x.c</FilenameWithoutPath>
+      <PathWithFileName>..\..\common\system_hc32l19x.c</PathWithFileName>
+      <FilenameWithoutPath>system_hc32l19x.c</FilenameWithoutPath>
       <RteFlg>0</RteFlg>
       <bShared>0</bShared>
     </File>
@@ -385,8 +385,8 @@
       <tvExp>0</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
       <bDave2>0</bDave2>
-      <PathWithFileName>..\..\common\interrupts_hc32l17x.c</PathWithFileName>
-      <FilenameWithoutPath>interrupts_hc32l17x.c</FilenameWithoutPath>
+      <PathWithFileName>..\..\common\interrupts_hc32l19x.c</PathWithFileName>
+      <FilenameWithoutPath>interrupts_hc32l19x.c</FilenameWithoutPath>
       <RteFlg>0</RteFlg>
       <bShared>0</bShared>
     </File>
