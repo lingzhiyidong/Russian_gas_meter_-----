@@ -22,7 +22,6 @@ targets:
   Debug:
     cppPreprocessAttrs:
       defineList:
-        - DEBUG_KEEP_SWD
         - DEBUG_SKIP_CRC
       incList:
         - v2.1/example/source
