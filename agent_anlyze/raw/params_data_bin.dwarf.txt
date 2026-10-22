@@ -1,0 +1,162 @@
+﻿Contents of the .debug_info section:
+
+  Compilation Unit @ offset 0:
+   Length:        0x153 (32-bit)
+   Version:       4
+   Abbrev Offset: 0
+   Pointer Size:  4
+ <0><b>: Abbrev Number: 1 (DW_TAG_compile_unit)
+    <c>   DW_AT_producer    : (indirect string, offset: 0): Component: Arm Compiler for Embedded 6.24 Tool: armclang [5f371800]
+    <10>   DW_AT_language    : 12	(ANSI C99)
+    <12>   DW_AT_name        : (indirect string, offset: 0x44): ../bin\params_data_bin.c
+    <16>   DW_AT_stmt_list   : 0
+    <1a>   DW_AT_comp_dir    : (indirect string, offset: 0x5d): D:\vs\Lbs_Jj\fdw_bin\v2.1\example\MDK
+    <1e>   DW_AT_low_pc      : 0
+    <22>   DW_AT_high_pc     : 0xc8
+ <1><26>: Abbrev Number: 2 (DW_TAG_subprogram)
+    <27>   DW_AT_low_pc      : 0
+    <2b>   DW_AT_high_pc     : 0xc8
+    <2f>   DW_AT_frame_base  : 1 byte block: 5d 	(DW_OP_reg13 (r13))
+    <31>   DW_AT_GNU_all_call_sites: 1
+    <31>   DW_AT_name        : (indirect string, offset: 0x83): MonthHistory_ReadLatestFirst
+    <35>   DW_AT_decl_file   : 1
+    <36>   DW_AT_decl_line   : 8
+    <37>   DW_AT_prototyped  : 1
+    <37>   DW_AT_external    : 1
+ <2><37>: Abbrev Number: 3 (DW_TAG_formal_parameter)
+    <38>   DW_AT_location    : 0 (location list)
+    <3c>   DW_AT_name        : (indirect string, offset: 0xd5): out
+    <40>   DW_AT_decl_file   : 1
+    <41>   DW_AT_decl_line   : 8
+    <42>   DW_AT_type        : <0xf4>
+ <2><46>: Abbrev Number: 3 (DW_TAG_formal_parameter)
+    <47>   DW_AT_location    : 0x2c (location list)
+    <4b>   DW_AT_name        : (indirect string, offset: 0x110): volFlow
+    <4f>   DW_AT_decl_file   : 1
+    <50>   DW_AT_decl_line   : 8
+    <51>   DW_AT_type        : <0x13f>
+ <2><55>: Abbrev Number: 4 (DW_TAG_variable)
+    <56>   DW_AT_location    : 0x82 (location list)
+    <5a>   DW_AT_name        : (indirect string, offset: 0x134): curUsage
+    <5e>   DW_AT_decl_file   : 1
+    <5f>   DW_AT_decl_line   : 18
+    <60>   DW_AT_type        : <0x144>
+ <2><64>: Abbrev Number: 5 (DW_TAG_variable)
+    <65>   DW_AT_name        : (indirect string, offset: 0x146): count
+    <69>   DW_AT_decl_file   : 1
+    <6a>   DW_AT_decl_line   : 12
+    <6b>   DW_AT_type        : <0x12d>
+ <2><6f>: Abbrev Number: 6 (DW_TAG_lexical_block)
+    <70>   DW_AT_low_pc      : 0x72
+    <74>   DW_AT_high_pc     : 0x52
+ <3><78>: Abbrev Number: 4 (DW_TAG_variable)
+    <79>   DW_AT_location    : 0xb8 (location list)
+    <7d>   DW_AT_name        : (indirect string, offset: 0x13d): i
+    <81>   DW_AT_decl_file   : 1
+    <82>   DW_AT_decl_line   : 23
+    <83>   DW_AT_type        : <0x12d>
+ <3><87>: Abbrev Number: 6 (DW_TAG_lexical_block)
+    <88>   DW_AT_low_pc      : 0x86
+    <8c>   DW_AT_high_pc     : 0x3e
+ <4><90>: Abbrev Number: 4 (DW_TAG_variable)
+    <91>   DW_AT_location    : 0xcc (location list)
+    <95>   DW_AT_name        : (indirect string, offset: 0x13f): srcIdx
+    <99>   DW_AT_decl_file   : 1
+    <9a>   DW_AT_decl_line   : 25
+    <9b>   DW_AT_type        : <0x12d>
+ <4><9f>: Abbrev Number: 6 (DW_TAG_lexical_block)
+    <a0>   DW_AT_low_pc      : 0xa6
+    <a4>   DW_AT_high_pc     : 0x1e
+ <5><a8>: Abbrev Number: 7 (DW_TAG_variable)
+    <a9>   DW_AT_location    : 2 byte block: 91 14 	(DW_OP_fbreg: 20)
+    <ac>   DW_AT_name        : (indirect string, offset: 0xa0): tempSpl
+    <b0>   DW_AT_decl_file   : 1
+    <b1>   DW_AT_decl_line   : 30
+    <b2>   DW_AT_type        : <0xba>
+ <5><b6>: Abbrev Number: 0
+ <4><b7>: Abbrev Number: 0
+ <3><b8>: Abbrev Number: 0
+ <2><b9>: Abbrev Number: 0
+ <1><ba>: Abbrev Number: 8 (DW_TAG_typedef)
+    <bb>   DW_AT_type        : <0xc5>
+    <bf>   DW_AT_name        : (indirect string, offset: 0xc7): SplitResult_t
+    <c3>   DW_AT_decl_file   : 3
+    <c4>   DW_AT_decl_line   : 15
+ <1><c5>: Abbrev Number: 9 (DW_TAG_structure_type)
+    <c6>   DW_AT_byte_size   : 8
+    <c7>   DW_AT_decl_file   : 3
+    <c8>   DW_AT_decl_line   : 12
+ <2><c9>: Abbrev Number: 10 (DW_TAG_member)
+    <ca>   DW_AT_name        : (indirect string, offset: 0xa8): high
+    <ce>   DW_AT_type        : <0xe2>
+    <d2>   DW_AT_decl_file   : 3
+    <d3>   DW_AT_decl_line   : 13
+    <d4>   DW_AT_data_member_location: 0
+ <2><d5>: Abbrev Number: 10 (DW_TAG_member)
+    <d6>   DW_AT_name        : (indirect string, offset: 0xc3): low
+    <da>   DW_AT_type        : <0xe2>
+    <de>   DW_AT_decl_file   : 3
+    <df>   DW_AT_decl_line   : 14
+    <e0>   DW_AT_data_member_location: 4
+ <2><e1>: Abbrev Number: 0
+ <1><e2>: Abbrev Number: 8 (DW_TAG_typedef)
+    <e3>   DW_AT_type        : <0xed>
+    <e7>   DW_AT_name        : (indirect string, offset: 0xba): uint32_t
+    <eb>   DW_AT_decl_file   : 2
+    <ec>   DW_AT_decl_line   : 64
+ <1><ed>: Abbrev Number: 11 (DW_TAG_base_type)
+    <ee>   DW_AT_name        : (indirect string, offset: 0xad): unsigned int
+    <f2>   DW_AT_encoding    : 7	(unsigned)
+    <f3>   DW_AT_byte_size   : 4
+ <1><f4>: Abbrev Number: 12 (DW_TAG_pointer_type)
+    <f5>   DW_AT_type        : <0xf9>
+ <1><f9>: Abbrev Number: 8 (DW_TAG_typedef)
+    <fa>   DW_AT_type        : <0x104>
+    <fe>   DW_AT_name        : (indirect string, offset: 0x104): MonthData_t
+    <102>   DW_AT_decl_file   : 4
+    <103>   DW_AT_decl_line   : 154
+ <1><104>: Abbrev Number: 9 (DW_TAG_structure_type)
+    <105>   DW_AT_byte_size   : 6
+    <106>   DW_AT_decl_file   : 4
+    <107>   DW_AT_decl_line   : 150
+ <2><108>: Abbrev Number: 10 (DW_TAG_member)
+    <109>   DW_AT_name        : (indirect string, offset: 0xd9): useVolume
+    <10d>   DW_AT_type        : <0xe2>
+    <111>   DW_AT_decl_file   : 4
+    <112>   DW_AT_decl_line   : 151
+    <113>   DW_AT_data_member_location: 0
+ <2><114>: Abbrev Number: 10 (DW_TAG_member)
+    <115>   DW_AT_name        : (indirect string, offset: 0xe3): year
+    <119>   DW_AT_type        : <0x12d>
+    <11d>   DW_AT_decl_file   : 4
+    <11e>   DW_AT_decl_line   : 152
+    <11f>   DW_AT_data_member_location: 4
+ <2><120>: Abbrev Number: 10 (DW_TAG_member)
+    <121>   DW_AT_name        : (indirect string, offset: 0xfe): month
+    <125>   DW_AT_type        : <0x12d>
+    <129>   DW_AT_decl_file   : 4
+    <12a>   DW_AT_decl_line   : 153
+    <12b>   DW_AT_data_member_location: 5
+ <2><12c>: Abbrev Number: 0
+ <1><12d>: Abbrev Number: 8 (DW_TAG_typedef)
+    <12e>   DW_AT_type        : <0x138>
+    <132>   DW_AT_name        : (indirect string, offset: 0xf6): uint8_t
+    <136>   DW_AT_decl_file   : 2
+    <137>   DW_AT_decl_line   : 62
+ <1><138>: Abbrev Number: 11 (DW_TAG_base_type)
+    <139>   DW_AT_name        : (indirect string, offset: 0xe8): unsigned char
+    <13d>   DW_AT_encoding    : 8	(unsigned char)
+    <13e>   DW_AT_byte_size   : 1
+ <1><13f>: Abbrev Number: 13 (DW_TAG_const_type)
+    <140>   DW_AT_type        : <0x144>
+ <1><144>: Abbrev Number: 8 (DW_TAG_typedef)
+    <145>   DW_AT_type        : <0x14f>
+    <149>   DW_AT_name        : (indirect string, offset: 0x12b): uint64_t
+    <14d>   DW_AT_decl_file   : 2
+    <14e>   DW_AT_decl_line   : 65
+ <1><14f>: Abbrev Number: 11 (DW_TAG_base_type)
+    <150>   DW_AT_name        : (indirect string, offset: 0x118): unsigned long long
+    <154>   DW_AT_encoding    : 7	(unsigned)
+    <155>   DW_AT_byte_size   : 8
+ <1><156>: Abbrev Number: 0
+

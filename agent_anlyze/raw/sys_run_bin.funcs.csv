@@ -1,0 +1,10 @@
+﻿cmd_netUp_EN,22,34,32
+cmd_logicJudge,23,559,762
+setValveSt,379,380,5
+coverDet,385,387,5
+callbackInit,390,401,32
+sp_board_txData,405,408,8
+freezeCfgInit,416,433,24
+uploadCfgInit,437,463,52
+ChkFlowFault,468,544,137
+flowErr,547,566,40

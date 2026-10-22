@@ -1,0 +1,20 @@
+﻿
+Symbol table '.symtab' contains 17 entries:
+   Num:    Value  Size Type    Bind   Vis      Ndx Name
+     0: 00000000     0 NOTYPE  LOCAL  DEFAULT  UND 
+     1: 00000000     0 FILE    LOCAL  DEFAULT  ABS params_data_bin.c
+     2: 00000000     0 SECTION LOCAL  DEFAULT    3 .text.MonthHisto[...]
+     3: 00000000     0 NOTYPE  LOCAL  DEFAULT    3 $t
+     4: 000000c8     4 NOTYPE  LOCAL  DEFAULT    3 __arm_cp.0_0
+     5: 000000c8     0 NOTYPE  LOCAL  DEFAULT    3 $d
+     6: 00000000     0 SECTION LOCAL  DEFAULT    7 .debug_loc
+     7: 00000000     0 SECTION LOCAL  DEFAULT    8 .debug_abbrev
+     8: 00000000     0 SECTION LOCAL  DEFAULT   11 .debug_str
+     9: 00000000     0 SECTION LOCAL  DEFAULT   15 .debug_frame
+    10: 00000000     0 SECTION LOCAL  DEFAULT   17 .debug_line
+    11: 00000001   200 FUNC    GLOBAL HIDDEN     3 MonthHistory_Rea[...]
+    12: 00000000     0 NOTYPE  GLOBAL DEFAULT  UND __aeabi_memclr
+    13: 00000000     0 NOTYPE  GLOBAL DEFAULT  UND __aeabi_idivmod
+    14: 00000000     0 NOTYPE  GLOBAL DEFAULT  UND __aeabi_memcpy
+    15: 00000000     0 NOTYPE  GLOBAL DEFAULT  UND split_u64
+    16: 00000000     0 NOTYPE  GLOBAL DEFAULT  UND monthHistoryMar

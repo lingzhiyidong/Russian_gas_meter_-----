@@ -1,0 +1,1699 @@
+﻿
+C:\Users\Admin\AppData\Local\Temp\dsh-7BSeY4\liball\common_util_bin.o:     file format elf32-littlearm
+
+
+Disassembly of section .text.bytes_to_temperature:
+
+00000000 <bytes_to_temperature>:
+bytes_to_temperature():
+    @5
+   0:	49ff      	ldr	r1, [pc, #1020]
+                    = ?__arm_cp.0_0
+    @7
+   2:	2800      	cmp	r0, #0
+   4:	d018      	beq.n	38 <bytes_to_temperature+0x38>
+    @10
+   6:	7802      	ldrb	r2, [r0, #0]
+   8:	2aff      	cmp	r2, #255	@ 0xff
+   a:	d102      	bne.n	12 <bytes_to_temperature+0x12>
+   c:	7843      	ldrb	r3, [r0, #1]
+   e:	2bff      	cmp	r3, #255	@ 0xff
+  10:	d012      	beq.n	38 <bytes_to_temperature+0x38>
+    @26
+  12:	7840      	ldrb	r0, [r0, #1]
+  14:	0651      	lsls	r1, r2, #25
+  16:	0c49      	lsrs	r1, r1, #17
+  18:	1808      	adds	r0, r1, r0
+    @10
+  1a:	b251      	sxtb	r1, r2
+    @30
+  1c:	2900      	cmp	r1, #0
+  1e:	d500      	bpl.n	22 <bytes_to_temperature+0x22>
+  20:	4240      	negs	r0, r0
+  22:	4aff      	ldr	r2, [pc, #1020]
+                    = ?__arm_cp.0_1
+    @37
+  24:	4290      	cmp	r0, r2
+  26:	4601      	mov	r1, r0
+  28:	db00      	blt.n	2c <bytes_to_temperature+0x2c>
+  2a:	4611      	mov	r1, r2
+  2c:	4aff      	ldr	r2, [pc, #1020]
+                    = ?__arm_cp.0_2
+  2e:	4290      	cmp	r0, r2
+  30:	db04      	blt.n	3c <bytes_to_temperature+0x3c>
+  32:	207d      	movs	r0, #125	@ 0x7d
+  34:	0140      	lsls	r0, r0, #5
+  36:	1809      	adds	r1, r1, r0
+    @44
+  38:	b288      	uxth	r0, r1
+  3a:	4770      	bx	lr
+  3c:	2100      	movs	r1, #0
+  3e:	b288      	uxth	r0, r1
+  40:	4770      	bx	lr
+  42:	46c0      	nop			@ (mov r8, r8)
+
+00000044 <__arm_cp.0_0>:
+__arm_cp.0_0():
+  44:	0000ffff 	.word	0x0000ffff
+
+00000048 <__arm_cp.0_1>:
+__arm_cp.0_1():
+  48:	00001770 	.word	0x00001770
+
+0000004c <__arm_cp.0_2>:
+__arm_cp.0_2():
+  4c:	fffff060 	.word	0xfffff060
+
+Disassembly of section .text.split_u64:
+
+00000000 <split_u64>:
+split_u64():
+    @56
+   0:	b5f0      	push	{r4, r5, r6, r7, lr}
+   2:	b081      	sub	sp, #4
+   4:	4615      	mov	r5, r2
+   6:	4604      	mov	r4, r0
+   8:	2000      	movs	r0, #0
+    @57
+   a:	6020      	str	r0, [r4, #0]
+   c:	6060      	str	r0, [r4, #4]
+   e:	9906      	ldr	r1, [sp, #24]
+    @60
+  10:	2909      	cmp	r1, #9
+  12:	d300      	bcc.n	16 <split_u64+0x16>
+  14:	2109      	movs	r1, #9
+    @65
+  16:	2b00      	cmp	r3, #0
+  18:	d011      	beq.n	3e <split_u64+0x3e>
+    @71
+  1a:	00c8      	lsls	r0, r1, #3
+  1c:	49ff      	ldr	r1, [pc, #1020]
+                    = .rodata.split_u64.divisors
+  1e:	580e      	ldr	r6, [r1, r0]
+  20:	1808      	adds	r0, r1, r0
+  22:	6847      	ldr	r7, [r0, #4]
+    @72
+  24:	4628      	mov	r0, r5
+  26:	4619      	mov	r1, r3
+  28:	4632      	mov	r2, r6
+  2a:	463b      	mov	r3, r7
+  2c:	f7ff fffe 	bl	0 <__aeabi_uldivmod>
+  30:	6020      	str	r0, [r4, #0]
+    @73
+  32:	4632      	mov	r2, r6
+  34:	463b      	mov	r3, r7
+  36:	f7ff fffe 	bl	0 <__aeabi_lmul>
+  3a:	1a28      	subs	r0, r5, r0
+  3c:	e07c      	b.n	138 <split_u64+0x138>
+    @80
+  3e:	2906      	cmp	r1, #6
+  40:	d837      	bhi.n	b2 <split_u64+0xb2>
+  42:	46c0      	nop			@ (mov r8, r8)
+  44:	4479      	add	r1, pc
+  46:	7909      	ldrb	r1, [r1, #4]
+  48:	0049      	lsls	r1, r1, #1
+  4a:	448f      	add	pc, r1
+  4c:	27153d03 	.word	0x27153d03
+  50:	00624905 	.word	0x00624905
+    @82
+  54:	6025      	str	r5, [r4, #0]
+    @84
+  56:	e06f      	b.n	138 <split_u64+0x138>
+  58:	4aff      	ldr	r2, [pc, #1020]
+                    = ?__arm_cp.1_0
+  5a:	2600      	movs	r6, #0
+    @99
+  5c:	4628      	mov	r0, r5
+  5e:	4619      	mov	r1, r3
+  60:	4633      	mov	r3, r6
+  62:	f7ff fffe 	bl	0 <__aeabi_lmul>
+  66:	0988      	lsrs	r0, r1, #6
+  68:	4aff      	ldr	r2, [pc, #1020]
+                    = ?__arm_cp.1_2
+    @100
+  6a:	4631      	mov	r1, r6
+  6c:	4633      	mov	r3, r6
+  6e:	f7ff fffe 	bl	0 <__aeabi_lmul>
+  72:	6021      	str	r1, [r4, #0]
+  74:	48ff      	ldr	r0, [pc, #1020]
+                    = ?__arm_cp.1_4
+    @101
+  76:	e049      	b.n	10c <split_u64+0x10c>
+  78:	4eff      	ldr	r6, [pc, #1020]
+                    = ?__arm_cp.1_2
+  7a:	2700      	movs	r7, #0
+    @90
+  7c:	4628      	mov	r0, r5
+  7e:	4619      	mov	r1, r3
+  80:	4632      	mov	r2, r6
+  82:	463b      	mov	r3, r7
+  84:	f7ff fffe 	bl	0 <__aeabi_lmul>
+  88:	4608      	mov	r0, r1
+    @91
+  8a:	4639      	mov	r1, r7
+  8c:	4632      	mov	r2, r6
+  8e:	463b      	mov	r3, r7
+  90:	f7ff fffe 	bl	0 <__aeabi_lmul>
+  94:	6021      	str	r1, [r4, #0]
+  96:	2063      	movs	r0, #99	@ 0x63
+  98:	43c0      	mvns	r0, r0
+    @92
+  9a:	e037      	b.n	10c <split_u64+0x10c>
+  9c:	4aff      	ldr	r2, [pc, #1020]
+                    = ?__arm_cp.1_0
+  9e:	2600      	movs	r6, #0
+    @95
+  a0:	4628      	mov	r0, r5
+  a2:	4619      	mov	r1, r3
+  a4:	4633      	mov	r3, r6
+  a6:	f7ff fffe 	bl	0 <__aeabi_lmul>
+  aa:	0988      	lsrs	r0, r1, #6
+  ac:	6020      	str	r0, [r4, #0]
+  ae:	49ff      	ldr	r1, [pc, #1020]
+                    = ?__arm_cp.1_5
+  b0:	e040      	b.n	134 <split_u64+0x134>
+    @120
+  b2:	0088      	lsls	r0, r1, #2
+  b4:	a128      	add	r1, pc, #160	@ (adr r1, 158 <split_u64.divisors.1>)
+  b6:	580e      	ldr	r6, [r1, r0]
+    @121
+  b8:	4628      	mov	r0, r5
+  ba:	4631      	mov	r1, r6
+  bc:	f7ff fffe 	bl	0 <__aeabi_uidiv>
+  c0:	6020      	str	r0, [r4, #0]
+    @122
+  c2:	4346      	muls	r6, r0
+  c4:	1ba8      	subs	r0, r5, r6
+  c6:	e037      	b.n	138 <split_u64+0x138>
+  c8:	4aff      	ldr	r2, [pc, #1020]
+                    = ?__arm_cp.1_2
+  ca:	2600      	movs	r6, #0
+    @86
+  cc:	4628      	mov	r0, r5
+  ce:	4619      	mov	r1, r3
+  d0:	4633      	mov	r3, r6
+  d2:	f7ff fffe 	bl	0 <__aeabi_lmul>
+  d6:	6021      	str	r1, [r4, #0]
+  d8:	2063      	movs	r0, #99	@ 0x63
+  da:	43c0      	mvns	r0, r0
+    @87
+  dc:	305a      	adds	r0, #90	@ 0x5a
+  de:	e015      	b.n	10c <split_u64+0x10c>
+  e0:	4aff      	ldr	r2, [pc, #1020]
+                    = ?__arm_cp.1_0
+  e2:	2600      	movs	r6, #0
+    @104
+  e4:	4628      	mov	r0, r5
+  e6:	4619      	mov	r1, r3
+  e8:	4633      	mov	r3, r6
+  ea:	f7ff fffe 	bl	0 <__aeabi_lmul>
+  ee:	0988      	lsrs	r0, r1, #6
+  f0:	4fff      	ldr	r7, [pc, #1020]
+                    = ?__arm_cp.1_2
+    @105
+  f2:	4631      	mov	r1, r6
+  f4:	463a      	mov	r2, r7
+  f6:	4633      	mov	r3, r6
+  f8:	f7ff fffe 	bl	0 <__aeabi_lmul>
+  fc:	4608      	mov	r0, r1
+    @106
+  fe:	4631      	mov	r1, r6
+ 100:	463a      	mov	r2, r7
+ 102:	4633      	mov	r3, r6
+ 104:	f7ff fffe 	bl	0 <__aeabi_lmul>
+ 108:	6021      	str	r1, [r4, #0]
+ 10a:	48ff      	ldr	r0, [pc, #1020]
+                    = ?__arm_cp.1_3
+ 10c:	4348      	muls	r0, r1
+ 10e:	1940      	adds	r0, r0, r5
+    @88
+ 110:	e012      	b.n	138 <split_u64+0x138>
+ 112:	4eff      	ldr	r6, [pc, #1020]
+                    = ?__arm_cp.1_0
+ 114:	2700      	movs	r7, #0
+    @110
+ 116:	4628      	mov	r0, r5
+ 118:	4619      	mov	r1, r3
+ 11a:	4632      	mov	r2, r6
+ 11c:	463b      	mov	r3, r7
+ 11e:	f7ff fffe 	bl	0 <__aeabi_lmul>
+ 122:	0988      	lsrs	r0, r1, #6
+    @111
+ 124:	4639      	mov	r1, r7
+ 126:	4632      	mov	r2, r6
+ 128:	463b      	mov	r3, r7
+ 12a:	f7ff fffe 	bl	0 <__aeabi_lmul>
+ 12e:	0988      	lsrs	r0, r1, #6
+ 130:	6020      	str	r0, [r4, #0]
+ 132:	49ff      	ldr	r1, [pc, #1020]
+                    = ?__arm_cp.1_1
+ 134:	4341      	muls	r1, r0
+ 136:	1948      	adds	r0, r1, r5
+ 138:	6060      	str	r0, [r4, #4]
+    @127
+ 13a:	b001      	add	sp, #4
+ 13c:	bdf0      	pop	{r4, r5, r6, r7, pc}
+ 13e:	46c0      	nop			@ (mov r8, r8)
+
+00000140 <__arm_cp.1_0>:
+__arm_cp.1_0():
+ 140:	10624dd3 	.word	0x10624dd3
+
+00000144 <__arm_cp.1_1>:
+__arm_cp.1_1():
+ 144:	fff0bdc0 	.word	0xfff0bdc0
+
+00000148 <__arm_cp.1_2>:
+__arm_cp.1_2():
+ 148:	1999999a 	.word	0x1999999a
+
+0000014c <__arm_cp.1_3>:
+__arm_cp.1_3():
+ 14c:	fffe7960 	.word	0xfffe7960
+
+00000150 <__arm_cp.1_4>:
+__arm_cp.1_4():
+ 150:	ffffd8f0 	.word	0xffffd8f0
+
+00000154 <__arm_cp.1_5>:
+__arm_cp.1_5():
+ 154:	fffffc18 	.word	0xfffffc18
+
+00000158 <split_u64.divisors.1>:
+split_u64.divisors.1():
+ 158:	00000001 	.word	0x00000001
+ 15c:	0000000a 	.word	0x0000000a
+ 160:	00000064 	.word	0x00000064
+ 164:	000003e8 	.word	0x000003e8
+ 168:	00002710 	.word	0x00002710
+ 16c:	000186a0 	.word	0x000186a0
+ 170:	000f4240 	.word	0x000f4240
+ 174:	00989680 	.word	0x00989680
+ 178:	05f5e100 	.word	0x05f5e100
+ 17c:	3b9aca00 	.word	0x3b9aca00
+
+00000180 <__arm_cp.1_7>:
+__arm_cp.1_7():
+ 180:	00000000 	.word	0x00000000
+			180: R_ARM_ABS32	.rodata.split_u64.divisors
+
+Disassembly of section .text.aes_encrypt:
+
+00000000 <aes_encrypt>:
+aes_encrypt():
+    @258
+   0:	b5f0      	push	{r4, r5, r6, r7, lr}
+   2:	b0b9      	sub	sp, #228	@ 0xe4
+   4:	9100      	str	r1, [sp, #0]
+    @261
+   6:	7801      	ldrb	r1, [r0, #0]
+   8:	7843      	ldrb	r3, [r0, #1]
+   a:	021b      	lsls	r3, r3, #8
+   c:	1859      	adds	r1, r3, r1
+   e:	7883      	ldrb	r3, [r0, #2]
+  10:	041b      	lsls	r3, r3, #16
+  12:	78c4      	ldrb	r4, [r0, #3]
+  14:	0624      	lsls	r4, r4, #24
+  16:	18e3      	adds	r3, r4, r3
+  18:	1859      	adds	r1, r3, r1
+  1a:	9134      	str	r1, [sp, #208]	@ 0xd0
+  1c:	7901      	ldrb	r1, [r0, #4]
+  1e:	7943      	ldrb	r3, [r0, #5]
+  20:	021b      	lsls	r3, r3, #8
+  22:	1859      	adds	r1, r3, r1
+  24:	7983      	ldrb	r3, [r0, #6]
+  26:	041b      	lsls	r3, r3, #16
+  28:	79c4      	ldrb	r4, [r0, #7]
+  2a:	0624      	lsls	r4, r4, #24
+  2c:	18e3      	adds	r3, r4, r3
+  2e:	1859      	adds	r1, r3, r1
+  30:	9135      	str	r1, [sp, #212]	@ 0xd4
+  32:	7a01      	ldrb	r1, [r0, #8]
+  34:	7a43      	ldrb	r3, [r0, #9]
+  36:	021b      	lsls	r3, r3, #8
+  38:	1859      	adds	r1, r3, r1
+  3a:	7a83      	ldrb	r3, [r0, #10]
+  3c:	041b      	lsls	r3, r3, #16
+  3e:	7ac4      	ldrb	r4, [r0, #11]
+  40:	0624      	lsls	r4, r4, #24
+  42:	18e3      	adds	r3, r4, r3
+  44:	1859      	adds	r1, r3, r1
+  46:	9136      	str	r1, [sp, #216]	@ 0xd8
+  48:	7b01      	ldrb	r1, [r0, #12]
+  4a:	7b43      	ldrb	r3, [r0, #13]
+  4c:	021b      	lsls	r3, r3, #8
+  4e:	1859      	adds	r1, r3, r1
+  50:	7b83      	ldrb	r3, [r0, #14]
+  52:	041b      	lsls	r3, r3, #16
+  54:	7bc0      	ldrb	r0, [r0, #15]
+  56:	0600      	lsls	r0, r0, #24
+  58:	18c0      	adds	r0, r0, r3
+  5a:	1840      	adds	r0, r0, r1
+  5c:	9037      	str	r0, [sp, #220]	@ 0xdc
+aes_key_expand():
+    @181
+  5e:	7810      	ldrb	r0, [r2, #0]
+  60:	7851      	ldrb	r1, [r2, #1]
+  62:	0209      	lsls	r1, r1, #8
+  64:	1808      	adds	r0, r1, r0
+  66:	7891      	ldrb	r1, [r2, #2]
+  68:	0409      	lsls	r1, r1, #16
+  6a:	78d3      	ldrb	r3, [r2, #3]
+  6c:	061b      	lsls	r3, r3, #24
+  6e:	1859      	adds	r1, r3, r1
+  70:	1808      	adds	r0, r1, r0
+  72:	9008      	str	r0, [sp, #32]
+  74:	7910      	ldrb	r0, [r2, #4]
+  76:	7951      	ldrb	r1, [r2, #5]
+  78:	0209      	lsls	r1, r1, #8
+  7a:	1808      	adds	r0, r1, r0
+  7c:	7991      	ldrb	r1, [r2, #6]
+  7e:	0409      	lsls	r1, r1, #16
+  80:	79d3      	ldrb	r3, [r2, #7]
+  82:	061b      	lsls	r3, r3, #24
+  84:	1859      	adds	r1, r3, r1
+  86:	1808      	adds	r0, r1, r0
+  88:	9009      	str	r0, [sp, #36]	@ 0x24
+  8a:	7a10      	ldrb	r0, [r2, #8]
+  8c:	7a51      	ldrb	r1, [r2, #9]
+  8e:	0209      	lsls	r1, r1, #8
+  90:	1808      	adds	r0, r1, r0
+  92:	7a91      	ldrb	r1, [r2, #10]
+  94:	0409      	lsls	r1, r1, #16
+  96:	7ad3      	ldrb	r3, [r2, #11]
+  98:	061b      	lsls	r3, r3, #24
+  9a:	1859      	adds	r1, r3, r1
+  9c:	1808      	adds	r0, r1, r0
+  9e:	900a      	str	r0, [sp, #40]	@ 0x28
+  a0:	7b10      	ldrb	r0, [r2, #12]
+  a2:	7b51      	ldrb	r1, [r2, #13]
+  a4:	0209      	lsls	r1, r1, #8
+  a6:	1808      	adds	r0, r1, r0
+  a8:	7b91      	ldrb	r1, [r2, #14]
+  aa:	0409      	lsls	r1, r1, #16
+  ac:	7bd2      	ldrb	r2, [r2, #15]
+  ae:	0612      	lsls	r2, r2, #24
+  b0:	1851      	adds	r1, r2, r1
+  b2:	1808      	adds	r0, r1, r0
+  b4:	900b      	str	r0, [sp, #44]	@ 0x2c
+  b6:	aa08      	add	r2, sp, #32
+    @182
+  b8:	1f14      	subs	r4, r2, #4
+  ba:	2504      	movs	r5, #4
+  bc:	4eff      	ldr	r6, [pc, #1020]
+                    = Rcon
+    @184
+  be:	00a8      	lsls	r0, r5, #2
+  c0:	5c21      	ldrb	r1, [r4, r0]
+  c2:	1820      	adds	r0, r4, r0
+  c4:	7843      	ldrb	r3, [r0, #1]
+  c6:	021b      	lsls	r3, r3, #8
+  c8:	1859      	adds	r1, r3, r1
+  ca:	7883      	ldrb	r3, [r0, #2]
+  cc:	041b      	lsls	r3, r3, #16
+  ce:	78c0      	ldrb	r0, [r0, #3]
+  d0:	0600      	lsls	r0, r0, #24
+  d2:	18c0      	adds	r0, r0, r3
+  d4:	1840      	adds	r0, r0, r1
+  d6:	9038      	str	r0, [sp, #224]	@ 0xe0
+    @185
+  d8:	07a8      	lsls	r0, r5, #30
+  da:	d112      	bne.n	102 <aes_encrypt+0x102>
+  dc:	a838      	add	r0, sp, #224	@ 0xe0
+    @189
+  de:	78c1      	ldrb	r1, [r0, #3]
+  e0:	4fff      	ldr	r7, [pc, #1020]
+                    = sbox
+  e2:	5c79      	ldrb	r1, [r7, r1]
+    @188
+  e4:	7883      	ldrb	r3, [r0, #2]
+    @189
+  e6:	7081      	strb	r1, [r0, #2]
+    @188
+  e8:	5cf9      	ldrb	r1, [r7, r3]
+    @187
+  ea:	7843      	ldrb	r3, [r0, #1]
+    @188
+  ec:	7041      	strb	r1, [r0, #1]
+    @186
+  ee:	7801      	ldrb	r1, [r0, #0]
+    @190
+  f0:	5c79      	ldrb	r1, [r7, r1]
+  f2:	70c1      	strb	r1, [r0, #3]
+    @187
+  f4:	5cf9      	ldrb	r1, [r7, r3]
+    @191
+  f6:	08ab      	lsrs	r3, r5, #2
+  f8:	199b      	adds	r3, r3, r6
+  fa:	1e5b      	subs	r3, r3, #1
+  fc:	781b      	ldrb	r3, [r3, #0]
+  fe:	404b      	eors	r3, r1
+ 100:	7003      	strb	r3, [r0, #0]
+ 102:	2003      	movs	r0, #3
+ 104:	9003      	str	r0, [sp, #12]
+ 106:	43c0      	mvns	r0, r0
+    @194
+ 108:	1811      	adds	r1, r2, r0
+ 10a:	790b      	ldrb	r3, [r1, #4]
+ 10c:	af38      	add	r7, sp, #224	@ 0xe0
+ 10e:	183f      	adds	r7, r7, r0
+ 110:	793f      	ldrb	r7, [r7, #4]
+ 112:	405f      	eors	r7, r3
+ 114:	750f      	strb	r7, [r1, #20]
+    @193
+ 116:	1c40      	adds	r0, r0, #1
+ 118:	d3f6      	bcc.n	108 <aes_encrypt+0x108>
+    @182
+ 11a:	1d12      	adds	r2, r2, #4
+ 11c:	1c6d      	adds	r5, r5, #1
+ 11e:	2d2c      	cmp	r5, #44	@ 0x2c
+ 120:	d1cd      	bne.n	be <aes_encrypt+0xbe>
+aes_encrypt():
+ 122:	2000      	movs	r0, #0
+ 124:	a908      	add	r1, sp, #32
+add_round_key():
+    @200
+ 126:	5c09      	ldrb	r1, [r1, r0]
+ 128:	aa34      	add	r2, sp, #208	@ 0xd0
+ 12a:	5c13      	ldrb	r3, [r2, r0]
+ 12c:	404b      	eors	r3, r1
+ 12e:	5413      	strb	r3, [r2, r0]
+ 130:	1c40      	adds	r0, r0, #1
+ 132:	2810      	cmp	r0, #16
+ 134:	d1f6      	bne.n	124 <aes_encrypt+0x124>
+aes_encrypt():
+ 136:	ac08      	add	r4, sp, #32
+    @266
+ 138:	3410      	adds	r4, #16
+ 13a:	2001      	movs	r0, #1
+ 13c:	4bff      	ldr	r3, [pc, #1020]
+                    = sbox
+ 13e:	9001      	str	r0, [sp, #4]
+ 140:	9402      	str	r4, [sp, #8]
+ 142:	2000      	movs	r0, #0
+ 144:	a934      	add	r1, sp, #208	@ 0xd0
+sub_bytes():
+    @205
+ 146:	5c0a      	ldrb	r2, [r1, r0]
+ 148:	5c9a      	ldrb	r2, [r3, r2]
+ 14a:	540a      	strb	r2, [r1, r0]
+ 14c:	1c40      	adds	r0, r0, #1
+ 14e:	2810      	cmp	r0, #16
+ 150:	d1f8      	bne.n	144 <aes_encrypt+0x144>
+aes_encrypt():
+ 152:	a834      	add	r0, sp, #208	@ 0xd0
+shift_rows():
+    @211
+ 154:	7841      	ldrb	r1, [r0, #1]
+ 156:	7942      	ldrb	r2, [r0, #5]
+ 158:	7042      	strb	r2, [r0, #1]
+ 15a:	7a42      	ldrb	r2, [r0, #9]
+ 15c:	7b43      	ldrb	r3, [r0, #13]
+ 15e:	7243      	strb	r3, [r0, #9]
+ 160:	7142      	strb	r2, [r0, #5]
+ 162:	7341      	strb	r1, [r0, #13]
+    @212
+ 164:	7881      	ldrb	r1, [r0, #2]
+ 166:	7a82      	ldrb	r2, [r0, #10]
+ 168:	7082      	strb	r2, [r0, #2]
+ 16a:	7281      	strb	r1, [r0, #10]
+    @213
+ 16c:	7981      	ldrb	r1, [r0, #6]
+ 16e:	7b82      	ldrb	r2, [r0, #14]
+ 170:	7182      	strb	r2, [r0, #6]
+ 172:	7381      	strb	r1, [r0, #14]
+    @214
+ 174:	78c1      	ldrb	r1, [r0, #3]
+ 176:	7bc2      	ldrb	r2, [r0, #15]
+ 178:	70c2      	strb	r2, [r0, #3]
+ 17a:	7ac2      	ldrb	r2, [r0, #11]
+ 17c:	73c2      	strb	r2, [r0, #15]
+ 17e:	79c2      	ldrb	r2, [r0, #7]
+ 180:	72c2      	strb	r2, [r0, #11]
+ 182:	71c1      	strb	r1, [r0, #7]
+ 184:	2600      	movs	r6, #0
+aes_encrypt():
+ 186:	a834      	add	r0, sp, #208	@ 0xd0
+mix_columns():
+    @221
+ 188:	1981      	adds	r1, r0, r6
+ 18a:	4603      	mov	r3, r0
+ 18c:	9004      	str	r0, [sp, #16]
+ 18e:	2001      	movs	r0, #1
+ 190:	560f      	ldrsb	r7, [r1, r0]
+ 192:	460c      	mov	r4, r1
+gm2():
+    @172
+ 194:	9105      	str	r1, [sp, #20]
+ 196:	09f8      	lsrs	r0, r7, #7
+ 198:	221b      	movs	r2, #27
+ 19a:	9206      	str	r2, [sp, #24]
+ 19c:	4010      	ands	r0, r2
+ 19e:	0079      	lsls	r1, r7, #1
+gm3():
+    @173
+ 1a0:	4041      	eors	r1, r0
+ 1a2:	9107      	str	r1, [sp, #28]
+mix_columns():
+    @221
+ 1a4:	5798      	ldrsb	r0, [r3, r6]
+gm2():
+    @172
+ 1a6:	09c1      	lsrs	r1, r0, #7
+ 1a8:	4011      	ands	r1, r2
+ 1aa:	0045      	lsls	r5, r0, #1
+ 1ac:	404d      	eors	r5, r1
+ 1ae:	2102      	movs	r1, #2
+mix_columns():
+    @221
+ 1b0:	5662      	ldrsb	r2, [r4, r1]
+gm3():
+    @173
+ 1b2:	4055      	eors	r5, r2
+mix_columns():
+    @222
+ 1b4:	462b      	mov	r3, r5
+ 1b6:	407b      	eors	r3, r7
+    @221
+ 1b8:	9903      	ldr	r1, [sp, #12]
+ 1ba:	5661      	ldrsb	r1, [r4, r1]
+    @222
+ 1bc:	404b      	eors	r3, r1
+ 1be:	9c07      	ldr	r4, [sp, #28]
+ 1c0:	4063      	eors	r3, r4
+ 1c2:	9c04      	ldr	r4, [sp, #16]
+ 1c4:	55a3      	strb	r3, [r4, r6]
+gm3():
+    @173
+ 1c6:	4047      	eors	r7, r0
+mix_columns():
+    @225
+ 1c8:	407d      	eors	r5, r7
+gm2():
+    @172
+ 1ca:	09cc      	lsrs	r4, r1, #7
+ 1cc:	9b06      	ldr	r3, [sp, #24]
+ 1ce:	401c      	ands	r4, r3
+ 1d0:	004b      	lsls	r3, r1, #1
+gm3():
+    @173
+ 1d2:	4063      	eors	r3, r4
+mix_columns():
+    @225
+ 1d4:	405d      	eors	r5, r3
+ 1d6:	9c05      	ldr	r4, [sp, #20]
+ 1d8:	70e5      	strb	r5, [r4, #3]
+gm3():
+    @173
+ 1da:	460c      	mov	r4, r1
+ 1dc:	4054      	eors	r4, r2
+mix_columns():
+    @223
+ 1de:	4044      	eors	r4, r0
+ 1e0:	9807      	ldr	r0, [sp, #28]
+ 1e2:	4044      	eors	r4, r0
+gm2():
+    @172
+ 1e4:	09d0      	lsrs	r0, r2, #7
+ 1e6:	9d06      	ldr	r5, [sp, #24]
+ 1e8:	4028      	ands	r0, r5
+ 1ea:	0052      	lsls	r2, r2, #1
+gm3():
+    @173
+ 1ec:	4042      	eors	r2, r0
+mix_columns():
+    @223
+ 1ee:	4054      	eors	r4, r2
+ 1f0:	9805      	ldr	r0, [sp, #20]
+ 1f2:	7044      	strb	r4, [r0, #1]
+    @224
+ 1f4:	404a      	eors	r2, r1
+ 1f6:	407a      	eors	r2, r7
+ 1f8:	405a      	eors	r2, r3
+ 1fa:	7082      	strb	r2, [r0, #2]
+    @220
+ 1fc:	1d30      	adds	r0, r6, #4
+ 1fe:	2e0c      	cmp	r6, #12
+ 200:	4606      	mov	r6, r0
+ 202:	d3c0      	bcc.n	186 <aes_encrypt+0x186>
+aes_encrypt():
+ 204:	2000      	movs	r0, #0
+ 206:	9c02      	ldr	r4, [sp, #8]
+add_round_key():
+    @200
+ 208:	5c21      	ldrb	r1, [r4, r0]
+ 20a:	aa34      	add	r2, sp, #208	@ 0xd0
+ 20c:	5c13      	ldrb	r3, [r2, r0]
+ 20e:	404b      	eors	r3, r1
+ 210:	5413      	strb	r3, [r2, r0]
+ 212:	1c40      	adds	r0, r0, #1
+ 214:	2810      	cmp	r0, #16
+ 216:	d1f7      	bne.n	208 <aes_encrypt+0x208>
+aes_encrypt():
+    @266
+ 218:	3410      	adds	r4, #16
+ 21a:	9801      	ldr	r0, [sp, #4]
+ 21c:	1c40      	adds	r0, r0, #1
+ 21e:	280a      	cmp	r0, #10
+ 220:	4bff      	ldr	r3, [pc, #1020]
+                    = sbox
+ 222:	d18c      	bne.n	13e <aes_encrypt+0x13e>
+ 224:	2000      	movs	r0, #0
+ 226:	a934      	add	r1, sp, #208	@ 0xd0
+sub_bytes():
+    @205
+ 228:	5c0a      	ldrb	r2, [r1, r0]
+ 22a:	5c9a      	ldrb	r2, [r3, r2]
+ 22c:	540a      	strb	r2, [r1, r0]
+ 22e:	1c40      	adds	r0, r0, #1
+ 230:	2810      	cmp	r0, #16
+ 232:	d1f8      	bne.n	226 <aes_encrypt+0x226>
+aes_encrypt():
+ 234:	a834      	add	r0, sp, #208	@ 0xd0
+shift_rows():
+    @211
+ 236:	7841      	ldrb	r1, [r0, #1]
+ 238:	7942      	ldrb	r2, [r0, #5]
+ 23a:	7042      	strb	r2, [r0, #1]
+ 23c:	7a42      	ldrb	r2, [r0, #9]
+ 23e:	7b43      	ldrb	r3, [r0, #13]
+ 240:	7243      	strb	r3, [r0, #9]
+ 242:	7142      	strb	r2, [r0, #5]
+ 244:	7341      	strb	r1, [r0, #13]
+    @212
+ 246:	7881      	ldrb	r1, [r0, #2]
+ 248:	7a82      	ldrb	r2, [r0, #10]
+ 24a:	7082      	strb	r2, [r0, #2]
+ 24c:	7281      	strb	r1, [r0, #10]
+    @213
+ 24e:	7981      	ldrb	r1, [r0, #6]
+ 250:	7b82      	ldrb	r2, [r0, #14]
+ 252:	7182      	strb	r2, [r0, #6]
+ 254:	7381      	strb	r1, [r0, #14]
+    @214
+ 256:	78c1      	ldrb	r1, [r0, #3]
+ 258:	7bc2      	ldrb	r2, [r0, #15]
+ 25a:	70c2      	strb	r2, [r0, #3]
+ 25c:	7ac2      	ldrb	r2, [r0, #11]
+ 25e:	73c2      	strb	r2, [r0, #15]
+ 260:	79c2      	ldrb	r2, [r0, #7]
+ 262:	72c2      	strb	r2, [r0, #11]
+ 264:	71c1      	strb	r1, [r0, #7]
+ 266:	20a0      	movs	r0, #160	@ 0xa0
+aes_encrypt():
+ 268:	a908      	add	r1, sp, #32
+add_round_key():
+    @200
+ 26a:	5c09      	ldrb	r1, [r1, r0]
+ 26c:	aa34      	add	r2, sp, #208	@ 0xd0
+ 26e:	1812      	adds	r2, r2, r0
+ 270:	3aa0      	subs	r2, #160	@ 0xa0
+ 272:	7813      	ldrb	r3, [r2, #0]
+ 274:	404b      	eors	r3, r1
+ 276:	7013      	strb	r3, [r2, #0]
+ 278:	1c40      	adds	r0, r0, #1
+ 27a:	28b0      	cmp	r0, #176	@ 0xb0
+ 27c:	d1f4      	bne.n	268 <aes_encrypt+0x268>
+aes_encrypt():
+ 27e:	a934      	add	r1, sp, #208	@ 0xd0
+ 280:	2210      	movs	r2, #16
+    @277
+ 282:	9800      	ldr	r0, [sp, #0]
+ 284:	f7ff fffe 	bl	0 <__aeabi_memcpy>
+    @278
+ 288:	b039      	add	sp, #228	@ 0xe4
+ 28a:	bdf0      	pop	{r4, r5, r6, r7, pc}
+
+0000028c <__arm_cp.2_0>:
+__arm_cp.2_0():
+ 28c:	00000000 	.word	0x00000000
+			28c: R_ARM_ABS32	sbox
+
+00000290 <__arm_cp.2_1>:
+__arm_cp.2_1():
+ 290:	00000000 	.word	0x00000000
+			290: R_ARM_ABS32	Rcon
+
+Disassembly of section .text.aes_decrypt:
+
+00000000 <aes_decrypt>:
+aes_decrypt():
+    @282
+   0:	b5f0      	push	{r4, r5, r6, r7, lr}
+   2:	b0c7      	sub	sp, #284	@ 0x11c
+   4:	9100      	str	r1, [sp, #0]
+    @285
+   6:	7801      	ldrb	r1, [r0, #0]
+   8:	7843      	ldrb	r3, [r0, #1]
+   a:	021b      	lsls	r3, r3, #8
+   c:	1859      	adds	r1, r3, r1
+   e:	7883      	ldrb	r3, [r0, #2]
+  10:	041b      	lsls	r3, r3, #16
+  12:	78c4      	ldrb	r4, [r0, #3]
+  14:	0624      	lsls	r4, r4, #24
+  16:	18e3      	adds	r3, r4, r3
+  18:	1859      	adds	r1, r3, r1
+  1a:	9142      	str	r1, [sp, #264]	@ 0x108
+  1c:	7901      	ldrb	r1, [r0, #4]
+  1e:	7943      	ldrb	r3, [r0, #5]
+  20:	021b      	lsls	r3, r3, #8
+  22:	1859      	adds	r1, r3, r1
+  24:	7983      	ldrb	r3, [r0, #6]
+  26:	041b      	lsls	r3, r3, #16
+  28:	79c4      	ldrb	r4, [r0, #7]
+  2a:	0624      	lsls	r4, r4, #24
+  2c:	18e3      	adds	r3, r4, r3
+  2e:	1859      	adds	r1, r3, r1
+  30:	9143      	str	r1, [sp, #268]	@ 0x10c
+  32:	7a01      	ldrb	r1, [r0, #8]
+  34:	7a43      	ldrb	r3, [r0, #9]
+  36:	021b      	lsls	r3, r3, #8
+  38:	1859      	adds	r1, r3, r1
+  3a:	7a83      	ldrb	r3, [r0, #10]
+  3c:	041b      	lsls	r3, r3, #16
+  3e:	7ac4      	ldrb	r4, [r0, #11]
+  40:	0624      	lsls	r4, r4, #24
+  42:	18e3      	adds	r3, r4, r3
+  44:	1859      	adds	r1, r3, r1
+  46:	9144      	str	r1, [sp, #272]	@ 0x110
+  48:	7b01      	ldrb	r1, [r0, #12]
+  4a:	7b43      	ldrb	r3, [r0, #13]
+  4c:	021b      	lsls	r3, r3, #8
+  4e:	1859      	adds	r1, r3, r1
+  50:	7b83      	ldrb	r3, [r0, #14]
+  52:	041b      	lsls	r3, r3, #16
+  54:	7bc0      	ldrb	r0, [r0, #15]
+  56:	0600      	lsls	r0, r0, #24
+  58:	18c0      	adds	r0, r0, r3
+  5a:	1840      	adds	r0, r0, r1
+  5c:	9045      	str	r0, [sp, #276]	@ 0x114
+aes_key_expand():
+    @181
+  5e:	7810      	ldrb	r0, [r2, #0]
+  60:	7851      	ldrb	r1, [r2, #1]
+  62:	0209      	lsls	r1, r1, #8
+  64:	1808      	adds	r0, r1, r0
+  66:	7891      	ldrb	r1, [r2, #2]
+  68:	0409      	lsls	r1, r1, #16
+  6a:	78d3      	ldrb	r3, [r2, #3]
+  6c:	061b      	lsls	r3, r3, #24
+  6e:	1859      	adds	r1, r3, r1
+  70:	1808      	adds	r0, r1, r0
+  72:	9016      	str	r0, [sp, #88]	@ 0x58
+  74:	7910      	ldrb	r0, [r2, #4]
+  76:	7951      	ldrb	r1, [r2, #5]
+  78:	0209      	lsls	r1, r1, #8
+  7a:	1808      	adds	r0, r1, r0
+  7c:	7991      	ldrb	r1, [r2, #6]
+  7e:	0409      	lsls	r1, r1, #16
+  80:	79d3      	ldrb	r3, [r2, #7]
+  82:	061b      	lsls	r3, r3, #24
+  84:	1859      	adds	r1, r3, r1
+  86:	1808      	adds	r0, r1, r0
+  88:	9017      	str	r0, [sp, #92]	@ 0x5c
+  8a:	7a10      	ldrb	r0, [r2, #8]
+  8c:	7a51      	ldrb	r1, [r2, #9]
+  8e:	0209      	lsls	r1, r1, #8
+  90:	1808      	adds	r0, r1, r0
+  92:	7a91      	ldrb	r1, [r2, #10]
+  94:	0409      	lsls	r1, r1, #16
+  96:	7ad3      	ldrb	r3, [r2, #11]
+  98:	061b      	lsls	r3, r3, #24
+  9a:	1859      	adds	r1, r3, r1
+  9c:	1808      	adds	r0, r1, r0
+  9e:	9018      	str	r0, [sp, #96]	@ 0x60
+  a0:	7b10      	ldrb	r0, [r2, #12]
+  a2:	7b51      	ldrb	r1, [r2, #13]
+  a4:	0209      	lsls	r1, r1, #8
+  a6:	1808      	adds	r0, r1, r0
+  a8:	7b91      	ldrb	r1, [r2, #14]
+  aa:	0409      	lsls	r1, r1, #16
+  ac:	7bd2      	ldrb	r2, [r2, #15]
+  ae:	0612      	lsls	r2, r2, #24
+  b0:	1851      	adds	r1, r2, r1
+  b2:	1808      	adds	r0, r1, r0
+  b4:	9019      	str	r0, [sp, #100]	@ 0x64
+  b6:	a816      	add	r0, sp, #88	@ 0x58
+    @182
+  b8:	1f01      	subs	r1, r0, #4
+  ba:	2204      	movs	r2, #4
+  bc:	4bff      	ldr	r3, [pc, #1020]
+                    = sbox
+    @184
+  be:	0095      	lsls	r5, r2, #2
+  c0:	5d4e      	ldrb	r6, [r1, r5]
+  c2:	194d      	adds	r5, r1, r5
+  c4:	786f      	ldrb	r7, [r5, #1]
+  c6:	023f      	lsls	r7, r7, #8
+  c8:	19be      	adds	r6, r7, r6
+  ca:	78af      	ldrb	r7, [r5, #2]
+  cc:	043f      	lsls	r7, r7, #16
+  ce:	78ed      	ldrb	r5, [r5, #3]
+  d0:	062d      	lsls	r5, r5, #24
+  d2:	19ed      	adds	r5, r5, r7
+  d4:	19ad      	adds	r5, r5, r6
+  d6:	9546      	str	r5, [sp, #280]	@ 0x118
+    @185
+  d8:	0795      	lsls	r5, r2, #30
+  da:	d112      	bne.n	102 <aes_decrypt+0x102>
+  dc:	ad46      	add	r5, sp, #280	@ 0x118
+    @189
+  de:	78ee      	ldrb	r6, [r5, #3]
+  e0:	5d9e      	ldrb	r6, [r3, r6]
+    @188
+  e2:	78af      	ldrb	r7, [r5, #2]
+    @189
+  e4:	70ae      	strb	r6, [r5, #2]
+    @188
+  e6:	5dde      	ldrb	r6, [r3, r7]
+    @187
+  e8:	786f      	ldrb	r7, [r5, #1]
+    @188
+  ea:	706e      	strb	r6, [r5, #1]
+    @186
+  ec:	782e      	ldrb	r6, [r5, #0]
+    @190
+  ee:	5d9e      	ldrb	r6, [r3, r6]
+  f0:	70ee      	strb	r6, [r5, #3]
+    @187
+  f2:	5dde      	ldrb	r6, [r3, r7]
+    @191
+  f4:	0897      	lsrs	r7, r2, #2
+  f6:	4cff      	ldr	r4, [pc, #1020]
+                    = Rcon
+  f8:	193f      	adds	r7, r7, r4
+  fa:	1e7f      	subs	r7, r7, #1
+  fc:	783f      	ldrb	r7, [r7, #0]
+  fe:	4077      	eors	r7, r6
+ 100:	702f      	strb	r7, [r5, #0]
+ 102:	2403      	movs	r4, #3
+ 104:	9403      	str	r4, [sp, #12]
+ 106:	43e5      	mvns	r5, r4
+    @194
+ 108:	1946      	adds	r6, r0, r5
+ 10a:	7937      	ldrb	r7, [r6, #4]
+ 10c:	ac46      	add	r4, sp, #280	@ 0x118
+ 10e:	1964      	adds	r4, r4, r5
+ 110:	7924      	ldrb	r4, [r4, #4]
+ 112:	407c      	eors	r4, r7
+ 114:	7534      	strb	r4, [r6, #20]
+    @193
+ 116:	1c6d      	adds	r5, r5, #1
+ 118:	d3f6      	bcc.n	108 <aes_decrypt+0x108>
+    @182
+ 11a:	1d00      	adds	r0, r0, #4
+ 11c:	1c52      	adds	r2, r2, #1
+ 11e:	2a2c      	cmp	r2, #44	@ 0x2c
+ 120:	d1cd      	bne.n	be <aes_decrypt+0xbe>
+aes_decrypt():
+ 122:	20a0      	movs	r0, #160	@ 0xa0
+ 124:	a916      	add	r1, sp, #88	@ 0x58
+add_round_key():
+    @200
+ 126:	5c09      	ldrb	r1, [r1, r0]
+ 128:	aa42      	add	r2, sp, #264	@ 0x108
+ 12a:	1812      	adds	r2, r2, r0
+ 12c:	3aa0      	subs	r2, #160	@ 0xa0
+ 12e:	7813      	ldrb	r3, [r2, #0]
+ 130:	404b      	eors	r3, r1
+ 132:	7013      	strb	r3, [r2, #0]
+ 134:	1c40      	adds	r0, r0, #1
+ 136:	28b0      	cmp	r0, #176	@ 0xb0
+ 138:	d1f4      	bne.n	124 <aes_decrypt+0x124>
+aes_decrypt():
+ 13a:	2009      	movs	r0, #9
+ 13c:	ad16      	add	r5, sp, #88	@ 0x58
+ 13e:	4cff      	ldr	r4, [pc, #1020]
+                    = rsbox
+ 140:	9002      	str	r0, [sp, #8]
+ 142:	a842      	add	r0, sp, #264	@ 0x108
+inv_shift_rows():
+    @237
+ 144:	7b41      	ldrb	r1, [r0, #13]
+ 146:	7a42      	ldrb	r2, [r0, #9]
+ 148:	7342      	strb	r2, [r0, #13]
+ 14a:	7942      	ldrb	r2, [r0, #5]
+ 14c:	7843      	ldrb	r3, [r0, #1]
+ 14e:	7143      	strb	r3, [r0, #5]
+ 150:	7242      	strb	r2, [r0, #9]
+ 152:	7041      	strb	r1, [r0, #1]
+    @238
+ 154:	7a81      	ldrb	r1, [r0, #10]
+ 156:	7882      	ldrb	r2, [r0, #2]
+ 158:	7282      	strb	r2, [r0, #10]
+ 15a:	7081      	strb	r1, [r0, #2]
+    @239
+ 15c:	7b81      	ldrb	r1, [r0, #14]
+ 15e:	7982      	ldrb	r2, [r0, #6]
+ 160:	7382      	strb	r2, [r0, #14]
+ 162:	7181      	strb	r1, [r0, #6]
+    @240
+ 164:	78c1      	ldrb	r1, [r0, #3]
+ 166:	79c2      	ldrb	r2, [r0, #7]
+ 168:	70c2      	strb	r2, [r0, #3]
+ 16a:	7ac2      	ldrb	r2, [r0, #11]
+ 16c:	71c2      	strb	r2, [r0, #7]
+ 16e:	7bc2      	ldrb	r2, [r0, #15]
+ 170:	73c1      	strb	r1, [r0, #15]
+ 172:	72c2      	strb	r2, [r0, #11]
+ 174:	2000      	movs	r0, #0
+aes_decrypt():
+ 176:	a942      	add	r1, sp, #264	@ 0x108
+inv_sub_bytes():
+    @231
+ 178:	5c0a      	ldrb	r2, [r1, r0]
+ 17a:	5ca2      	ldrb	r2, [r4, r2]
+ 17c:	540a      	strb	r2, [r1, r0]
+ 17e:	1c40      	adds	r0, r0, #1
+ 180:	2810      	cmp	r0, #16
+ 182:	d1f8      	bne.n	176 <aes_decrypt+0x176>
+aes_decrypt():
+ 184:	2090      	movs	r0, #144	@ 0x90
+add_round_key():
+    @200
+ 186:	5c29      	ldrb	r1, [r5, r0]
+ 188:	aa42      	add	r2, sp, #264	@ 0x108
+ 18a:	1812      	adds	r2, r2, r0
+ 18c:	3a90      	subs	r2, #144	@ 0x90
+ 18e:	7813      	ldrb	r3, [r2, #0]
+ 190:	404b      	eors	r3, r1
+ 192:	7013      	strb	r3, [r2, #0]
+ 194:	1c40      	adds	r0, r0, #1
+ 196:	28a0      	cmp	r0, #160	@ 0xa0
+ 198:	d1f5      	bne.n	186 <aes_decrypt+0x186>
+aes_decrypt():
+ 19a:	9501      	str	r5, [sp, #4]
+ 19c:	2000      	movs	r0, #0
+ 19e:	aa42      	add	r2, sp, #264	@ 0x108
+inv_mix_columns():
+    @247
+ 1a0:	5611      	ldrsb	r1, [r2, r0]
+ 1a2:	4614      	mov	r4, r2
+gm2():
+    @172
+ 1a4:	9206      	str	r2, [sp, #24]
+ 1a6:	09cb      	lsrs	r3, r1, #7
+ 1a8:	261b      	movs	r6, #27
+ 1aa:	4033      	ands	r3, r6
+ 1ac:	004a      	lsls	r2, r1, #1
+gm14():
+    @177
+ 1ae:	920d      	str	r2, [sp, #52]	@ 0x34
+ 1b0:	4053      	eors	r3, r2
+ 1b2:	9312      	str	r3, [sp, #72]	@ 0x48
+ 1b4:	4602      	mov	r2, r0
+ 1b6:	9011      	str	r0, [sp, #68]	@ 0x44
+ 1b8:	4618      	mov	r0, r3
+ 1ba:	4048      	eors	r0, r1
+ 1bc:	460b      	mov	r3, r1
+ 1be:	9113      	str	r1, [sp, #76]	@ 0x4c
+ 1c0:	b241      	sxtb	r1, r0
+gm2():
+    @172
+ 1c2:	09c9      	lsrs	r1, r1, #7
+ 1c4:	4031      	ands	r1, r6
+ 1c6:	0040      	lsls	r0, r0, #1
+gm14():
+    @177
+ 1c8:	900f      	str	r0, [sp, #60]	@ 0x3c
+ 1ca:	4041      	eors	r1, r0
+ 1cc:	910e      	str	r1, [sp, #56]	@ 0x38
+ 1ce:	4608      	mov	r0, r1
+ 1d0:	4058      	eors	r0, r3
+gm2():
+    @172
+ 1d2:	0041      	lsls	r1, r0, #1
+inv_mix_columns():
+    @247
+ 1d4:	18a7      	adds	r7, r4, r2
+ 1d6:	2202      	movs	r2, #2
+ 1d8:	56ba      	ldrsb	r2, [r7, r2]
+ 1da:	9210      	str	r2, [sp, #64]	@ 0x40
+gm2():
+    @172
+ 1dc:	09d3      	lsrs	r3, r2, #7
+ 1de:	4033      	ands	r3, r6
+ 1e0:	0054      	lsls	r4, r2, #1
+gm13():
+    @176
+ 1e2:	940c      	str	r4, [sp, #48]	@ 0x30
+ 1e4:	4063      	eors	r3, r4
+ 1e6:	9314      	str	r3, [sp, #80]	@ 0x50
+ 1e8:	4053      	eors	r3, r2
+gm2():
+    @172
+ 1ea:	005a      	lsls	r2, r3, #1
+ 1ec:	b254      	sxtb	r4, r2
+ 1ee:	09e4      	lsrs	r4, r4, #7
+ 1f0:	4034      	ands	r4, r6
+inv_mix_columns():
+    @248
+ 1f2:	404c      	eors	r4, r1
+gm14():
+    @177
+ 1f4:	b240      	sxtb	r0, r0
+gm2():
+    @172
+ 1f6:	09c1      	lsrs	r1, r0, #7
+ 1f8:	4031      	ands	r1, r6
+inv_mix_columns():
+    @248
+ 1fa:	4061      	eors	r1, r4
+gm13():
+    @176
+ 1fc:	b258      	sxtb	r0, r3
+gm2():
+    @172
+ 1fe:	09c0      	lsrs	r0, r0, #7
+ 200:	4030      	ands	r0, r6
+ 202:	4050      	eors	r0, r2
+ 204:	900b      	str	r0, [sp, #44]	@ 0x2c
+ 206:	0040      	lsls	r0, r0, #1
+inv_mix_columns():
+    @248
+ 208:	4048      	eors	r0, r1
+ 20a:	2101      	movs	r1, #1
+    @247
+ 20c:	567c      	ldrsb	r4, [r7, r1]
+gm2():
+    @172
+ 20e:	9708      	str	r7, [sp, #32]
+ 210:	09e1      	lsrs	r1, r4, #7
+ 212:	4031      	ands	r1, r6
+ 214:	0062      	lsls	r2, r4, #1
+ 216:	9415      	str	r4, [sp, #84]	@ 0x54
+ 218:	4051      	eors	r1, r2
+ 21a:	004b      	lsls	r3, r1, #1
+ 21c:	b25d      	sxtb	r5, r3
+ 21e:	09ed      	lsrs	r5, r5, #7
+ 220:	4035      	ands	r5, r6
+ 222:	b252      	sxtb	r2, r2
+ 224:	09d2      	lsrs	r2, r2, #7
+ 226:	4032      	ands	r2, r6
+ 228:	405a      	eors	r2, r3
+ 22a:	0052      	lsls	r2, r2, #1
+gm11():
+    @175
+ 22c:	406a      	eors	r2, r5
+ 22e:	4062      	eors	r2, r4
+ 230:	920a      	str	r2, [sp, #40]	@ 0x28
+inv_mix_columns():
+    @248
+ 232:	4050      	eors	r0, r2
+    @247
+ 234:	9a03      	ldr	r2, [sp, #12]
+ 236:	56bb      	ldrsb	r3, [r7, r2]
+gm2():
+    @172
+ 238:	09dd      	lsrs	r5, r3, #7
+ 23a:	4035      	ands	r5, r6
+ 23c:	005a      	lsls	r2, r3, #1
+ 23e:	461c      	mov	r4, r3
+ 240:	4055      	eors	r5, r2
+ 242:	006b      	lsls	r3, r5, #1
+ 244:	462f      	mov	r7, r5
+ 246:	9505      	str	r5, [sp, #20]
+ 248:	b25d      	sxtb	r5, r3
+ 24a:	09ed      	lsrs	r5, r5, #7
+ 24c:	4035      	ands	r5, r6
+ 24e:	b252      	sxtb	r2, r2
+ 250:	09d2      	lsrs	r2, r2, #7
+ 252:	4032      	ands	r2, r6
+ 254:	405a      	eors	r2, r3
+ 256:	0052      	lsls	r2, r2, #1
+gm9():
+    @174
+ 258:	406a      	eors	r2, r5
+ 25a:	4062      	eors	r2, r4
+inv_mix_columns():
+    @248
+ 25c:	9207      	str	r2, [sp, #28]
+ 25e:	4050      	eors	r0, r2
+ 260:	9a10      	ldr	r2, [sp, #64]	@ 0x40
+ 262:	4050      	eors	r0, r2
+ 264:	4048      	eors	r0, r1
+ 266:	9a11      	ldr	r2, [sp, #68]	@ 0x44
+ 268:	9b06      	ldr	r3, [sp, #24]
+ 26a:	5498      	strb	r0, [r3, r2]
+gm14():
+    @177
+ 26c:	9815      	ldr	r0, [sp, #84]	@ 0x54
+ 26e:	4041      	eors	r1, r0
+ 270:	b248      	sxtb	r0, r1
+gm2():
+    @172
+ 272:	09c2      	lsrs	r2, r0, #7
+ 274:	4032      	ands	r2, r6
+ 276:	0048      	lsls	r0, r1, #1
+gm14():
+    @177
+ 278:	4042      	eors	r2, r0
+gm13():
+    @176
+ 27a:	4639      	mov	r1, r7
+ 27c:	4061      	eors	r1, r4
+ 27e:	9409      	str	r4, [sp, #36]	@ 0x24
+ 280:	b24b      	sxtb	r3, r1
+gm2():
+    @172
+ 282:	09dd      	lsrs	r5, r3, #7
+ 284:	4035      	ands	r5, r6
+ 286:	0049      	lsls	r1, r1, #1
+ 288:	9104      	str	r1, [sp, #16]
+ 28a:	404d      	eors	r5, r1
+gm14():
+    @177
+ 28c:	9506      	str	r5, [sp, #24]
+ 28e:	4065      	eors	r5, r4
+inv_mix_columns():
+    @251
+ 290:	4613      	mov	r3, r2
+ 292:	406b      	eors	r3, r5
+ 294:	005b      	lsls	r3, r3, #1
+gm2():
+    @172
+ 296:	b240      	sxtb	r0, r0
+ 298:	09c1      	lsrs	r1, r0, #7
+ 29a:	4031      	ands	r1, r6
+inv_mix_columns():
+    @251
+ 29c:	4059      	eors	r1, r3
+gm14():
+    @177
+ 29e:	b268      	sxtb	r0, r5
+gm2():
+    @172
+ 2a0:	09c0      	lsrs	r0, r0, #7
+ 2a2:	4030      	ands	r0, r6
+inv_mix_columns():
+    @251
+ 2a4:	4048      	eors	r0, r1
+gm2():
+    @172
+ 2a6:	9912      	ldr	r1, [sp, #72]	@ 0x48
+ 2a8:	0049      	lsls	r1, r1, #1
+ 2aa:	b24b      	sxtb	r3, r1
+ 2ac:	09dd      	lsrs	r5, r3, #7
+ 2ae:	4035      	ands	r5, r6
+ 2b0:	9b0d      	ldr	r3, [sp, #52]	@ 0x34
+ 2b2:	b25b      	sxtb	r3, r3
+ 2b4:	09db      	lsrs	r3, r3, #7
+ 2b6:	4033      	ands	r3, r6
+ 2b8:	404b      	eors	r3, r1
+ 2ba:	005b      	lsls	r3, r3, #1
+gm9():
+    @174
+ 2bc:	406b      	eors	r3, r5
+ 2be:	9913      	ldr	r1, [sp, #76]	@ 0x4c
+ 2c0:	404b      	eors	r3, r1
+inv_mix_columns():
+    @251
+ 2c2:	930d      	str	r3, [sp, #52]	@ 0x34
+ 2c4:	4058      	eors	r0, r3
+gm2():
+    @172
+ 2c6:	9914      	ldr	r1, [sp, #80]	@ 0x50
+ 2c8:	0049      	lsls	r1, r1, #1
+ 2ca:	b24d      	sxtb	r5, r1
+ 2cc:	09ed      	lsrs	r5, r5, #7
+ 2ce:	4035      	ands	r5, r6
+ 2d0:	9b0c      	ldr	r3, [sp, #48]	@ 0x30
+ 2d2:	b25f      	sxtb	r7, r3
+ 2d4:	09ff      	lsrs	r7, r7, #7
+ 2d6:	4037      	ands	r7, r6
+ 2d8:	404f      	eors	r7, r1
+ 2da:	007b      	lsls	r3, r7, #1
+gm11():
+    @175
+ 2dc:	406b      	eors	r3, r5
+ 2de:	9910      	ldr	r1, [sp, #64]	@ 0x40
+ 2e0:	404b      	eors	r3, r1
+inv_mix_columns():
+    @251
+ 2e2:	4058      	eors	r0, r3
+ 2e4:	9c15      	ldr	r4, [sp, #84]	@ 0x54
+ 2e6:	4060      	eors	r0, r4
+ 2e8:	9d12      	ldr	r5, [sp, #72]	@ 0x48
+ 2ea:	4068      	eors	r0, r5
+ 2ec:	9f08      	ldr	r7, [sp, #32]
+ 2ee:	70f8      	strb	r0, [r7, #3]
+ 2f0:	9c0b      	ldr	r4, [sp, #44]	@ 0x2c
+gm14():
+    @177
+ 2f2:	404c      	eors	r4, r1
+ 2f4:	980e      	ldr	r0, [sp, #56]	@ 0x38
+inv_mix_columns():
+    @250
+ 2f6:	4060      	eors	r0, r4
+ 2f8:	0040      	lsls	r0, r0, #1
+gm2():
+    @172
+ 2fa:	9d0f      	ldr	r5, [sp, #60]	@ 0x3c
+ 2fc:	b26d      	sxtb	r5, r5
+ 2fe:	09ed      	lsrs	r5, r5, #7
+ 300:	4035      	ands	r5, r6
+inv_mix_columns():
+    @250
+ 302:	4045      	eors	r5, r0
+gm14():
+    @177
+ 304:	b260      	sxtb	r0, r4
+gm2():
+    @172
+ 306:	09c0      	lsrs	r0, r0, #7
+ 308:	4030      	ands	r0, r6
+inv_mix_columns():
+    @250
+ 30a:	4068      	eors	r0, r5
+ 30c:	990a      	ldr	r1, [sp, #40]	@ 0x28
+ 30e:	4048      	eors	r0, r1
+ 310:	9907      	ldr	r1, [sp, #28]
+ 312:	4048      	eors	r0, r1
+ 314:	9c13      	ldr	r4, [sp, #76]	@ 0x4c
+ 316:	4060      	eors	r0, r4
+ 318:	9905      	ldr	r1, [sp, #20]
+ 31a:	4048      	eors	r0, r1
+ 31c:	70b8      	strb	r0, [r7, #2]
+gm14():
+    @177
+ 31e:	9815      	ldr	r0, [sp, #84]	@ 0x54
+ 320:	4042      	eors	r2, r0
+gm2():
+    @172
+ 322:	0050      	lsls	r0, r2, #1
+ 324:	9904      	ldr	r1, [sp, #16]
+ 326:	b24c      	sxtb	r4, r1
+ 328:	09e4      	lsrs	r4, r4, #7
+ 32a:	4034      	ands	r4, r6
+inv_mix_columns():
+    @249
+ 32c:	4044      	eors	r4, r0
+gm14():
+    @177
+ 32e:	b250      	sxtb	r0, r2
+gm2():
+    @172
+ 330:	09c0      	lsrs	r0, r0, #7
+ 332:	4030      	ands	r0, r6
+inv_mix_columns():
+    @249
+ 334:	4060      	eors	r0, r4
+gm2():
+    @172
+ 336:	9906      	ldr	r1, [sp, #24]
+ 338:	004a      	lsls	r2, r1, #1
+inv_mix_columns():
+    @249
+ 33a:	4042      	eors	r2, r0
+ 33c:	980d      	ldr	r0, [sp, #52]	@ 0x34
+ 33e:	4042      	eors	r2, r0
+ 340:	405a      	eors	r2, r3
+ 342:	9809      	ldr	r0, [sp, #36]	@ 0x24
+ 344:	4042      	eors	r2, r0
+ 346:	9814      	ldr	r0, [sp, #80]	@ 0x50
+ 348:	4042      	eors	r2, r0
+ 34a:	707a      	strb	r2, [r7, #1]
+ 34c:	9911      	ldr	r1, [sp, #68]	@ 0x44
+    @246
+ 34e:	1d08      	adds	r0, r1, #4
+ 350:	290c      	cmp	r1, #12
+ 352:	d200      	bcs.n	356 <aes_decrypt+0x356>
+ 354:	e723      	b.n	19e <aes_decrypt+0x19e>
+aes_decrypt():
+ 356:	9d01      	ldr	r5, [sp, #4]
+    @290
+ 358:	3d10      	subs	r5, #16
+ 35a:	9802      	ldr	r0, [sp, #8]
+ 35c:	1e40      	subs	r0, r0, #1
+ 35e:	4cff      	ldr	r4, [pc, #1020]
+                    = rsbox
+ 360:	d900      	bls.n	364 <aes_decrypt+0x364>
+ 362:	e6ed      	b.n	140 <aes_decrypt+0x140>
+ 364:	a842      	add	r0, sp, #264	@ 0x108
+inv_shift_rows():
+    @237
+ 366:	7b41      	ldrb	r1, [r0, #13]
+ 368:	7a42      	ldrb	r2, [r0, #9]
+ 36a:	7342      	strb	r2, [r0, #13]
+ 36c:	7942      	ldrb	r2, [r0, #5]
+ 36e:	7843      	ldrb	r3, [r0, #1]
+ 370:	7143      	strb	r3, [r0, #5]
+ 372:	7242      	strb	r2, [r0, #9]
+ 374:	7041      	strb	r1, [r0, #1]
+    @238
+ 376:	7a81      	ldrb	r1, [r0, #10]
+ 378:	7882      	ldrb	r2, [r0, #2]
+ 37a:	7282      	strb	r2, [r0, #10]
+ 37c:	7081      	strb	r1, [r0, #2]
+    @239
+ 37e:	7b81      	ldrb	r1, [r0, #14]
+ 380:	7982      	ldrb	r2, [r0, #6]
+ 382:	7382      	strb	r2, [r0, #14]
+ 384:	7181      	strb	r1, [r0, #6]
+    @240
+ 386:	78c1      	ldrb	r1, [r0, #3]
+ 388:	79c2      	ldrb	r2, [r0, #7]
+ 38a:	70c2      	strb	r2, [r0, #3]
+ 38c:	7ac2      	ldrb	r2, [r0, #11]
+ 38e:	71c2      	strb	r2, [r0, #7]
+ 390:	7bc2      	ldrb	r2, [r0, #15]
+ 392:	73c1      	strb	r1, [r0, #15]
+ 394:	72c2      	strb	r2, [r0, #11]
+ 396:	2000      	movs	r0, #0
+aes_decrypt():
+ 398:	a942      	add	r1, sp, #264	@ 0x108
+inv_sub_bytes():
+    @231
+ 39a:	5c0a      	ldrb	r2, [r1, r0]
+ 39c:	5ca2      	ldrb	r2, [r4, r2]
+ 39e:	540a      	strb	r2, [r1, r0]
+ 3a0:	1c40      	adds	r0, r0, #1
+ 3a2:	2810      	cmp	r0, #16
+ 3a4:	d1f8      	bne.n	398 <aes_decrypt+0x398>
+aes_decrypt():
+ 3a6:	2000      	movs	r0, #0
+ 3a8:	a916      	add	r1, sp, #88	@ 0x58
+add_round_key():
+    @200
+ 3aa:	5c09      	ldrb	r1, [r1, r0]
+ 3ac:	aa42      	add	r2, sp, #264	@ 0x108
+ 3ae:	5c13      	ldrb	r3, [r2, r0]
+ 3b0:	404b      	eors	r3, r1
+ 3b2:	5413      	strb	r3, [r2, r0]
+ 3b4:	1c40      	adds	r0, r0, #1
+ 3b6:	2810      	cmp	r0, #16
+ 3b8:	d1f6      	bne.n	3a8 <aes_decrypt+0x3a8>
+aes_decrypt():
+ 3ba:	a942      	add	r1, sp, #264	@ 0x108
+ 3bc:	2210      	movs	r2, #16
+    @301
+ 3be:	9800      	ldr	r0, [sp, #0]
+ 3c0:	f7ff fffe 	bl	0 <__aeabi_memcpy>
+    @302
+ 3c4:	b047      	add	sp, #284	@ 0x11c
+ 3c6:	bdf0      	pop	{r4, r5, r6, r7, pc}
+
+000003c8 <__arm_cp.3_0>:
+__arm_cp.3_0():
+ 3c8:	00000000 	.word	0x00000000
+			3c8: R_ARM_ABS32	sbox
+
+000003cc <__arm_cp.3_1>:
+__arm_cp.3_1():
+ 3cc:	00000000 	.word	0x00000000
+			3cc: R_ARM_ABS32	Rcon
+
+000003d0 <__arm_cp.3_2>:
+__arm_cp.3_2():
+ 3d0:	00000000 	.word	0x00000000
+			3d0: R_ARM_ABS32	rsbox
+
+Disassembly of section .text.aes_ecb_decrypt:
+
+00000000 <aes_ecb_decrypt>:
+aes_ecb_decrypt():
+    @307
+   0:	b570      	push	{r4, r5, r6, lr}
+   2:	b084      	sub	sp, #16
+   4:	4605      	mov	r5, r0
+    @308
+   6:	0910      	lsrs	r0, r2, #4
+   8:	b2c6      	uxtb	r6, r0
+    @311
+   a:	2e00      	cmp	r6, #0
+   c:	d035      	beq.n	7a <aes_ecb_decrypt+0x7a>
+   e:	460c      	mov	r4, r1
+    @316
+  10:	7b20      	ldrb	r0, [r4, #12]
+  12:	7b61      	ldrb	r1, [r4, #13]
+  14:	0209      	lsls	r1, r1, #8
+  16:	1808      	adds	r0, r1, r0
+  18:	7ba1      	ldrb	r1, [r4, #14]
+  1a:	0409      	lsls	r1, r1, #16
+  1c:	7be2      	ldrb	r2, [r4, #15]
+  1e:	0612      	lsls	r2, r2, #24
+  20:	1851      	adds	r1, r2, r1
+  22:	1808      	adds	r0, r1, r0
+  24:	9003      	str	r0, [sp, #12]
+  26:	7a20      	ldrb	r0, [r4, #8]
+  28:	7a61      	ldrb	r1, [r4, #9]
+  2a:	0209      	lsls	r1, r1, #8
+  2c:	1808      	adds	r0, r1, r0
+  2e:	7aa1      	ldrb	r1, [r4, #10]
+  30:	0409      	lsls	r1, r1, #16
+  32:	7ae2      	ldrb	r2, [r4, #11]
+  34:	0612      	lsls	r2, r2, #24
+  36:	1851      	adds	r1, r2, r1
+  38:	1808      	adds	r0, r1, r0
+  3a:	9002      	str	r0, [sp, #8]
+  3c:	7920      	ldrb	r0, [r4, #4]
+  3e:	7961      	ldrb	r1, [r4, #5]
+  40:	0209      	lsls	r1, r1, #8
+  42:	1808      	adds	r0, r1, r0
+  44:	79a1      	ldrb	r1, [r4, #6]
+  46:	0409      	lsls	r1, r1, #16
+  48:	79e2      	ldrb	r2, [r4, #7]
+  4a:	0612      	lsls	r2, r2, #24
+  4c:	1851      	adds	r1, r2, r1
+  4e:	1808      	adds	r0, r1, r0
+  50:	9001      	str	r0, [sp, #4]
+  52:	7820      	ldrb	r0, [r4, #0]
+  54:	7861      	ldrb	r1, [r4, #1]
+  56:	0209      	lsls	r1, r1, #8
+  58:	1808      	adds	r0, r1, r0
+  5a:	78a1      	ldrb	r1, [r4, #2]
+  5c:	0409      	lsls	r1, r1, #16
+  5e:	78e2      	ldrb	r2, [r4, #3]
+  60:	0612      	lsls	r2, r2, #24
+  62:	1851      	adds	r1, r2, r1
+  64:	1808      	adds	r0, r1, r0
+  66:	9000      	str	r0, [sp, #0]
+  68:	4668      	mov	r0, sp
+    @319
+  6a:	4621      	mov	r1, r4
+  6c:	462a      	mov	r2, r5
+  6e:	f7ff fffe 	bl	0 <aes_ecb_decrypt>
+    @311
+  72:	1e76      	subs	r6, r6, #1
+  74:	3410      	adds	r4, #16
+  76:	2e00      	cmp	r6, #0
+  78:	d1ca      	bne.n	10 <aes_ecb_decrypt+0x10>
+    @321
+  7a:	b004      	add	sp, #16
+  7c:	bd70      	pop	{r4, r5, r6, pc}
+
+Disassembly of section .text.pkcs_pad:
+
+00000000 <pkcs_pad>:
+pkcs_pad():
+    @325
+   0:	b5b0      	push	{r4, r5, r7, lr}
+   2:	460c      	mov	r4, r1
+   4:	2180      	movs	r1, #128	@ 0x80
+    @336
+   6:	5501      	strb	r1, [r0, r4]
+   8:	210f      	movs	r1, #15
+    @328
+   a:	4021      	ands	r1, r4
+   c:	2210      	movs	r2, #16
+   e:	1a55      	subs	r5, r2, r1
+    @337
+  10:	290f      	cmp	r1, #15
+  12:	d008      	beq.n	26 <pkcs_pad+0x26>
+  14:	1900      	adds	r0, r0, r4
+  16:	1c40      	adds	r0, r0, #1
+  18:	2d02      	cmp	r5, #2
+  1a:	4629      	mov	r1, r5
+  1c:	d800      	bhi.n	20 <pkcs_pad+0x20>
+  1e:	2102      	movs	r1, #2
+  20:	1e49      	subs	r1, r1, #1
+    @338
+  22:	f7ff fffe 	bl	0 <__aeabi_memclr>
+    @341
+  26:	1960      	adds	r0, r4, r5
+  28:	b280      	uxth	r0, r0
+  2a:	bdb0      	pop	{r4, r5, r7, pc}
+
+Disassembly of section .text.aes_ecb_encrypt:
+
+00000000 <aes_ecb_encrypt>:
+aes_ecb_encrypt():
+    @346
+   0:	b570      	push	{r4, r5, r6, lr}
+   2:	b084      	sub	sp, #16
+   4:	4605      	mov	r5, r0
+    @347
+   6:	0910      	lsrs	r0, r2, #4
+   8:	b2c6      	uxtb	r6, r0
+    @350
+   a:	2e00      	cmp	r6, #0
+   c:	d035      	beq.n	7a <aes_ecb_encrypt+0x7a>
+   e:	460c      	mov	r4, r1
+    @354
+  10:	7b20      	ldrb	r0, [r4, #12]
+  12:	7b61      	ldrb	r1, [r4, #13]
+  14:	0209      	lsls	r1, r1, #8
+  16:	1808      	adds	r0, r1, r0
+  18:	7ba1      	ldrb	r1, [r4, #14]
+  1a:	0409      	lsls	r1, r1, #16
+  1c:	7be2      	ldrb	r2, [r4, #15]
+  1e:	0612      	lsls	r2, r2, #24
+  20:	1851      	adds	r1, r2, r1
+  22:	1808      	adds	r0, r1, r0
+  24:	9003      	str	r0, [sp, #12]
+  26:	7a20      	ldrb	r0, [r4, #8]
+  28:	7a61      	ldrb	r1, [r4, #9]
+  2a:	0209      	lsls	r1, r1, #8
+  2c:	1808      	adds	r0, r1, r0
+  2e:	7aa1      	ldrb	r1, [r4, #10]
+  30:	0409      	lsls	r1, r1, #16
+  32:	7ae2      	ldrb	r2, [r4, #11]
+  34:	0612      	lsls	r2, r2, #24
+  36:	1851      	adds	r1, r2, r1
+  38:	1808      	adds	r0, r1, r0
+  3a:	9002      	str	r0, [sp, #8]
+  3c:	7920      	ldrb	r0, [r4, #4]
+  3e:	7961      	ldrb	r1, [r4, #5]
+  40:	0209      	lsls	r1, r1, #8
+  42:	1808      	adds	r0, r1, r0
+  44:	79a1      	ldrb	r1, [r4, #6]
+  46:	0409      	lsls	r1, r1, #16
+  48:	79e2      	ldrb	r2, [r4, #7]
+  4a:	0612      	lsls	r2, r2, #24
+  4c:	1851      	adds	r1, r2, r1
+  4e:	1808      	adds	r0, r1, r0
+  50:	9001      	str	r0, [sp, #4]
+  52:	7820      	ldrb	r0, [r4, #0]
+  54:	7861      	ldrb	r1, [r4, #1]
+  56:	0209      	lsls	r1, r1, #8
+  58:	1808      	adds	r0, r1, r0
+  5a:	78a1      	ldrb	r1, [r4, #2]
+  5c:	0409      	lsls	r1, r1, #16
+  5e:	78e2      	ldrb	r2, [r4, #3]
+  60:	0612      	lsls	r2, r2, #24
+  62:	1851      	adds	r1, r2, r1
+  64:	1808      	adds	r0, r1, r0
+  66:	9000      	str	r0, [sp, #0]
+  68:	4668      	mov	r0, sp
+    @356
+  6a:	4621      	mov	r1, r4
+  6c:	462a      	mov	r2, r5
+  6e:	f7ff fffe 	bl	0 <aes_ecb_encrypt>
+    @350
+  72:	1e76      	subs	r6, r6, #1
+  74:	3410      	adds	r4, #16
+  76:	2e00      	cmp	r6, #0
+  78:	d1ca      	bne.n	10 <aes_ecb_encrypt+0x10>
+    @358
+  7a:	b004      	add	sp, #16
+  7c:	bd70      	pop	{r4, r5, r6, pc}
+
+Disassembly of section .text.Temp_Convert_toZs:
+
+00000000 <Temp_Convert_toZs>:
+Temp_Convert_toZs():
+    @364
+   0:	4aff      	ldr	r2, [pc, #1020]
+                    = ?__arm_cp.7_0
+    @366
+   2:	4290      	cmp	r0, r2
+   4:	4601      	mov	r1, r0
+   6:	d300      	bcc.n	a <Temp_Convert_toZs+0xa>
+   8:	4611      	mov	r1, r2
+    @368
+   a:	0940      	lsrs	r0, r0, #5
+   c:	287d      	cmp	r0, #125	@ 0x7d
+   e:	d303      	bcc.n	18 <Temp_Convert_toZs+0x18>
+  10:	48ff      	ldr	r0, [pc, #1020]
+                    = ?__arm_cp.7_1
+  12:	1808      	adds	r0, r1, r0
+    @375
+  14:	b280      	uxth	r0, r0
+  16:	4770      	bx	lr
+  18:	207d      	movs	r0, #125	@ 0x7d
+  1a:	0140      	lsls	r0, r0, #5
+  1c:	1a41      	subs	r1, r0, r1
+  1e:	2001      	movs	r0, #1
+  20:	03c0      	lsls	r0, r0, #15
+    @368
+  22:	4308      	orrs	r0, r1
+    @375
+  24:	b280      	uxth	r0, r0
+  26:	4770      	bx	lr
+
+00000028 <__arm_cp.7_0>:
+__arm_cp.7_0():
+  28:	00002710 	.word	0x00002710
+
+0000002c <__arm_cp.7_1>:
+__arm_cp.7_1():
+  2c:	fffff060 	.word	0xfffff060
+
+Disassembly of section .text.Temp_Convert_fromZs:
+
+00000000 <Temp_Convert_fromZs>:
+Temp_Convert_fromZs():
+    @378
+   0:	b201      	sxth	r1, r0
+    @381
+   2:	2900      	cmp	r1, #0
+   4:	d502      	bpl.n	c <Temp_Convert_fromZs+0xc>
+   6:	49ff      	ldr	r1, [pc, #1020]
+                    = ?__arm_cp.8_0
+   8:	4008      	ands	r0, r1
+   a:	4240      	negs	r0, r0
+   c:	217d      	movs	r1, #125	@ 0x7d
+   e:	0149      	lsls	r1, r1, #5
+  10:	1840      	adds	r0, r0, r1
+  12:	b280      	uxth	r0, r0
+  14:	49ff      	ldr	r1, [pc, #1020]
+                    = ?__arm_cp.8_1
+    @390
+  16:	4288      	cmp	r0, r1
+  18:	d300      	bcc.n	1c <Temp_Convert_fromZs+0x1c>
+  1a:	4608      	mov	r0, r1
+  1c:	4770      	bx	lr
+  1e:	46c0      	nop			@ (mov r8, r8)
+
+00000020 <__arm_cp.8_0>:
+__arm_cp.8_0():
+  20:	00007fff 	.word	0x00007fff
+
+00000024 <__arm_cp.8_1>:
+__arm_cp.8_1():
+  24:	00002710 	.word	0x00002710
+
+Disassembly of section .text.temp_convert:
+
+00000000 <temp_convert>:
+temp_convert():
+    @394
+   0:	b202      	sxth	r2, r0
+    @398
+   2:	2a00      	cmp	r2, #0
+   4:	d401      	bmi.n	a <temp_convert+0xa>
+   6:	220a      	movs	r2, #10
+   8:	e001      	b.n	e <temp_convert+0xe>
+   a:	2209      	movs	r2, #9
+   c:	43d2      	mvns	r2, r2
+   e:	4bff      	ldr	r3, [pc, #1020]
+                    = ?__arm_cp.9_0
+  10:	4018      	ands	r0, r3
+  12:	4350      	muls	r0, r2
+    @410
+  14:	7008      	strb	r0, [r1, #0]
+    @413
+  16:	0e02      	lsrs	r2, r0, #24
+  18:	70ca      	strb	r2, [r1, #3]
+    @412
+  1a:	0c02      	lsrs	r2, r0, #16
+  1c:	708a      	strb	r2, [r1, #2]
+    @411
+  1e:	0a00      	lsrs	r0, r0, #8
+  20:	7048      	strb	r0, [r1, #1]
+    @414
+  22:	4770      	bx	lr
+
+00000024 <__arm_cp.9_0>:
+__arm_cp.9_0():
+  24:	00007fff 	.word	0x00007fff

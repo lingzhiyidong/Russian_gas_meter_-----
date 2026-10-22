@@ -1,0 +1,34 @@
+﻿Contents of the .debug_line section:
+
+params_data_bin.c:
+File name                        Line number    Starting address    View    Stmt
+params_data_bin.c                          9                   0               x
+params_data_bin.c                         10                 0x4               x
+params_data_bin.c                          0                 0x8        
+params_data_bin.c                         12                 0xc               x
+params_data_bin.c                         15                0x10               x
+params_data_bin.c                          0                0x14        
+params_data_bin.c                         15                0x16        
+params_data_bin.c                          0                0x20        
+params_data_bin.c                         19                0x22               x
+params_data_bin.c                         19                0x54        
+params_data_bin.c                          0                0x68        
+params_data_bin.c                         19                0x6a        
+params_data_bin.c                          0                0x6e        
+params_data_bin.c                         23                0x72               x
+params_data_bin.c                         23                0x7c        
+params_data_bin.c                         23                0x80        
+params_data_bin.c                          0                0x84        
+params_data_bin.c                         25                0x86               x
+params_data_bin.c                         25                0x88        
+params_data_bin.c                         26                0x92               x
+params_data_bin.c                         29                0xa0               x
+params_data_bin.c                          0                0xa4        
+params_data_bin.c                         30                0xa6               x
+params_data_bin.c                         31                0xb2               x
+params_data_bin.c                         31                0xb4        
+params_data_bin.c                         34                0xc4               x
+params_data_bin.c                          0                0xc8        
+params_data_bin.c                          -                0xc8
+
+

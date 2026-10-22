@@ -1,0 +1,36 @@
+﻿
+C:\Users\Admin\AppData\Local\Temp\dsh-7BSeY4\liball\lcd_har_bin.o:     file format elf32-littlearm
+
+
+Disassembly of section .text.LCD_Port_LCDRAM:
+
+00000000 <LCD_Port_LCDRAM>:
+LCD_Port_LCDRAM():
+    @36
+   0:	49ff      	ldr	r1, [pc, #1020]
+                    = ?__arm_cp.0_0
+    @48
+   2:	4001      	ands	r1, r0
+    @50
+   4:	0082      	lsls	r2, r0, #2
+   6:	4bff      	ldr	r3, [pc, #1020]
+                    = ?__arm_cp.0_1
+    @59
+   8:	4013      	ands	r3, r2
+   a:	1859      	adds	r1, r3, r1
+   c:	2203      	movs	r2, #3
+   e:	0612      	lsls	r2, r2, #24
+    @61
+  10:	0100      	lsls	r0, r0, #4
+  12:	4010      	ands	r0, r2
+  14:	1808      	adds	r0, r1, r0
+    @66
+  16:	4770      	bx	lr
+
+00000018 <__arm_cp.0_0>:
+__arm_cp.0_0():
+  18:	000001ff 	.word	0x000001ff
+
+0000001c <__arm_cp.0_1>:
+__arm_cp.0_1():
+  1c:	003ff800 	.word	0x003ff800
