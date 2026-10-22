@@ -299,3 +299,59 @@ void setState(uint16_t comm)
 
 注意 **cont=14（开盖）在 FaultClrChk 里确实用到**，而 `ZT1_cover_alarm_en()` 不调
 `FaultActChk`，所以 0xE 这个动作码只有 `FaultClrChk` 会收到。
+### 第三轮追加（`FaultActChk`）
+
+`.text.FaultActChk`：226 条原指令 → 复原 232 条，LCS **85.3%**（err_server 合计 70.1%）。
+
+这是 `err_server` 里最核心的函数：**状态位一置起，按动作位表决定"关什么阀 / 报不报 / 显不显 / 存不存"**。
+
+**① 入口先查 16 项动作位表（原 0x1E0 的 16 字节）**
+
+| cont | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| act | 0x31 | 0x31 | 0x31 | 0x30 | 0x31 | 0x34 | 0x20 | 0x00 | 0x31 | 0x31 | 0x30 | 0x31 | 0x31 | 0x31 | 0x30 | 0x11 |
+
+位含义与 `err_server.h` 的 `ACT_*` 宏完全吻合：
+
+```
+0x01 ACT_VALVE_CLOSE   0x02 ACT_VALVE_PERM   0x04 ACT_VALVE_BAT
+0x08 ACT_REPORT        0x10 ACT_DISPLAY      0x20 ACT_STORE
+```
+
+读法：
+- `0x31`（cont 0~4/8/9/11~13）= 普通关阀 + 显示 + 存储
+- `0x30`（cont 3/10/14）= 只显示 + 存储，**不关阀**
+  - cont 3 远程关阀：阀是服务器让关的，不需要本地再关
+  - cont 10 强制开阀 / cont 14 开盖：本来就不该关
+- `0x34`（cont 5 二级低电）= 低电关阀 + 显示 + 存储
+- `0x20`（cont 6 一级低电）= 只存储，不关阀不显示
+- `0x00`（cont 7）= 什么都不做
+- `0x11`（cont 15 泄漏）= 普通关阀 + 显示，**不存事件**
+
+**② cont == 0x0E（开盖）有额外前置关阀（0x08~0x2C）**
+
+```c
+if (cont == 0x0E && covercfg.coverCfg.valveFlag == 0) {
+    ValveCloseNormal(cont);   /* valveFlag: 0=开盖关阀, 1=开盖不关阀 */
+    valveCW = cont;
+}
+```
+
+因为 actTab[14] = 0x30 没有 CLOSE 位，所以这段不会和执行位那套重复关阀。
+
+**③ 显示块的事件码映射（`FaultActChk` 与 `FaultClrChk` 用的是同一套）**
+
+| cont | 0 | 1 | 2 | 3 | 4 | 5 | 6/7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| INFO_BIT | SLEEP | BIGFLOW | LOWBAT | 按阀门状态 <br>（Clr一个+Set另一个）| ULTRA | LOWBAT | **不显示** | REVERSE | SM_FLOW | FORCE_OPEN | NETLOSS | TAMPER | FAULT | COVER | LEAK |
+
+显示前会 `lcd_disp.info_bits = 0`（掩码位在 `lcd_disp+0x2C`，与结构体布局算出来一致），
+也就是"只显示这一个提示"，然后 `LCD_err_Info_Set(bit)`。
+
+**④ 存储块的事件码映射（与 `EventAlarm_e` 逐项对上）**
+
+| cont | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 事件码 | 0x12<br>LONG_NO_GAS | 0x02<br>BIG_FLOW | 0x01<br>BAT_DISCONNECT | 0x0E<br>REMOTE_CLOSE | 0x0B<br>ULTRA_FAULT | 0x07<br>LOW_BAT_2 | 0x06<br>LOW_BAT_1 | 不存 | 0x0C<br>REVERSE_FLOW | 0x0D<br>SMALL_FLOW | 0x10<br>FORCE_OPEN | 0x13<br>LONG_NO_UPLOAD | 不存 | 0x38<br>VALVE_FAULT | 0x19<br>COVER_ALARM | 不存 |
+
+注意 **cont 12（拆表）和 cont 15（泄漏）虽然有 STORE 位，但事件码表里是"不存"**。

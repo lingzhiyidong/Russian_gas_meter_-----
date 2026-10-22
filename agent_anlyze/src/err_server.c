@@ -22,7 +22,9 @@
 #include "err_server.h"
 #include "umu_data.h"        /* fst, ZT1_xxx 掩码, ZT1_Set/Clr/Chk */
 #include "lcd_server.h"      /* lcd_disp, INFO_BIT_xxx, LCD_err_Info_Clr */
-#include "params_data.h"     /* valveSt, valveCtrl */
+#include "params_data.h"     /* valveSt, valveCtrl, covercfg, valLeakfg */
+#include "lcd_server.h"      /* lcd_disp, LCD_err_Info_Set/Clr, INFO_BIT_xxx */
+bool saveEvent(uint8_t errCode);   /* 实现在 eep_server.o，这里只要原型 */
 /* --- 本文件内 16 组 ZT1 三件套的原型（原 header 已丢失，这里补回） --- */
 bool ZT1_long_no_gas_chk(void);      void ZT1_long_no_gas_en(void);      void ZT1_long_no_gas_dn(void);
 bool ZT1_big_flow_chk(void);         void ZT1_big_flow_en(void);         void ZT1_big_flow_dn(void);
@@ -592,10 +594,163 @@ void FaultClrChk(const uint8_t cont)                    /* [复原] 源 198 */
     LCD_err_Info_Clr(bit);                             /* 0xAE/0xB2 公共尾 */
 }
 
-#if 0
-/* 源 133，480 B / 226 条指令 —— 按状态位走"关阀/上报/显示/存储"动作 */
-void FaultActChk(const uint8_t cont) { /* TODO */ }
+/* =============================================================================
+ * 【7】按状态位执行动作（源 133，480 B / 226 条指令）—— 本对象最重要的函数
+ *
+ * 入口先查一张 **16 项动作位表**（0x1E0，按 cont 索引），位含义就是 err_server.h 里的
+ * ACT_* 宏：
+ *      0x01 ACT_VALVE_CLOSE   0x02 ACT_VALVE_PERM   0x04 ACT_VALVE_BAT
+ *      0x08 ACT_REPORT        0x10 ACT_DISPLAY      0x20 ACT_STORE
+ *
+ *  实测表内容（actTab[cont]）：
+ *      cont :  0    1    2    3    4    5    6    7    8    9   10   11   12   13   14   15
+ *      act  : 0x31 0x31 0x31 0x30 0x31 0x34 0x20 0x00 0x31 0x31 0x30 0x31 0x31 0x31 0x30 0x11
+ *
+ *      读法举例：
+ *        cont 0~4/8/9/11~13 → 0x31 = 普通关阀 + 显示 + 存储
+ *        cont 3/10/14       → 0x30 = 只显示 + 存储（不关阀）
+ *        cont 5(二级低电)    → 0x34 = 低电关阀 + 显示 + 存储
+ *        cont 6(一级低电)    → 0x20 = 只存储
+ *        cont 7             → 0x00 = 什么都不做
+ *        cont 15(泄漏)       → 0x11 = 普通关阀 + 显示（不存事件）
+ *
+ *  cont == 0x0E（开盖）有一段**前置特殊处理**（0x08~0x2C）：
+ *      covercfg.valveFlag（0=开盖关阀，1=开盖不关阀）为 0 时才关阀。
+ *
+ *  三个后续块都在各自位被置起时执行：
+ *      bit3 上报 → 调 s_errNet_cb()
+ *      bit4 显示 → 先 lcd_disp.info_bits = 0（清掉其它提示），再 LCD_err_Info_Set(bit)
+ *      bit5 存储 → saveEvent(事件码)
+ * -------------------------------------------------------------------------- */
 
+/* 16 项动作位表（原 0x1E0 的 16 字节，顺序就是 cont 0..15） */
+static const uint8_t faultActTab[16] = {
+    0x31, 0x31, 0x31, 0x30, 0x31, 0x34, 0x20, 0x00,
+    0x31, 0x31, 0x30, 0x31, 0x31, 0x31, 0x30, 0x11
+};
+
+void FaultActChk(const uint8_t cont)                    /* [复原] 源 133 */
+{
+    uint8_t act = faultActTab[cont];                    /* [复原] 0x04~0x06 */
+
+    /* --- 开盖报警（cont == 0x0E）的前置关阀（0x08~0x2C）--- */
+    if (cont == 0x0E)                                   /* [复原] 0x08~0x0A */
+    {
+        if (covercfg.coverCfg.valveFlag == 0)           /* [复原] 0x0C~0x12 */
+        {
+            ValveCloseNormal(cont);                     /* [复原] 0x14~0x26 内联 */
+            valveCW = cont;                             /* [复原] 0x28 */
+        }
+    }
+
+    /* --- ① 普通关阀（ACT_VALVE_CLOSE，bit0）0x2E~0x5C --- */
+    if (act & ACT_VALVE_CLOSE)
+    {
+        ValveCloseNormal(cont);                         /* [复原] 0x40~0x52 内联 */
+        valveCW = cont;                                 /* [复原] 0x54 */
+    }
+
+    /* --- ② 权限关阀（ACT_VALVE_PERM，bit1）0x5E~0x76 --- */
+    if (act & ACT_VALVE_PERM)
+    {
+        ValveCloseAuth(cont);                           /* [复原] 0x5E~0x6A 内联 */
+        valveCW = cont;                                 /* [复原] 0x6C */
+    }
+
+    /* --- ③ 低电关阀（ACT_VALVE_BAT，bit2）0x78~0x8C --- */
+    if (act & ACT_VALVE_BAT)
+    {
+        ValveCloseLowBat(cont);                         /* [复原] 0x78~0x82 内联 */
+        valveCW = cont;                                 /* [复原] 0x84 */
+    }
+
+    /* --- ④ 上报（ACT_REPORT，bit3）0x8E~0x96 --- */
+    if (act & ACT_REPORT)
+    {
+        if (s_errNet_cb) s_errNet_cb();                 /* [复原] 0x8E~0x96 */
+    }
+
+    /* --- ⑤ 显示（ACT_DISPLAY，bit4）0x98~0x178 --- */
+    if (act & ACT_DISPLAY)
+    {
+        uint32_t bit = 0;                               /* r6 = 0 表示"要显示" */
+        bool     noShow = false;
+
+        switch (cont)
+        {
+        case 0:  bit = INFO_BIT_VALVE_SLEEP;      break; /* 0x16C 直落 */
+        case 1:  bit = INFO_BIT_VALVE_BIGFLOW;    break; /* 0x152 */
+        case 2:  bit = INFO_BIT_VALVE_LOWBAT;     break; /* 0x10C */
+        case 3:                                        /* 0x136~0x16A */
+            if (valveSt.valveState.valve_state == 0x22)
+            {
+                LCD_err_Info_Clr(INFO_BIT_VALVE_WIRELESS);
+                bit = INFO_BIT_VALVE_NORMAL;
+            }
+            else if (valveSt.valveState.valve_state == 0x33)
+            {
+                LCD_err_Info_Clr(INFO_BIT_VALVE_NORMAL);
+                bit = INFO_BIT_VALVE_WIRELESS;
+            }
+            else
+            {
+                bit = INFO_BIT_VALVE_ULTRA;
+            }
+            break;
+        case 4:  bit = INFO_BIT_VALVE_ULTRA;      break; /* 0x14C */
+        case 5:  bit = INFO_BIT_VALVE_LOWBAT;     break; /* 0x10C */
+        case 6:
+        case 7:  noShow = true;                   break; /* 0x11A：一级低电不显示 */
+        case 8:  bit = INFO_BIT_VALVE_REVERSE;    break; /* 0x160 */
+        case 9:  bit = INFO_BIT_VALVE_SM_FLOW;    break; /* 0x12E */
+        case 10: bit = INFO_BIT_VALVE_FORCE_OPEN; break; /* 0x15C */
+        case 11: bit = INFO_BIT_VALVE_NETLOSS;    break; /* 0x126 */
+        case 12: bit = INFO_BIT_VALVE_TAMPER;     break; /* 0x12A */
+        case 13: bit = INFO_BIT_VALVE_FAULT;      break; /* 0x158 */
+        case 14: bit = INFO_BIT_VALVE_COVER;      break; /* 0x120 */
+        case 15: bit = INFO_BIT_VALVE_LEAK;       break; /* 0x132 */
+        default: noShow = true;                   break;
+        }
+
+        if (!noShow)                                    /* [复原] 0x16C~0x178 */
+        {
+            lcd_disp.info_bits = 0;                     /*        0x170~0x174：lcd_disp+0x2C */
+            LCD_err_Info_Set(bit);                      /*        0x176 */
+        }
+    }
+
+    /* --- ⑥ 存储（ACT_STORE，bit5）0x17A~0x1DA --- */
+    if (act & ACT_STORE)
+    {
+        uint8_t evt  = 0;
+        bool    noEvt = false;
+
+        switch (cont)
+        {
+        case 0:  evt = EVENT_LONG_NO_GAS;    break;     /* 0x1D4（默认 0x12）*/
+        case 1:  evt = EVENT_BIG_FLOW;       break;     /* 0x1AE */
+        case 2:  evt = EVENT_BAT_DISCONNECT; break;     /* 0x1C2 */
+        case 3:  evt = EVENT_REMOTE_CLOSE;   break;     /* 0x1CA */
+        case 4:  evt = EVENT_ULTRA_FAULT;    break;     /* 0x1BE */
+        case 5:  evt = EVENT_LOW_BAT_2;      break;     /* 0x1D2 */
+        case 6:  evt = EVENT_LOW_BAT_1;      break;     /* 0x1B6 */
+        case 7:  noEvt = true;               break;     /* 0x1A0 */
+        case 8:  evt = EVENT_REVERSE_FLOW;   break;     /* 0x1CE */
+        case 9:  evt = EVENT_SMALL_FLOW;     break;     /* 0x1AA */
+        case 10: evt = EVENT_FORCE_OPEN;     break;     /* 0x1B2 */
+        case 11: evt = EVENT_LONG_NO_UPLOAD; break;     /* 0x1C6 */
+        case 12: noEvt = true;               break;     /* 0x1A0：拆表不记事件 */
+        case 13: evt = EVENT_VALVE_FAULT;    break;     /* 0x1A6 */
+        case 14: evt = EVENT_COVER_ALARM;    break;     /* 0x1BA */
+        case 15: noEvt = true;               break;     /* 0x1A0：泄漏不记事件 */
+        default: noEvt = true;               break;
+        }
+
+        if (!noEvt) saveEvent(evt);                     /* [复原] 0x1D4~0x1D8 */
+    }
+}
+
+#if 0
 /* 源 554，800 B / 368 条指令 —— 周期性状态复核 */
 void checkStatus(void) { /* TODO */ }
 #endif
