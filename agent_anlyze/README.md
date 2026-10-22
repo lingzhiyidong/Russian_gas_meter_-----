@@ -70,9 +70,14 @@ agent_anlyze/
 │   ├── <obj>.lines.txt      .debug_line 行号表
 │   ├── <obj>.symtab.txt     符号表
 │   └── <obj>.funcs.csv      函数清单（名, 起始行, 结束行, 指令数）
+├── tools/
+│   ├── resolve_reloc.ps1    重定位解析 → raw/*.annotated.txt（符号还原版反汇编）
+│   └── lcs_verify.ps1       ★ 反向验证：LCS 指令序列相似度比对
 └── src/                 ← 复原出的 C 源码
     ├── params_data_bin.c
-    └── lcd_har_bin.c
+    ├── lcd_har_bin.c
+    ├── sys_run_bin.c
+    └── cmd_logicJudge.todo.md   cmd_logicJudge 的逐段还原工作区
 ```
 
 ## 五、置信度标注约定
@@ -94,7 +99,7 @@ agent_anlyze/
 | 2 | `params_data_bin.c`（1 函数） | ✅ 完成 |
 | 3 | `lcd_har_bin.c`（1 函数 + 头文件类型） | ✅ 完成 |
 | 4 | `eep_server_bin.c`（15 函数 / 1,872 B） | ⏳ |
-| 5 | `sys_run_bin.c`（10 函数 / 2,212 B，含 `cmd_logicJudge` 1,656 B） | 🔄 **进行中 9/10**（仅剩 `cmd_logicJudge`）|
+| 5 | `sys_run_bin.c`（10 函数 / 2,212 B，含 `cmd_logicJudge` 1,656 B） | ✅ **10/10 已完成**（`cmd_logicJudge` 已落成可编译代码）|
 | 6 | `common_util_bin.c`（9 函数 / 2,380 B，AES/CRC 可整段识别） | ⏳ |
 | 7 | `err_server.c`（6 函数 / 2,570 B） | ⏳ |
 | 8 | `host_pc_ht_server.c`（23 函数 / 5,574 B，最大 `getData_CommTask` 2,772 B） | ⏳ |
@@ -107,34 +112,54 @@ agent_anlyze/
 > ⚠ 工程现装 armclang **6.19**，库是 **6.24** 编的 → 做不到逐字节一致（寄存器分配、栈槽布局会差）。
 > 所以用 **LCS（最长公共子序列）相似度** 作为指标：抹掉寄存器号/栈偏移后，看指令序列能对上多少。
 
-### 已完成文件的反向验证结果
+### 验证工具
 
-| 文件 | 函数 | 原指令 | 复原指令 | LCS | 相似度 | 判定 |
-|---|---|---|---:|---:|---:|---:|---|
-| `params_data_bin.c` | `MonthHistory_ReadLatestFirst` | 96 | 98 | 89 | **92.7%** | ✅ 通过 |
-| `lcd_har_bin.c` | `LCD_Port_LCDRAM` | 12 | 12 | 12 | **100.0%** | ✅ 完美 |
-| `sys_run_bin.c` | `setValveSt` | 4 | 4 | 4 | **100.0%** | ✅ 完美 |
-| `sys_run_bin.c` | `coverDet` | 5 | 5 | 5 | **100.0%** | ✅ 完美 |
-| `sys_run_bin.c` | `callbackInit` | 22 | 22 | 22 | **100.0%** | ✅ 完美 |
-| `sys_run_bin.c` | `sp_board_txData` | 7 | 7 | 7 | **100.0%** | ✅ 完美 |
-| `sys_run_bin.c` | `freezeCfgInit` | 21 | 21 | 21 | **100.0%** | ✅ 完美 |
-| `sys_run_bin.c` | `flowErr` | 37 | 39 | 33 | **89.2%** | ✅ 通过 |
-| `sys_run_bin.c` | `uploadCfgInit` | 49 | 51 | 39 | **79.6%** | ⚠ switch 写法待微调 |
-| `sys_run_bin.c` | `ChkFlowFault` | 129 | 135 | 108 | **83.7%** | ✅ 通过 |
-| `sys_run_bin.c` | `cmd_netUp_EN` | 29 | 25 | 23 | **79.3%** | ⚠ 待微调 |
-
-编译检查：两个文件均 `armclang -std=c99 -O1 -mcpu=cortex-m0plus -fshort-enums -fshort-wchar` **0 错误 0 警告**。
-
-复现验证：
+`tools/lcs_verify.ps1`（UTF-8 **带 BOM**，PS 5.1 必须）：
 
 ```powershell
-$acc='C:\Keil_v5\ARM\ARMCLANG\bin\armclang.exe'
-$inc=@('-Iv2.1\example\source','-Iv2.1\example\server','-Iv2.1\common','-Iv2.1\app',
-       '-Iv2.1\example\driver','-Iv2.1\example\driver\inc')
-& $acc --target=arm-arm-none-eabi -mcpu=cortex-m0plus -fshort-enums -fshort-wchar `
-       -std=c99 -O1 -c -o mine.o agent_anlyze\src\params_data_bin.c @inc
-& arm-none-eabi-objdump.exe -d mine.o
+# 1) 从库里解出原对象
+& $armar -x v2.1\example\MDK\HC32L17X.lib sys_run_bin.o
+# 2) 编译复原源码（优化档位必须 -O1，已实测 -O1 > -O2 > -O3 > -Os）
+& $armclang --target=arm-arm-none-eabi -mcpu=cortex-m0plus -std=c99 `
+    -fshort-enums -fshort-wchar -O1 -c -o mine.o agent_anlyze\src\sys_run_bin.c @inc
+# 3) 比对
+& .\agent_anlyze\tools\lcs_verify.ps1 -OrigObj sys_run_bin.o -NewObj mine.o
 ```
 
-**这个 92.7% 已经足够证明结构与逻辑正确** —— 剩下的差异项逐条看都是
-「原 `ldrb r0,[r7,r0]` / 我 `ldrb r0,[r6,r0]`」这类纯寄存器重命名。
+工具做三件事：`fromelf --text -c` 抽指令 → 归一化（寄存器号→`R`、立即数→`N`、
+`__arm_cp.N_M` 常量池标签→`CPOOL`、行尾注释丢弃）→ 逐节求 LCS。
+`.rel*` / `.ARM.exidx*` 等非代码节自动剔除。
+
+> ★ 工具自校验：`setValveSt` / `coverDet` / `callbackInit` / `sp_board_txData` /
+> `freezeCfgInit` 这 5 个**逐字节完全相同**的函数一律读出 **100%**，
+> 说明该指标可信、没有系统性偏差。
+
+### `sys_run_bin.c` 实测结果（本轮，armclang 6.19 vs 库的 6.24）
+
+| 节 | 原指令 | 复原指令 | LCS | 相似度 | 判定 |
+|---|---:|---:|---:|---:|---|
+| `.text.setValveSt` | 5 | 5 | 5 | **100%** | ✅ 完美 |
+| `.text.coverDet` | 5 | 5 | 5 | **100%** | ✅ 完美 |
+| `.text.callbackInit` | 32 | 32 | 32 | **100%** | ✅ 完美（含 10 个常量池字） |
+| `.text.sp_board_txData` | 8 | 8 | 8 | **100%** | ✅ 完美 |
+| `.text.freezeCfgInit` | 24 | 24 | 24 | **100%** | ✅ 完美 |
+| `.text.cmd_netUp_EN` | 32 | 30 | 29 | **90.6%** | ✅ 通过 |
+| `.text.flowErr` | 40 | 42 | 36 | **85.7%** | ✅ 通过 |
+| `.text.cmd_logicJudge` | 768 | 740 | 654 | **85.2%** | ✅ 通过（1,656 B 的最复杂函数）|
+| `.text.ChkFlowFault` | 137 | 143 | 120 | **83.9%** | ✅ 通过 |
+| `.text.uploadCfgInit` | 52 | 54 | 42 | **77.8%** | ⚠ 待微调（switch 写法）|
+| **合计** | **1103** | **1083** | **955** | **86.6%** | |
+
+编译检查：`armclang -std=c99 -O1 -mcpu=cortex-m0plus -fshort-enums -fshort-wchar`
+**0 错误 0 警告**。
+
+### 为什么不是 100%
+
+库是 armclang **6.24** 编的，工程装的是 **6.19**。同一个 C 源在两个版本上会差：
+寄存器分配顺序、栈槽布局、`switch` 跳转表位置、部分等价变换（如 `if` vs `三元`）。
+归一化抹掉了前两类，但**代码条数本身**也可能差几条。
+
+一个典型例子：`upload` 的 5 个分支在原源码里是**五份展开**（每份自带一遍错峰代码 +
+一次 `cmd_netUp_EN()` 内联）。第一版复原抽了公共函数，导致复原代码只有 525 条
+（原 768 条），相似度 50.8%；改回五份展开后升到 **85.2%**。
+这类"源码形态"信息只能靠代码条数反推。

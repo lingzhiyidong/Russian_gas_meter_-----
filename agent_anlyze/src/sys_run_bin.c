@@ -132,12 +132,318 @@ void cmd_netUp_EN(void)                                       /* [复原] 行21 
  *
  *        ★ 段 3/段 4 待下一步逐段复原
  * -------------------------------------------------------------------------- */
-#if 0   /* TODO 待复原：cmd_logicJudge（762 条指令） */
-void cmd_logicJudge(RunStatus *rs_t)
-{
-    /* 待反汇编逐条还原 */
-}
-#endif
+void cmd_logicJudge(RunStatus *rs_t)                          /* [复原] 源 37 */
+{                                                             /* 38 */
+    static bool     keyEn;                                    /* [复原] 源 42  .bss.cmd_logicJudge.keyEn */
+            uint8_t keyTime;                                  /* [复原] 源 43  栈局部 */
+            uint8_t keyToRun;                                 /* [复原] 源 44 */
+    static uint32_t lcd_time;                                 /* [复原] 源 102 .bss，getSecCalc 基准 */
+    static uint8_t  valveCloseTime;                            /* [复原] 源 103 .bss，关阀周期计数（封顶 5）*/
+    static uint16_t timeSva;                                   /* [复原] 源 204 .bss，10 分钟落盘计时 */
+    static bool     uploadStagEn;                               /* [复原] 源 269 .bss，上传错峰使能 */
+    static uint32_t uploadStagTime;                              /* [复原] 源 270 .bss，上传错峰基准秒 */
+
+    /* ================= A. 按键（源 40 ~ 96）字节级已核对 ================= */
+    if (rs_t->sys_run_s.run.run_key)                          /* [复原] 源 40：rst+0x02 bit0 */
+    {                                                         /* 41 */
+        rs_t->sys_run_s.run.run_key = getKeyFlag(&keyTime);    /* [复原] 源 45 */
+        /* 注：编译器把 keyEn 的活值放在 r7，0x16 处 movs r7,#1 即 phi 初值 */
+
+        if ((uint8_t)(keyTime - 3u) <= 1u)                     /* [复原] 源 47：keyTime ∈ {3,4} 短按 */
+        {
+            lcd_err_play(22);                                 /* [复原] 源 49 */
+            LcdRefrDlyChk();                                  /* [复原] 源 50 */
+            keyEn = 0;                                        /* [复原] 源 51：0x6C movs r7,#0 */
+        }
+        else if ((uint8_t)(keyTime - 5u) <= 2u)                /* [复原] 源 52：keyTime ∈ {5,6,7} 长按 */
+        {
+            LcdRefrDlyChk();                                  /* [复原] 源 56 */
+            if (keyEn == 0)                                   /* [复原] 源 57：0x42 读 .bss keyEn */
+            {
+                if (rs_t->mode == MODE_WORK)                  /* [复原] 源 58：rst+0x0A == 0 */
+                {
+                    /* --- 打开上位机通讯窗口（这段被 cold split 到 0x640）--- */
+                    uint8_t hostOpen = 1;                     /* [推测] 源 59：0x642 str r0,[sp,#4] */
+                    if (rs_t->netCommTxEn == 1)               /* [复原] 源 60：rst+0x04 */
+                    {
+                        ec800mClose();                        /* [复原] 源 62 */
+                        rs_t->netCommTxEn = 0;                /* [复原] 源 63 */
+                        rs_t->enBit.sysComm &= 0xEF;          /* [复原] 源 64：清 bit4 = cmd_net */
+                    }
+                    Host_Ht_Start();                          /* [复原] 源 66 */
+                    rs_t->hostRunTime = rrn_t.runTime_min;    /* [复原] 源 67 */
+                    rs_t->hostStaJudge = hostOpen;            /* [复原] 源 68 */
+                    lcd_err_play(23);                         /* [复原] 源 69 */
+                    keyEn = 1;                                /* [复原] 源 71 */
+                }                                             /* 72 */
+                else if (rs_t->mode == MODE_CALIB)            /* [复原] 源 72：rst+0x0A == 1 */
+                {
+                    lcd_err_play(24);                         /* [复原] 源 74 */
+                    rs_t->mode = MODE_WORK;                   /* [复原] 源 75 */
+                    keyEn = 1;                                /* [复原] 源 76：0x64 strb r7(=1) */
+                }                                             /* 77 */
+            }                                                 /* 78 */
+        }                                                     /* 79 */
+
+        if (rs_t->sys_run_s.run.run_key == 0)                 /* [复原] 源 80：已松开 */
+        {
+            if ((uint8_t)(keyTime - 3u) <= 1u)                /* [复原] 源 82 */
+                cmd_netUp_EN();                               /* [复原] 源 84 内联 */
+            if (keyEn)                                        /* [复原] 源 86 */
+            {
+                if (rs_t->mode == MODE_CALIB)                 /* [复原] 源 88 */
+                    calibCommTx(0);                           /* [复原] 源 90 */
+                else
+                    calibCommTx(1);
+            }                                                 /* 92~95 */
+            keyEn = 0;                                        /* [推测] 源 96：0xCA 写池 0x2FC */
+        }
+    }                                                         /* 98~101 */
+
+    /* ================= B. LCD 节拍 / 关阀计数（源 104 ~ 126）============== */
+    if (getSecCalc(&lcd_time, 2))                             /* [复原] 源 104 */
+    {
+        cmd_lcdPly_EN();                                      /* [复原] 源 106 */
+        valveCloseTime = (valveCloseTime >= 254u)             /* [复原] 源 107 */
+                       ? 5u : (uint8_t)(valveCloseTime + 1u);
+    }                                                         /* 108~115 */
+
+    /* --- ★ 四线阀开关判据（源 117 ~ 126，本函数最关键的逻辑）--- */
+    if (rs_t->valve_status == 0 && valveCloseTime >= 3u)      /* [复原] 源 117 */
+    {
+        if (valveSt.valveState.valve_state == 0x22 ||         /* [复原] 源 119 */
+            valveSt.valveState.valve_state == 0x33)
+        {
+            rs_t->valve_status = 1;                           /* [复原] 源 120 */
+            ValveCtrl(1);                                     /* ★ 关阀 */
+        }
+    }
+    else if (rs_t->valve_status == 1 && valveCloseTime >= 5u) /* [复原] 源 122 */
+    {
+        if (valveSt.valveState.valve_state == 0x11)           /* [复原] 源 123 */
+        {
+            rs_t->valve_status = 0;                           /* [复原] 源 124 */
+            ValveCtrl(0);                                     /* ★ 开阀 */
+        }
+    }                                                         /* 126 */
+
+    /* ================= C. 上位机通讯窗口（源 139 ~ 172）=============== */
+    if (rs_t->hostStaJudge == 1)                              /* [复原] 源 139 */
+    {
+        if (getMinCalc(&host_Time, 1)) host_Js++;             /* [复原] 源 141：每满 1 分钟 +1 */
+        if (Host_ParseFrame()) host_Js = 0;                   /* [复原] 源 145：收到有效帧清零 */
+
+        if (rs_t->mode == MODE_CALIB)                         /* [复原] 源 147 */
+        {
+            if (host_Js >= 60)                                /* [复原] 源 149：标定给 60 分钟 */
+            {
+                calibCommTx(1);                               /* [复原] 源 151 */
+                rs_t->mode = MODE_WORK;                       /* [复原] 源 152 */
+            }
+        }
+        else
+        {
+            if (host_Js >= 2)                                 /* [复原] 源 159：正常只给 2 分钟 */
+            {
+                Host_Ht_End();
+                rs_t->hostStaJudge = 0;
+            }
+        }
+        /* ⚠ 源 160~171 的控制流尚未逐条核对（是否落到 host_Js = 0）见 todo.md */
+    }                                                         /* 172 */
+
+    /* ================= D. 基表发送（源 172 ~ 178）===================== */
+    if (framBuf.framEn == 1)                                  /* [复原] 源 172 */
+    {
+        sp_board_txData();                                    /* [复原] 源 175 内联：Umu_TxData(...) */
+        framBuf.framEn = 0;
+    }
+
+    /* ================= E. 不用气 24h → 关阀计数（源 180 ~ 190）========= */
+    if (noGasCfg.noGas.enable == 1)                           /* [复原] 源 180 */
+    {
+        if (rrn_t.no_flow_hour >= 24)                         /* [复原] 源 182：rrn_t+0x0C */
+        {
+            noGasCfg.noGas.currentDays++;                     /* [复原] 源 184：+0x02 */
+            rrn_t.no_flow_hour = 0;                           /* [复原] 源 185 */
+            /* 源 186：重算 CRC16(len=3) 写入 +0x03/+0x04 */
+            Eeprom_Store(EEPROM_ITEM_NOGAS_CLOSE);            /* [复原] 源 187：项号 17 */
+        }
+    }                                                         /* 190 */
+
+    /* ================= F. 失联 24h → 失联天数（源 192 ~ 200）========== */
+    if (lostVal.lostValve.lostClsEn == 1)                     /* [复原] 源 192 */
+    {
+        if (rrn_t.no_upload_hour >= 24)                       /* [复原] 源 194：rrn_t+0x0E */
+        {
+            lostVal.lostValve.newLostDays++;                  /* [复原] 源 196：+0x02 */
+            rrn_t.no_upload_hour = 0;                         /* [复原] 源 197 */
+            /* 源 198：重算 CRC16(len=3) */
+            Eeprom_Store(EEPROM_ITEM_LOST_DAYS);              /* [复原] 源 199：项号 9 */
+        }
+    }                                                         /* 200 */
+
+    /* ================= G. 每 10 分钟落盘时间（源 205 ~ 210）=========== */
+    if (getMinCalc(&timeSva, 10))                             /* [复原] 源 205 */
+    {
+        if (rs_t->mode == MODE_WORK)                          /* [复原] 源 207 */
+            Eeprom_Store(EEPROM_ITEM_TIME);                   /* [复原] 源 209：项号 3 */
+    }
+
+    /* ================= H. 存时历史（源 217 ~ 221）==================== */
+    if (rrn_t.upDataTime_hour != 0)                           /* [复原] 源 217：rrn_t+0x08 */
+    {
+        cmd_hourSave_EN();                                    /* [复原] 源 219 */
+        rrn_t.upDataTime_hour = 0;                            /* [复原] 源 220 */
+    }
+
+    /* ================= I. 冻结 switch（源 223 ~ 268）================= */
+    switch (freeze.freezeCfg.freezeType)                      /* [复原] 源 223，跳转表 0x224 */
+    {
+    case 1:                                                   /* 月 + 日 */
+        if (rs_t->newDate[2] < freeze.freezeCfg.newDay) break;
+        if (rrn_t.runTime_min < freeze.freezeCfg.freezeMin) break;
+        if (!rs_t->enBit.sys_run.cmd_frozen) cmd_frozenSave_EN();
+        freeze.freezeCfg.newDay = (uint8_t)(freeze.freezeCfg.newDay
+                                          + freeze.freezeCfg.freezeInterval);
+        break;
+
+    case 2:                                                   /* 按分钟间隔 */
+    case 3:
+        if (rrn_t.runTime_min < freeze.freezeCfg.freezeMin) break;
+        if (!rs_t->enBit.sys_run.cmd_frozen) cmd_frozenSave_EN();
+        freeze.freezeCfg.freezeMin = (uint16_t)(freeze.freezeCfg.freezeMin
+                                              + freeze.freezeCfg.freezeInterval);
+        break;
+
+    case 4:                                                   /* 按小时间隔 */
+        if (rrn_t.runTime_min < freeze.freezeCfg.freezeMin) break;
+        if (!rs_t->enBit.sys_run.cmd_frozen) cmd_frozenSave_EN();
+        freeze.freezeCfg.freezeMin = (uint16_t)(freeze.freezeCfg.freezeMin
+                                              + 60u * freeze.freezeCfg.freezeInterval);
+        break;
+
+    default:                                                  /* 单次 60 分钟 */
+        if (rrn_t.runTime_min < freeze.freezeCfg.freezeMin) break;
+        if (!rs_t->enBit.sys_run.cmd_frozen) cmd_frozenSave_EN();
+        freeze.freezeCfg.freezeMin = (uint16_t)(rrn_t.runTime_min + 60u);
+        break;
+    }
+    /* 公共写回 0x2D4：freezeCfg.freezeMin(u16) → freeze[5]/freeze[6] */
+
+    /* ================= J. 上传 switch（源 272 ~ 344，5 分支）=========== */
+    /* 跳转表实测（0x2F0，基址 0x2F2）：mode1→0x330 / mode2→0x4F6 / mode3→0x3B8
+     *                                mode4→0x452 / 其它→0x586
+     * ⚠ 原源码是 **五份展开** 的（每份各自带一遍错峰代码 + 一次 cmd_netUp_EN 内联），
+     *   所以这里必须写五份，不能抽公共函数，否则代码条数对不上。 */
+    switch (upload.uploadCfg.uploadMode)                       /* [复原] 源 272 */
+    {
+    case 1:                                                    /* [复原] 源 274 ~ 288 */
+        if (rs_t->newDate[2] < upload.uploadCfg.newDay)        break;   /* 274 */
+        if (rrn_t.runTime_min < upload.uploadCfg.uploadMin)    break;   /* 276 */
+        if (uploadStagEn == 0)                                 /* 278 */
+        {
+            uploadStagTime = rrn_t.secCnt;                     /* 280 */
+            uploadStagEn   = 1;                                /* 281 */
+        }
+        if (getSecCalc(&uploadStagTime, upload.uploadCfg.staggerSec) != 0) /* 283 */
+        {
+            cmd_netUp_EN();                                    /* 286 内联 */
+            uploadStagEn = 0;                                  /* 287 */
+            upload.uploadCfg.newDay = (uint8_t)(upload.uploadCfg.newDay
+                                      + upload.uploadCfg.uploadInterval);  /* 288 */
+        }
+        break;
+
+    case 2:                                                    /* [复原] 源 295 ~ 307 */
+        if (rrn_t.runTime_min < upload.uploadCfg.uploadMin)    break;   /* 295 */
+        if (uploadStagEn == 0)                                 /* 297 */
+        {
+            uploadStagTime = rrn_t.secCnt;                     /* 299 */
+            uploadStagEn   = 1;                                /* 300 */
+        }
+        if (getSecCalc(&uploadStagTime, upload.uploadCfg.staggerSec) != 0) /* 302 */
+        {
+            cmd_netUp_EN();                                    /* 304 内联 */
+            uploadStagEn = 0;                                  /* 306 */
+            upload.uploadCfg.uploadMin = (uint16_t)(upload.uploadCfg.uploadMin
+                                     + 60u * upload.uploadCfg.uploadInterval); /* 307 */
+        }
+        break;
+
+    case 3:                                                    /* [复原] 源 312 ~ 323 */
+        if (rrn_t.runTime_min < upload.uploadCfg.uploadMin)    break;   /* 312 */
+        if (uploadStagEn == 0)                                 /* 314 */
+        {
+            uploadStagTime = rrn_t.secCnt;                     /* 316 */
+            uploadStagEn   = 1;                                /* 317 */
+        }
+        if (getSecCalc(&uploadStagTime, upload.uploadCfg.staggerSec) != 0) /* 319 */
+        {
+            cmd_netUp_EN();                                    /* 321 内联 */
+            uploadStagEn = 0;                                  /* 322 */
+            /* 汇编里是 muls + lsrs #21，等价于除以 60 */
+            upload.uploadCfg.uploadMin = (uint16_t)(upload.uploadCfg.uploadInterval
+                                     + upload.uploadCfg.staggerSec / 60u
+                                     + upload.uploadCfg.uploadMin);         /* 323 */
+        }
+        break;
+
+    case 4:                                                    /* [复原] 源 330 ~ 343 */
+        if (rrn_t.runTime_min < upload.uploadCfg.uploadMin)    break;   /* 330 */
+        if (uploadStagEn == 0)                                 /* 332 */
+        {
+            uploadStagTime = rrn_t.secCnt;                     /* 334 */
+            uploadStagEn   = 1;                                /* 335 */
+        }
+        if (getSecCalc(&uploadStagTime, upload.uploadCfg.staggerSec) != 0) /* 337 */
+        {
+            cmd_netUp_EN();                                    /* 340 内联 */
+            upload.uploadCfg.uploadMin = (uint16_t)(upload.uploadCfg.uploadInterval
+                                     + upload.uploadCfg.staggerSec / 60u
+                                     + upload.uploadCfg.uploadMin);         /* 341 */
+            if (upload.uploadCfg.uploadMin >= 1440u)           /* 342：1440 钳位 */
+                upload.uploadCfg.uploadMin = 0;
+            uploadStagEn = 0;                                  /* 343 */
+        }
+        break;
+
+    default:                                                   /* [复原] 源 349 ~ 360 */
+        if (rs_t->newDate[2] == upload.uploadCfg.newDay)       break;   /* 349 */
+        if (uploadStagEn == 0)                                 /* 351 */
+        {
+            uploadStagTime = rrn_t.secCnt;                     /* 353 */
+            uploadStagEn   = 1;                                /* 354 */
+        }
+        if (getSecCalc(&uploadStagTime, upload.uploadCfg.staggerSec) != 0) /* 356 */
+        {
+            cmd_netUp_EN();                                    /* 358 内联 */
+            upload.uploadCfg.newDay = rs_t->newDate[2];        /* 359 */
+            uploadStagEn = 0;                                  /* 360 */
+        }
+        break;
+    }                                          /* 公共写回 0x57E，出口 0x584 */
+    /* ================= K. 函数尾 = 内联 flowErr()（源 548 ~ 559）====== */
+    {
+        uint32_t sec = rrn_t.secCnt;                      /* [复原] 源 548 */
+        if (rs_t->usChanTime == 0)                        /* [复原] 源 549 */
+            rs_t->usChanTime = sec;
+        if (sec >= rs_t->usChanTime)                      /* [复原] 源 550 */
+        {
+            if ((sec - rs_t->usChanTime) >= 60u)          /* [复原] 源 552 */
+            {
+                setState(ZT1_ULTRA_FAULT);                /* [复原] 源 554：0x10 */
+                /* 源 555~559：把 fst 里这几组量清零（这就是 bat1/bat2 变 000 的原因）*/
+                memset((uint8_t *)&fst + 8,  0, 4);
+                memset((uint8_t *)&fst + 20, 0, 4);
+                memset((uint8_t *)&fst + 24, 0, 2);
+                memset((uint8_t *)&fst + 30, 0, 2);
+                memset((uint8_t *)&fst + 32, 0, 2);
+            }
+        }
+        rs_t->usChanTime = sec;                           /* [复原] 源 63A */
+    }
+}                                                         /* [复原] 源 369 */
 
 /* -----------------------------------------------------------------------------
  * [复原] setValveSt —— 只做一件事：把阀门实时状态写进 rst.valve_status

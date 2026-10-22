@@ -814,3 +814,61 @@ LCD 读到 0 就显示 000。
 3. 复核 `freeze` switch 的 case 顺序（0x290~0x2D8 已解析：case4 用 `60*interval`，
    default 用 `runTime_min + 60`，公共写回 0x2D4）。
 4. 其余 5 个对象：`eep_server` / `common_util` / `err_server` / `host_pc_ht_server` / `comm_ht_server`。
+---
+
+# 反向验证结果（`cmd_logicJudge` 落成可编译代码之后）
+
+工具：`agent_anlyze\tools\lcs_verify.ps1`（本轮新建）
+
+```powershell
+& $armar -x v2.1\example\MDK\HC32L17X.lib sys_run_bin.o
+& $armclang --target=arm-arm-none-eabi -mcpu=cortex-m0plus -std=c99 `
+    -fshort-enums -fshort-wchar -O1 -c -o mine.o agent_anlyze\src\sys_run_bin.c @inc
+& .\agent_anlyze\tools\lcs_verify.ps1 -OrigObj sys_run_bin.o -NewObj mine.o
+```
+
+| 节 | 原 | 复原 | LCS | 相似度 |
+|---|---:|---:|---:|---:|
+| `.text.cmd_logicJudge` | 768 | 740 | 654 | **85.2%** |
+| `.text.cmd_netUp_EN` | 32 | 30 | 29 | 90.6% |
+| `.text.callbackInit` | 32 | 32 | 32 | **100%** |
+| `.text.flowErr` | 40 | 42 | 36 | 85.7% |
+| `.text.ChkFlowFault` | 137 | 143 | 120 | 83.9% |
+| `.text.uploadCfgInit` | 52 | 54 | 42 | 77.8% |
+| `.text.freezeCfgInit` | 24 | 24 | 24 | **100%** |
+| `.text.setValveSt` / `.text.coverDet` / `.text.sp_board_txData` | 5/5/8 | 5/5/8 | 同 | **100%** |
+| **合计** | 1103 | 1083 | 955 | **86.6%** |
+
+编译：`armclang 6.19`，`-std=c99 -O1 -fshort-enums -fshort-wchar`，**0 错误 0 警告**。
+
+## 三条从"代码条数"反推出的源码形态结论
+
+1. **`upload` switch 必须是五份展开**
+   第一版把五个分支抽成"门限判据 + 公共错峰函数"，复原代码只有 525 条（原 768），
+   相似度 50.8%。改回五份展开（每份自带一遍错峰 + 一次 `cmd_netUp_EN()` 内联）后
+   变为 740 条 / 85.2%。
+   ⇒ 原源码里**没有**抽取公共函数，就是五段重复代码。
+
+2. **优化档位是 `-O1`**
+   `-O1` 59.9% / `-O2` 58.1% / `-O3` 56.1% / `-Os` 55.8%（该组数字为改五份展开前的旧口径）。
+   `-O1` 最优，与库的 `Tag_ABI_optimization_goals: Prefer Speed` 一致。
+
+3. **`valveCloseTime` 的封顶写法**
+   `lsrs r1,#1; cmp #0x7f; bcc` ⟺ `valveCloseTime >= 254` 才置 5，
+   所以源码写法是 `(valveCloseTime >= 254u) ? 5u : valveCloseTime + 1u`（不是 `== 255`）。
+
+## 工具自校验（重要）
+
+`setValveSt` / `coverDet` / `callbackInit` / `sp_board_txData` / `freezeCfgInit`
+这 5 个函数在改名前就已经做到**逐字节完全相同**，新工具对它们一律读出 **100%**。
+说明 LCS 指标没有系统性偏差，剩下的 10~20% 差异是真的源码形态差异，不是噪声。
+
+## 下一轮要做的
+
+| 优先级 | 目标 | 现状 |
+|---|---|---|
+| 高 | 把 `cmd_logicJudge` 的 85.2% 往上推 | 差 28 条指令；重点查 freeze switch 与段 1 的 104~179 行 |
+| 高 | `uploadCfgInit` 77.8% → 90%+ | 52 vs 54 条，switch 分支写法待调 |
+| 中 | `ChkFlowFault` 83.9% | 137 vs 143 条 |
+| 中 | `flowErr` 85.7% | 40 vs 42 条 |
+| 低 | 其余 5 个对象（`eep_server` / `common_util` / `err_server` / `host_pc_ht_server` / `comm_ht_server`）| 未开始 |
