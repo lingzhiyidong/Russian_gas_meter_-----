@@ -163,3 +163,80 @@ agent_anlyze/
 一次 `cmd_netUp_EN()` 内联）。第一版复原抽了公共函数，导致复原代码只有 525 条
 （原 768 条），相似度 50.8%；改回五份展开后升到 **85.2%**。
 这类"源码形态"信息只能靠代码条数反推。
+---
+
+## 八、`err_server.c` 复原结果（本轮）
+
+`err_server.o`：59 个 `.text.*` 节 / 4,108 B / 1,677 条指令。
+
+| 分组 | 函数 | 指令 | 匹配 |
+|---|---|---:|---:|
+| 回调注册 | `drv_errNetUp_register_cb` | 5 | **100%** |
+| 关阀入口 | `ValveCloseNormal` / `ValveCloseAuth` / `ValveCloseLowBat` | 14/12/9 | **100%** |
+| 查询 | `getValveCw` | 5 | **100%** |
+| 状态位三件套 | 16 组 `ZT1_*_chk/_en/_dn`（47 个函数） | 428 | **100%**（逐个都 100%）|
+| **已复原合计** | **53 个函数** | **473** | **100%** |
+| 待复原 | `FaultActChk` 226 / `FaultClrChk` 95 / `setDetectTime` 45<br>`setState` 233 / `clearState` 237 / `checkStatus` 368 | 1,204 | — |
+
+### 从机器码读出来的关键事实
+
+**① 16 组状态位三件套的固定形状**
+
+```c
+bool X_chk(void) { return ZT1_Chk(MASK); }
+void X_en(void)  { if (ZT1_Chk(MASK) == 0) { ZT1_Set(MASK); FaultActChk(ACT); } }
+void X_dn(void)  { if (ZT1_Chk(MASK) != 0) { ZT1_Clr(MASK); LCD_err_Info_Clr(LCDBIT); } }
+```
+
+`MASK / ACT / LCDBIT` 三者的对应表（全部从汇编实测，已写入源码注释）：
+
+| 函数族 | MASK | ACT | 清哪个 LCD 提示位 |
+|---|---:|---:|---|
+| long_no_gas | 0x01 | 0 | `INFO_BIT_VALVE_SLEEP` |
+| big_flow | 0x02 | 1 | `INFO_BIT_VALVE_BIGFLOW` |
+| power_state | 0x04 | 2 | `INFO_BIT_VALVE_LOWBAT` |
+| remote_close | 0x08 | 3 | 特殊（按阀门状态）|
+| ultra_fault | 0x10 | 4 | `INFO_BIT_VALVE_ULTRA` |
+| low_bat2 | 0x20 | 5 | `INFO_BIT_VALVE_LOWBAT` |
+| low_bat1 | 0x40 | 6 | — 不清 |
+| valve_closed | 0x80 | — | — 不清 |
+| reverse_flow | 0x100 | 8 | `INFO_BIT_VALVE_REVERSE` |
+| small_flow | 0x200 | 9 | `INFO_BIT_VALVE_SM_FLOW` |
+| force_open | 0x400 | 0xA | `INFO_BIT_VALVE_FORCE_OPEN` |
+| long_no_upload | 0x800 | 0xB | `INFO_BIT_VALVE_NETLOSS` |
+| meter_removed | 0x1000 | 0xC | `INFO_BIT_VALVE_TAMPER` |
+| valve_fault | 0x2000 | 0xD | `INFO_BIT_VALVE_FAULT` |
+| cover_alarm | 0x4000 | — | `INFO_BIT_VALVE_COVER`（en/dn 直接动 `cover_alarmEn`）|
+| leak_alarm | 0x8000 | 0xF | `INFO_BIT_VALVE_LEAK`（dn 不判状态，直接清）|
+
+注意 `ACT` 里 **0xE 没有使用**（valve_fault 是 0xD，cover_alarm 干脆不调 FaultActChk）。
+
+**② 三种关阀入口的差别只在"前置条件"**
+
+| 函数 | 前置条件 | 置成 |
+|---|---|---|
+| `ValveCloseNormal` | `valve_state != 0x33` **且** `valveCtrl.forceOpenEn == 0` | `0x22` 普通关阀 |
+| `ValveCloseAuth` | `valveCtrl.forceOpenEn == 0` | `0x33` 权限关阀 |
+| `ValveCloseLowBat` | `valve_state != 0x33`（不管 forceOpenEn）| `0x22` 普通关阀 |
+
+三者最后都写 `valveSt.valveState.valcloTyp = 入参`（记关阀原因）。
+
+**③ `-DRECON_VERIFY` 开关**
+
+`s_errNet_cb`、`valveCW` 这两个 static 的真正读写点在尚未复原的
+`FaultActChk()` / `checkStatus()` 里。单独编译本文件时它们是"只写不读"，
+`-O1` 会把读写当死代码消掉，导致 `drv_errNetUp_register_cb`、`getValveCw`
+只剩 1~2 条指令、比对 0%。
+
+源码里用
+
+```c
+#ifdef RECON_VERIFY
+#define RECON_STATIC static volatile
+#else
+#define RECON_STATIC static
+#endif
+```
+
+在校验时加 `-DRECON_VERIFY` 保留访存即可读出 **100%**。
+等 `FaultActChk` / `checkStatus` 复原后这个开关就没用了。
