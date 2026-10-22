@@ -751,6 +751,10 @@ void FaultActChk(const uint8_t cont)                    /* [复原] 源 133 */
 }
 
 #if 0
-/* 源 554，800 B / 368 条指令 —— 周期性状态复核 */
+/* 源 554，800 B / 368 条指令 —— 周期性状态复核（主循环每轮调一次）
+ * ★ 已解出约一半，逐块分析见 agent_anlyze\src\checkStatus.todo.md
+ *   已确定：漏气检测(0x00~0x8A) / 开盖报警撤销与置起(0x8C~0xF2) /
+ *           两条"计数达阈值置故障"(0xF4~0x148) / 小流量与低电分档(0x14A~0x1CA)
+ *   待解：0x1CC~0x320（大流量、反向流量、拆表、阀门故障、判漏气动作）*/
 void checkStatus(void) { /* TODO */ }
 #endif
