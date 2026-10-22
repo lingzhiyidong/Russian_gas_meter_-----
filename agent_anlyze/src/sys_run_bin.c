@@ -8,8 +8,16 @@
  * ★ 本文件状态：**进行中 8/10**
  *   已完成：cmd_netUp_EN(21) / setValveSt(377) / coverDet(384) / callbackInit(389)
  *           sp_board_txData(404) / freezeCfgInit(415) / uploadCfgInit(436) / flowErr(546)
- *   待复原：cmd_logicJudge(37, 762 条指令 / 源码约 523 行)   ← 主循环核心
+ *   待复原：cmd_logicJudge(37, 762 条指令 / 源码 37..376 共 340 行)  ← 主循环核心
  *           ChkFlowFault(467, 137 条指令)
+ *
+ * ★ 2024 复核修正（依据 DWARF DW_TAG_subprogram 的 decl_line + 各节字节数）：
+ *   1) cmd_logicJudge 源码范围是 **37 ~ 376 行**（0x678 = 1656 B），
+ *      不是早前估算的 37~559；"@5xx 锚点" 其实属于 flowErr(546) 的内联展开。
+ *   2) cmd_netUp_EN 是 **inline 函数**（DW_AT_inline: 1），既被内联 7 处，
+ *      又保留独立节 .text.cmd_netUp_EN（0x0~0x40）—— 已 100% 逐指令核对。
+ *   3) 10 个函数各自占一个独立 .text.<name> 节，边界见
+ *      agent_anlyze\src\cmd_logicJudge.todo.md 的"节区表"。
  *
  * 行号与原文件严格对齐（来自 .debug_line + DWARF decl_line）
  * 标记约定：[复原] 确定 / [推测] 写法推测 / [行号占位] 原内容已丢失
@@ -50,50 +58,79 @@ static uint16_t host_Js;
 static uint16_t host_Time;
 
 /* -----------------------------------------------------------------------------
- * [复原] cmd_netUp_EN —— 请求跑一轮联网上传
- *        机器码：if (rst.mode==MODE_CALIB) return;
- *                if (rst.netCommTxEn || rst.Prod) return;
- *                NB_CTLInit(upCom.rx_buf);  ComStateInit();
- *                rst.enBit.sys_run.cmd_net = 1;  rst.netCommTxEn = true;
- *                Host_Ht_End();  rst.hostStaJudge = 0;  host_Js = 0;
+ * [完全复原] cmd_netUp_EN —— 请求跑一轮联网上传        decl_line 21，共 14 行
+ *            DWARF：DW_AT_inline = 1 (inlined)，DW_AT_external = 1
+ *            独立节 .text.cmd_netUp_EN 0x0 ~ 0x40（0x40 = 64 B，20 条指令）
  *
- *        注意：这个函数被 callbackInit() 注册成 valve_netUp 回调，
- *              所以阀门状态变化后会自动触发一次上传。
+ *            逐指令核对结果（armclang，-O1，与 6.24 逐条对应）：
+ *              行22 push{r4,lr} / 行34 pop{r4,pc}
+ *              行23 ldrb [r4,#10] cmp #1 beq → rst.mode == MODE_CALIB
+ *              行24 ldrb [r4,#4] cmp #0 bne + ldrb [r4,#21] cmp #0 bne
+ *              行26 movs #125 / lsls #3 (=1000) → upCom+1000 = upCom.rx_buf
+ *              行28 ldrb [r4,#0] movs #16 orrs strb → sysComm |= 0x0010 (bit4)
+ *              行29 movs #1 strb [r4,#4]；行31 strb r1,[r4,#7]；行32 strh 到 host_Js
+ *
+ *        语义：**"启动一轮联网上传"的总开关**。三个前置条件（不是标定模式、
+ *              当前没有上传在跑、不在生产检测）全满足才动作；然后初始化网络层、
+ *              置 cmd_net 命令位（NMode[4]）、清掉上位机窗口。
+ *              这解释了"上位机通讯与联网上传互斥"——谁先起谁把另一方清掉。
+ *
+ *        调用来源（由 cmd_logicJudge 内联 7 处 + 外部直接调用）：
+ *              内联点行 84 / 174 / 286 / 304 / 321 / 340 / 358
+ *              外部：callbackInit() 里注册成 valve_netUp 回调
+ *                    → 阀门状态变化后自动触发一次上传
  * -------------------------------------------------------------------------- */
-void cmd_netUp_EN(void)
-{
-    if (rst.mode == MODE_CALIB) return;                    /* [复原] 行23：rst+0x0A == 1 */
-    if (rst.netCommTxEn || rst.Prod) return;               /* [复原] 行24：rst+0x04 / rst+0x15 */
+void cmd_netUp_EN(void)                                       /* [复原] 行21 */
+{                                                             /* 行22 */
+    if (rst.mode == MODE_CALIB) return;                       /* [复原] 行23：rst+0x0A == 1 */
+    if (rst.netCommTxEn || rst.Prod) return;                  /* [复原] 行24：rst+0x04 / rst+0x15 */
 
-/*[行号占位]*/
-    NB_CTLInit(upCom.rx_buf);                              /* [复原] 行26：upCom + 1000 */
-    ComStateInit();                                        /* [复原] 行27 */
-    rst.enBit.sys_run.cmd_net = 1;                         /* [复原] 行28：sysComm |= 0x10（bit4） */
-    rst.netCommTxEn = true;                                /* [复原] 行29 */
-    Host_Ht_End();                                         /* [复原] 行30 */
-    rst.hostStaJudge = 0;                                  /* [复原] 行31 */
-    host_Js = 0;                                           /* [复原] 行32 */
-/*[行号占位]*/
-}
+                                                              /* 行25 空行（不产生代码）*/
+    NB_CTLInit(upCom.rx_buf);                                 /* [复原] 行26：upCom + 1000 */
+    ComStateInit();                                           /* [复原] 行27 */
+    rst.enBit.sys_run.cmd_net = 1;                            /* [复原] 行28：sysComm |= 0x10（bit4）*/
+    rst.netCommTxEn = true;                                   /* [复原] 行29 */
+    Host_Ht_End();                                            /* [复原] 行30 */
+    rst.hostStaJudge = 0;                                     /* [复原] 行31 */
+    host_Js = 0;                                              /* [复原] 行32 */
+}                                                             /* 行34 */
 
 /* -----------------------------------------------------------------------------
- * [复原] cmd_logicJudge —— 主循环逻辑判断总入口
- *        decl_line 37，正文约 523 行（37..559），762 条指令 —— **待复原**
+ * [复原中] cmd_logicJudge —— 主循环逻辑判断总入口
+ *        decl_line 37，正文 **37..376 共 340 行**，0x678 = 1656 B，762 条指令
+ *        独立节 .text.cmd_logicJudge 0x0 ~ 0x678（含 2 个常量池 0x308~0x32C / 0x678~0x698）
  *
- *        已知内部结构（来自 DWARF 的 static 局部变量声明行 + inlined_call 行）：
+ *        进度：段1(37~179) ✅ / 段2(180~288) ✅ / 段3(288~344) ✅ / 段4(344~376) ✅
+ *        **逐行分析已全部完成**，落成可编译 C 代码是下一步。
+ *        逐行还原见 agent_anlyze\src\cmd_logicJudge.todo.md
+ *
+ *        函数级 static（.bss，共 6 个，声明行来自 DWARF）：
  *          行 42   static _Bool    keyEn;           按键逻辑使能
- *          行 43            uint8_t keyTime;         getKeyFlag() 的输出
  *          行 44            uint8_t keyToRun;        是否要跑按键事务
  *          行 102  static uint32_t lcd_time;         LCD 刷新节奏基准（getSecCalc(&lcd_time, 2)）
- *          行 103  static uint8_t  valveCloseTime;   关阀计数（上限 5）
- *          行 204  static uint16_t timeSva;         时间保存
+ *          行 103  static uint8_t  valveCloseTime;   关阀计数（上限 5，每 2s +1）
+ *          行 204  static uint16_t timeSva;          10 分钟落盘计时（getMinCalc(&timeSva,10)）
  *          行 269  static _Bool    uploadStagEn;     上传错峰使能
- *          行 270  static uint32_t uploadStagTime;   上传错峰计时
- *        内联调用点（DW_TAG_inlined_subroutine 的 call_line）：
- *          行 84 / 174 / 286 / 304 / 321 / 340 / 358  → 同一个内联函数
- *          行 367                                     → 另一个内联函数
+ *          行 270  static uint32_t uploadStagTime;   上传错峰基准秒
  *
- *        ★ 待下一步逐段复原
+ *        内联调用点（DW_TAG_inlined_subroutine 的 call_line）：
+ *          行 84 / 174 / 286 / 304 / 321 / 340 / 358  → cmd_netUp_EN()
+ *          行 367                                      → flowErr()
+ *        其中 286 / 304 / 321 / 340 / 358 是 upload switch 的 5 个分支，
+ *        跳转表在 0x2F0（半字表 001F 0102 0063 00B0，基址 0x2F2）：
+ *          mode1 → 0x330(源274~288)  mode2 → 0x4F6(源295~307)
+ *          mode3 → 0x3B8(源312~323)  mode4 → 0x452(源330~343)
+ *          default → 0x586(源349~360)
+ *        公共写回 0x57E（uploadMin = v），公共出口 0x5F8（= 内联 flowErr 入口）。
+ *        正文止于 0x63C（源 369 行）：add sp,#12; pop {r4,r5,r6,r7,pc}。
+ *        另：源 59~72 的上位机窗口开启流程被 **cold split** 到 0x640~0x676，
+ *            末尾 b.n 0x6E 跳回热路径（内含 ec800mClose() 与 keyEn = 1）。
+ *
+ *        函数内基址寄存器（由 0x0 处序言后的首次赋值确定）：
+ *          r4 = &rst      r5 = 各配置块指针（noGasCfg/lostVal/freeze/upload，随用随载）
+ *          r6 = &rst      r7 = &rrn_t
+ *
+ *        ★ 段 3/段 4 待下一步逐段复原
  * -------------------------------------------------------------------------- */
 #if 0   /* TODO 待复原：cmd_logicJudge（762 条指令） */
 void cmd_logicJudge(RunStatus *rs_t)

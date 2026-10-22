@@ -118,5 +118,4 @@ MonthHistory_ReadLatestFirst():
 
 000000c8 <__arm_cp.0_0>:
 __arm_cp.0_0():
-  c8:	00000000 	.word	0x00000000
-			c8: R_ARM_ABS32	monthHistoryMar
+  c8:	00000000 	.word	0x00000000        = monthHistoryMar

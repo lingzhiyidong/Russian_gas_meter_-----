@@ -99,8 +99,7 @@ __arm_cp.2_0():
 
 00000030 <__arm_cp.2_1>:
 __arm_cp.2_1():
-  30:	00000000 	.word	0x00000000
-			30: R_ARM_ABS32	upLoad_f
+  30:	00000000 	.word	0x00000000        = upLoad_f
 
 Disassembly of section .text.getTxCrc:
 
@@ -132,8 +131,7 @@ getTxCrc():
 
 00000024 <__arm_cp.3_0>:
 __arm_cp.3_0():
-  24:	00000000 	.word	0x00000000
-			24: R_ARM_ABS32	.data.crcBz
+  24:	00000000 	.word	0x00000000        = .data.crcBz
 
 Disassembly of section .text.Eeprom_Tx_CRC16:
 
@@ -170,8 +168,7 @@ Eeprom_Tx_CRC16():
 
 00000030 <__arm_cp.4_0>:
 __arm_cp.4_0():
-  30:	00000000 	.word	0x00000000
-			30: R_ARM_ABS32	.data.crcBz
+  30:	00000000 	.word	0x00000000        = .data.crcBz
 
 Disassembly of section .text.Eeprom_Rx_CRC:
 
@@ -241,8 +238,7 @@ __arm_cp.6_0():
 
 00000030 <__arm_cp.6_1>:
 __arm_cp.6_1():
-  30:	00000000 	.word	0x00000000
-			30: R_ARM_ABS32	monthHistoryMar
+  30:	00000000 	.word	0x00000000        = monthHistoryMar
 
 Disassembly of section .text.Eeprom_Rx_Year:
 
@@ -313,8 +309,7 @@ __arm_cp.7_0():
 
 00000064 <__arm_cp.7_1>:
 __arm_cp.7_1():
-  64:	00000000 	.word	0x00000000
-			64: R_ARM_ABS32	monthHistoryMar
+  64:	00000000 	.word	0x00000000        = monthHistoryMar
 
 Disassembly of section .text.fram_TX_hour:
 
@@ -757,13 +752,11 @@ fram_TX_hour():
 
 000002e4 <__arm_cp.8_0>:
 __arm_cp.8_0():
- 2e4:	00000000 	.word	0x00000000
-			2e4: R_ARM_ABS32	fst
+ 2e4:	00000000 	.word	0x00000000        = fst
 
 000002e8 <__arm_cp.8_1>:
 __arm_cp.8_1():
- 2e8:	00000000 	.word	0x00000000
-			2e8: R_ARM_ABS32	hf_idx
+ 2e8:	00000000 	.word	0x00000000        = hf_idx
 
 000002ec <__arm_cp.8_2>:
 __arm_cp.8_2():
@@ -783,8 +776,7 @@ __arm_cp.8_5():
 
 000002fc <__arm_cp.8_6>:
 __arm_cp.8_6():
- 2fc:	00000000 	.word	0x00000000
-			2fc: R_ARM_ABS32	upLoad_f
+ 2fc:	00000000 	.word	0x00000000        = upLoad_f
 
 00000300 <__arm_cp.8_7>:
 __arm_cp.8_7():
@@ -869,8 +861,7 @@ fram_Idx_RX():
 
 00000084 <__arm_cp.9_2>:
 __arm_cp.9_2():
-  84:	00000000 	.word	0x00000000
-			84: R_ARM_ABS32	hf_idx
+  84:	00000000 	.word	0x00000000        = hf_idx
 
 00000088 <__arm_cp.9_3>:
 __arm_cp.9_3():
@@ -946,8 +937,7 @@ retAddr():
 
 00000008 <__arm_cp.11_0>:
 __arm_cp.11_0():
-   8:	00000000 	.word	0x00000000
-			8: R_ARM_ABS32	hf_idx
+   8:	00000000 	.word	0x00000000        = hf_idx
 
 Disassembly of section .text.fram_RX_by_time_range:
 
@@ -1069,8 +1059,7 @@ __arm_cp.12_2():
 
 000000b4 <__arm_cp.12_3>:
 __arm_cp.12_3():
-  b4:	00000000 	.word	0x00000000
-			b4: R_ARM_ABS32	.bss.errDataJs
+  b4:	00000000 	.word	0x00000000        = .bss.errDataJs
 
 Disassembly of section .text.fram_find_end_addr:
 
@@ -1274,13 +1263,11 @@ fram_find_end_addr():
 
 0000012c <__arm_cp.13_0>:
 __arm_cp.13_0():
- 12c:	00000000 	.word	0x00000000
-			12c: R_ARM_ABS32	hf_idx
+ 12c:	00000000 	.word	0x00000000        = hf_idx
 
 00000130 <__arm_cp.13_1>:
 __arm_cp.13_1():
- 130:	00000000 	.word	0x00000000
-			130: R_ARM_ABS32	.bss.errDataJs
+ 130:	00000000 	.word	0x00000000        = .bss.errDataJs
 
 00000134 <__arm_cp.13_2>:
 __arm_cp.13_2():
@@ -1461,8 +1448,7 @@ fram_RX_by_count():
 
 000000ec <__arm_cp.14_0>:
 __arm_cp.14_0():
-  ec:	00000000 	.word	0x00000000
-			ec: R_ARM_ABS32	hf_idx
+  ec:	00000000 	.word	0x00000000        = hf_idx
 
 000000f0 <__arm_cp.14_1>:
 __arm_cp.14_1():
@@ -1665,8 +1651,7 @@ fram_FindAddrByTime():
 
 00000110 <__arm_cp.15_0>:
 __arm_cp.15_0():
- 110:	00000000 	.word	0x00000000
-			110: R_ARM_ABS32	hf_idx
+ 110:	00000000 	.word	0x00000000        = hf_idx
 
 00000114 <__arm_cp.15_1>:
 __arm_cp.15_1():
@@ -1880,13 +1865,11 @@ saveEvent():
 
 00000120 <__arm_cp.16_0>:
 __arm_cp.16_0():
- 120:	00000000 	.word	0x00000000
-			120: R_ARM_ABS32	hf_idx
+ 120:	00000000 	.word	0x00000000        = hf_idx
 
 00000124 <__arm_cp.16_1>:
 __arm_cp.16_1():
- 124:	00000000 	.word	0x00000000
-			124: R_ARM_ABS32	upLoad_f
+ 124:	00000000 	.word	0x00000000        = upLoad_f
 
 00000128 <__arm_cp.16_2>:
 __arm_cp.16_2():
@@ -1993,8 +1976,7 @@ __arm_cp.17_1():
 
 00000084 <__arm_cp.17_2>:
 __arm_cp.17_2():
-  84:	00000000 	.word	0x00000000
-			84: R_ARM_ABS32	upLoad_f
+  84:	00000000 	.word	0x00000000        = upLoad_f
 
 Disassembly of section .text.getEveAddr:
 
@@ -2009,8 +1991,7 @@ getEveAddr():
 
 00000008 <__arm_cp.18_0>:
 __arm_cp.18_0():
-   8:	00000000 	.word	0x00000000
-			8: R_ARM_ABS32	hf_idx
+   8:	00000000 	.word	0x00000000        = hf_idx
 
 Disassembly of section .text.EEPROM_ReadParam:
 
@@ -2288,8 +2269,7 @@ MonthHistory_Push():
 
 000001bc <__arm_cp.20_0>:
 __arm_cp.20_0():
- 1bc:	00000000 	.word	0x00000000
-			1bc: R_ARM_ABS32	monthHistoryMar
+ 1bc:	00000000 	.word	0x00000000        = monthHistoryMar
 
 000001c0 <__arm_cp.20_1>:
 __arm_cp.20_1():
@@ -2499,63 +2479,51 @@ EEPROM_FactoryReset():
 
 00000134 <__arm_cp.21_0>:
 __arm_cp.21_0():
- 134:	00000000 	.word	0x00000000
-			134: R_ARM_ABS32	fst
+ 134:	00000000 	.word	0x00000000        = fst
 
 00000138 <__arm_cp.21_1>:
 __arm_cp.21_1():
- 138:	00000000 	.word	0x00000000
-			138: R_ARM_ABS32	hf_idx
+ 138:	00000000 	.word	0x00000000        = hf_idx
 
 0000013c <__arm_cp.21_2>:
 __arm_cp.21_2():
- 13c:	00000000 	.word	0x00000000
-			13c: R_ARM_ABS32	monthHistoryMar
+ 13c:	00000000 	.word	0x00000000        = monthHistoryMar
 
 00000140 <__arm_cp.21_3>:
 __arm_cp.21_3():
- 140:	00000000 	.word	0x00000000
-			140: R_ARM_ABS32	upLoad_f
+ 140:	00000000 	.word	0x00000000        = upLoad_f
 
 00000144 <__arm_cp.21_4>:
 __arm_cp.21_4():
- 144:	00000000 	.word	0x00000000
-			144: R_ARM_ABS32	g_dev_info
+ 144:	00000000 	.word	0x00000000        = g_dev_info
 
 00000148 <__arm_cp.21_5>:
 __arm_cp.21_5():
- 148:	00000000 	.word	0x00000000
-			148: R_ARM_ABS32	lostVal
+ 148:	00000000 	.word	0x00000000        = lostVal
 
 0000014c <__arm_cp.21_6>:
 __arm_cp.21_6():
- 14c:	00000000 	.word	0x00000000
-			14c: R_ARM_ABS32	lowFlow
+ 14c:	00000000 	.word	0x00000000        = lowFlow
 
 00000150 <__arm_cp.21_7>:
 __arm_cp.21_7():
- 150:	00000000 	.word	0x00000000
-			150: R_ARM_ABS32	highFlow
+ 150:	00000000 	.word	0x00000000        = highFlow
 
 00000154 <__arm_cp.21_8>:
 __arm_cp.21_8():
- 154:	00000000 	.word	0x00000000
-			154: R_ARM_ABS32	noGasCfg
+ 154:	00000000 	.word	0x00000000        = noGasCfg
 
 00000158 <__arm_cp.21_9>:
 __arm_cp.21_9():
- 158:	00000000 	.word	0x00000000
-			158: R_ARM_ABS32	upload
+ 158:	00000000 	.word	0x00000000        = upload
 
 0000015c <__arm_cp.21_10>:
 __arm_cp.21_10():
- 15c:	00000000 	.word	0x00000000
-			15c: R_ARM_ABS32	freeze
+ 15c:	00000000 	.word	0x00000000        = freeze
 
 00000160 <__arm_cp.21_11>:
 __arm_cp.21_11():
- 160:	00000000 	.word	0x00000000
-			160: R_ARM_ABS32	keycfg
+ 160:	00000000 	.word	0x00000000        = keycfg
  164:	4d746f49 	.word	0x4d746f49
  168:	72657465 	.word	0x72657465
  16c:	38313032 	.word	0x38313032
@@ -2563,23 +2531,19 @@ __arm_cp.21_11():
 
 00000174 <__arm_cp.21_13>:
 __arm_cp.21_13():
- 174:	00000000 	.word	0x00000000
-			174: R_ARM_ABS32	covercfg
+ 174:	00000000 	.word	0x00000000        = covercfg
 
 00000178 <__arm_cp.21_14>:
 __arm_cp.21_14():
- 178:	00000000 	.word	0x00000000
-			178: R_ARM_ABS32	valLeakfg
+ 178:	00000000 	.word	0x00000000        = valLeakfg
 
 0000017c <__arm_cp.21_15>:
 __arm_cp.21_15():
- 17c:	00000000 	.word	0x00000000
-			17c: R_ARM_ABS32	valveCtrl
+ 17c:	00000000 	.word	0x00000000        = valveCtrl
 
 00000180 <__arm_cp.21_16>:
 __arm_cp.21_16():
- 180:	00000000 	.word	0x00000000
-			180: R_ARM_ABS32	APN
+ 180:	00000000 	.word	0x00000000        = APN
  184:	2e74656e 	.word	0x2e74656e
  188:	2e647275 	.word	0x2e647275
  18c:	00007a75 	.word	0x00007a75
@@ -2590,5 +2554,4 @@ __arm_cp.21_16():
 
 000001a0 <__arm_cp.21_20>:
 __arm_cp.21_20():
- 1a0:	00000000 	.word	0x00000000
-			1a0: R_ARM_ABS32	netServerCfg
+ 1a0:	00000000 	.word	0x00000000        = netServerCfg

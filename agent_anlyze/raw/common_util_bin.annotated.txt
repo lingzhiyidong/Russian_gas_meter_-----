@@ -294,8 +294,7 @@ split_u64.divisors.1():
 
 00000180 <__arm_cp.1_7>:
 __arm_cp.1_7():
- 180:	00000000 	.word	0x00000000
-			180: R_ARM_ABS32	.rodata.split_u64.divisors
+ 180:	00000000 	.word	0x00000000        = .rodata.split_u64.divisors
 
 Disassembly of section .text.aes_encrypt:
 
@@ -726,13 +725,11 @@ aes_encrypt():
 
 0000028c <__arm_cp.2_0>:
 __arm_cp.2_0():
- 28c:	00000000 	.word	0x00000000
-			28c: R_ARM_ABS32	sbox
+ 28c:	00000000 	.word	0x00000000        = sbox
 
 00000290 <__arm_cp.2_1>:
 __arm_cp.2_1():
- 290:	00000000 	.word	0x00000000
-			290: R_ARM_ABS32	Rcon
+ 290:	00000000 	.word	0x00000000        = Rcon
 
 Disassembly of section .text.aes_decrypt:
 
@@ -1395,18 +1392,15 @@ aes_decrypt():
 
 000003c8 <__arm_cp.3_0>:
 __arm_cp.3_0():
- 3c8:	00000000 	.word	0x00000000
-			3c8: R_ARM_ABS32	sbox
+ 3c8:	00000000 	.word	0x00000000        = sbox
 
 000003cc <__arm_cp.3_1>:
 __arm_cp.3_1():
- 3cc:	00000000 	.word	0x00000000
-			3cc: R_ARM_ABS32	Rcon
+ 3cc:	00000000 	.word	0x00000000        = Rcon
 
 000003d0 <__arm_cp.3_2>:
 __arm_cp.3_2():
- 3d0:	00000000 	.word	0x00000000
-			3d0: R_ARM_ABS32	rsbox
+ 3d0:	00000000 	.word	0x00000000        = rsbox
 
 Disassembly of section .text.aes_ecb_decrypt:
 

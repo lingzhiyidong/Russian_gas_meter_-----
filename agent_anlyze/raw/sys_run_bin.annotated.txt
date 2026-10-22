@@ -52,18 +52,15 @@ cmd_netUp_EN():
 
 00000040 <__arm_cp.0_0>:
 __arm_cp.0_0():
-  40:	00000000 	.word	0x00000000
-			40: R_ARM_ABS32	rst
+  40:	00000000 	.word	0x00000000        = rst
 
 00000044 <__arm_cp.0_1>:
 __arm_cp.0_1():
-  44:	00000000 	.word	0x00000000
-			44: R_ARM_ABS32	upCom
+  44:	00000000 	.word	0x00000000        = upCom
 
 00000048 <__arm_cp.0_2>:
 __arm_cp.0_2():
-  48:	00000000 	.word	0x00000000
-			48: R_ARM_ABS32	.bss.host_Js
+  48:	00000000 	.word	0x00000000        = .bss.host_Js
 
 Disassembly of section .text.cmd_logicJudge:
 
@@ -519,47 +516,33 @@ cmd_logicJudge():
 
 000002f8 <__arm_cp.1_21>:
 	...
-			2f8: R_ARM_ABS32	rst
-			2fc: R_ARM_ABS32	.bss.cmd_logicJudge.keyEn
-			300: R_ARM_ABS32	upCom
-			304: R_ARM_ABS32	.bss.host_Js
 
 00000308 <__arm_cp.1_25>:
- 308:	00000000 	.word	0x00000000
-			308: R_ARM_ABS32	.bss.cmd_logicJudge.lcd_time
+ 308:	00000000 	.word	0x00000000        = .bss.cmd_logicJudge.lcd_time
 
 0000030c <__arm_cp.1_26>:
- 30c:	00000000 	.word	0x00000000
-			30c: R_ARM_ABS32	.bss.cmd_logicJudge.valveCloseTime
+ 30c:	00000000 	.word	0x00000000        = .bss.cmd_logicJudge.valveCloseTime
 
 00000310 <__arm_cp.1_27>:
- 310:	00000000 	.word	0x00000000
-			310: R_ARM_ABS32	valveSt
+ 310:	00000000 	.word	0x00000000        = valveSt
 
 00000314 <__arm_cp.1_28>:
- 314:	00000000 	.word	0x00000000
-			314: R_ARM_ABS32	.bss.host_Time
+ 314:	00000000 	.word	0x00000000        = .bss.host_Time
 
 00000318 <__arm_cp.1_29>:
 	...
-			318: R_ARM_ABS32	framBuf
-			31c: R_ARM_ABS32	rrn_t
 
 00000320 <__arm_cp.1_31>:
- 320:	00000000 	.word	0x00000000
-			320: R_ARM_ABS32	noGasCfg
+ 320:	00000000 	.word	0x00000000        = noGasCfg
 
 00000324 <__arm_cp.1_32>:
- 324:	00000000 	.word	0x00000000
-			324: R_ARM_ABS32	lostVal
+ 324:	00000000 	.word	0x00000000        = lostVal
 
 00000328 <__arm_cp.1_33>:
- 328:	00000000 	.word	0x00000000
-			328: R_ARM_ABS32	.bss.cmd_logicJudge.timeSva
+ 328:	00000000 	.word	0x00000000        = .bss.cmd_logicJudge.timeSva
 
 0000032c <__arm_cp.1_34>:
- 32c:	00000000 	.word	0x00000000
-			32c: R_ARM_ABS32	freeze
+ 32c:	00000000 	.word	0x00000000        = freeze
     @274
  330:	7aa8      	ldrb	r0, [r5, #10]
  332:	7b61      	ldrb	r1, [r4, #13]
@@ -1108,38 +1091,31 @@ cmd_logicJudge():
 
 00000678 <__arm_cp.1_1>:
 __arm_cp.1_1():
- 678:	00000000 	.word	0x00000000
-			678: R_ARM_ABS32	.bss.cmd_logicJudge.keyEn
+ 678:	00000000 	.word	0x00000000        = .bss.cmd_logicJudge.keyEn
 
 0000067c <__arm_cp.1_2>:
 __arm_cp.1_2():
- 67c:	00000000 	.word	0x00000000
-			67c: R_ARM_ABS32	rrn_t
+ 67c:	00000000 	.word	0x00000000        = rrn_t
 
 00000680 <__arm_cp.1_3>:
 __arm_cp.1_3():
- 680:	00000000 	.word	0x00000000
-			680: R_ARM_ABS32	upCom
+ 680:	00000000 	.word	0x00000000        = upCom
 
 00000684 <__arm_cp.1_4>:
 __arm_cp.1_4():
- 684:	00000000 	.word	0x00000000
-			684: R_ARM_ABS32	.bss.host_Js
+ 684:	00000000 	.word	0x00000000        = .bss.host_Js
 
 00000688 <__arm_cp.1_14>:
 __arm_cp.1_14():
- 688:	00000000 	.word	0x00000000
-			688: R_ARM_ABS32	upload
+ 688:	00000000 	.word	0x00000000        = upload
 
 0000068c <__arm_cp.1_15>:
 __arm_cp.1_15():
- 68c:	00000000 	.word	0x00000000
-			68c: R_ARM_ABS32	.bss.cmd_logicJudge.uploadStagEn
+ 68c:	00000000 	.word	0x00000000        = .bss.cmd_logicJudge.uploadStagEn
 
 00000690 <__arm_cp.1_16>:
 __arm_cp.1_16():
- 690:	00000000 	.word	0x00000000
-			690: R_ARM_ABS32	.bss.cmd_logicJudge.uploadStagTime
+ 690:	00000000 	.word	0x00000000        = .bss.cmd_logicJudge.uploadStagTime
 
 00000694 <__arm_cp.1_17>:
 __arm_cp.1_17():
@@ -1147,8 +1123,7 @@ __arm_cp.1_17():
 
 00000698 <__arm_cp.1_18>:
 __arm_cp.1_18():
- 698:	00000000 	.word	0x00000000
-			698: R_ARM_ABS32	fst
+ 698:	00000000 	.word	0x00000000        = fst
 
 Disassembly of section .text.sp_board_txData:
 
@@ -1168,8 +1143,7 @@ sp_board_txData():
 
 00000010 <__arm_cp.2_0>:
 __arm_cp.2_0():
-  10:	00000000 	.word	0x00000000
-			10: R_ARM_ABS32	framBuf
+  10:	00000000 	.word	0x00000000        = framBuf
 
 Disassembly of section .text.flowErr:
 
@@ -1231,18 +1205,15 @@ flowErr():
 
 0000004c <__arm_cp.3_0>:
 __arm_cp.3_0():
-  4c:	00000000 	.word	0x00000000
-			4c: R_ARM_ABS32	rrn_t
+  4c:	00000000 	.word	0x00000000        = rrn_t
 
 00000050 <__arm_cp.3_1>:
 __arm_cp.3_1():
-  50:	00000000 	.word	0x00000000
-			50: R_ARM_ABS32	rst
+  50:	00000000 	.word	0x00000000        = rst
 
 00000054 <__arm_cp.3_2>:
 __arm_cp.3_2():
-  54:	00000000 	.word	0x00000000
-			54: R_ARM_ABS32	fst
+  54:	00000000 	.word	0x00000000        = fst
 
 Disassembly of section .text.setValveSt:
 
@@ -1258,8 +1229,7 @@ setValveSt():
 
 00000008 <__arm_cp.4_0>:
 __arm_cp.4_0():
-   8:	00000000 	.word	0x00000000
-			8: R_ARM_ABS32	rst
+   8:	00000000 	.word	0x00000000        = rst
 
 Disassembly of section .text.coverDet:
 
@@ -1325,53 +1295,43 @@ callbackInit():
 
 00000040 <__arm_cp.6_0>:
 __arm_cp.6_0():
-  40:	00000000 	.word	0x00000000
-			40: R_ARM_ABS32	cmd_flowSync_EN
+  40:	00000000 	.word	0x00000000        = cmd_flowSync_EN
 
 00000044 <__arm_cp.6_1>:
 __arm_cp.6_1():
-  44:	00000000 	.word	0x00000000
-			44: R_ARM_ABS32	cmd_keyRun_EN
+  44:	00000000 	.word	0x00000000        = cmd_keyRun_EN
 
 00000048 <__arm_cp.6_2>:
 __arm_cp.6_2():
-  48:	00000000 	.word	0x00000000
-			48: R_ARM_ABS32	cmd_Prod_paraEn
+  48:	00000000 	.word	0x00000000        = cmd_Prod_paraEn
 
 0000004c <__arm_cp.6_3>:
 __arm_cp.6_3():
-  4c:	00000000 	.word	0x00000000
-			4c: R_ARM_ABS32	setValveSt
+  4c:	00000000 	.word	0x00000000        = setValveSt
 
 00000050 <__arm_cp.6_4>:
 __arm_cp.6_4():
-  50:	00000000 	.word	0x00000000
-			50: R_ARM_ABS32	coverDet
+  50:	00000000 	.word	0x00000000        = coverDet
 
 00000054 <__arm_cp.6_5>:
 __arm_cp.6_5():
-  54:	00000000 	.word	0x00000000
-			54: R_ARM_ABS32	LcdRefrDlyChk
+  54:	00000000 	.word	0x00000000        = LcdRefrDlyChk
 
 00000058 <__arm_cp.6_6>:
 __arm_cp.6_6():
-  58:	00000000 	.word	0x00000000
-			58: R_ARM_ABS32	cmd_netUp_EN
+  58:	00000000 	.word	0x00000000        = cmd_netUp_EN
 
 0000005c <__arm_cp.6_7>:
 __arm_cp.6_7():
-  5c:	00000000 	.word	0x00000000
-			5c: R_ARM_ABS32	cmd_SetDate
+  5c:	00000000 	.word	0x00000000        = cmd_SetDate
 
 00000060 <__arm_cp.6_8>:
 __arm_cp.6_8():
-  60:	00000000 	.word	0x00000000
-			60: R_ARM_ABS32	cmd_daySave_EN
+  60:	00000000 	.word	0x00000000        = cmd_daySave_EN
 
 00000064 <__arm_cp.6_9>:
 __arm_cp.6_9():
-  64:	00000000 	.word	0x00000000
-			64: R_ARM_ABS32	cmd_errLog_EN
+  64:	00000000 	.word	0x00000000        = cmd_errLog_EN
 
 Disassembly of section .text.freezeCfgInit:
 
@@ -1409,18 +1369,15 @@ freezeCfgInit():
 
 0000002c <__arm_cp.7_0>:
 __arm_cp.7_0():
-  2c:	00000000 	.word	0x00000000
-			2c: R_ARM_ABS32	rrn_t
+  2c:	00000000 	.word	0x00000000        = rrn_t
 
 00000030 <__arm_cp.7_1>:
 __arm_cp.7_1():
-  30:	00000000 	.word	0x00000000
-			30: R_ARM_ABS32	freeze
+  30:	00000000 	.word	0x00000000        = freeze
 
 00000034 <__arm_cp.7_2>:
 __arm_cp.7_2():
-  34:	00000000 	.word	0x00000000
-			34: R_ARM_ABS32	rst
+  34:	00000000 	.word	0x00000000        = rst
 
 Disassembly of section .text.uploadCfgInit:
 
@@ -1492,18 +1449,15 @@ uploadCfgInit():
 
 00000064 <__arm_cp.8_0>:
 __arm_cp.8_0():
-  64:	00000000 	.word	0x00000000
-			64: R_ARM_ABS32	upload
+  64:	00000000 	.word	0x00000000        = upload
 
 00000068 <__arm_cp.8_1>:
 __arm_cp.8_1():
-  68:	00000000 	.word	0x00000000
-			68: R_ARM_ABS32	rrn_t
+  68:	00000000 	.word	0x00000000        = rrn_t
 
 0000006c <__arm_cp.8_2>:
 __arm_cp.8_2():
-  6c:	00000000 	.word	0x00000000
-			6c: R_ARM_ABS32	rst
+  6c:	00000000 	.word	0x00000000        = rst
 
 Disassembly of section .text.ChkFlowFault:
 
@@ -1682,40 +1636,32 @@ ChkFlowFault():
 
 00000108 <__arm_cp.9_0>:
 __arm_cp.9_0():
- 108:	00000000 	.word	0x00000000
-			108: R_ARM_ABS32	highFlow
+ 108:	00000000 	.word	0x00000000        = highFlow
 
 0000010c <__arm_cp.9_1>:
 __arm_cp.9_1():
- 10c:	00000000 	.word	0x00000000
-			10c: R_ARM_ABS32	fst
+ 10c:	00000000 	.word	0x00000000        = fst
 
 00000110 <__arm_cp.9_2>:
 __arm_cp.9_2():
- 110:	00000000 	.word	0x00000000
-			110: R_ARM_ABS32	rrn_t
+ 110:	00000000 	.word	0x00000000        = rrn_t
 
 00000114 <__arm_cp.9_3>:
 __arm_cp.9_3():
- 114:	00000000 	.word	0x00000000
-			114: R_ARM_ABS32	.bss.ChkFlowFault.highFlowTime
+ 114:	00000000 	.word	0x00000000        = .bss.ChkFlowFault.highFlowTime
 
 00000118 <__arm_cp.9_4>:
 __arm_cp.9_4():
- 118:	00000000 	.word	0x00000000
-			118: R_ARM_ABS32	lowFlow
+ 118:	00000000 	.word	0x00000000        = lowFlow
 
 0000011c <__arm_cp.9_5>:
 __arm_cp.9_5():
- 11c:	00000000 	.word	0x00000000
-			11c: R_ARM_ABS32	.bss.ChkFlowFault.lowFlowTime
+ 11c:	00000000 	.word	0x00000000        = .bss.ChkFlowFault.lowFlowTime
 
 00000120 <__arm_cp.9_6>:
 __arm_cp.9_6():
- 120:	00000000 	.word	0x00000000
-			120: R_ARM_ABS32	valveSt
+ 120:	00000000 	.word	0x00000000        = valveSt
 
 00000124 <__arm_cp.9_7>:
 __arm_cp.9_7():
- 124:	00000000 	.word	0x00000000
-			124: R_ARM_ABS32	.bss.ChkFlowFault.vlv_bypass_time
+ 124:	00000000 	.word	0x00000000        = .bss.ChkFlowFault.vlv_bypass_time

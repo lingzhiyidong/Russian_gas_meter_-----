@@ -16,8 +16,7 @@ drv_errNetUp_register_cb():
 
 00000008 <__arm_cp.0_0>:
 __arm_cp.0_0():
-   8:	00000000 	.word	0x00000000
-			8: R_ARM_ABS32	.bss.s_errNet_cb
+   8:	00000000 	.word	0x00000000        = .bss.s_errNet_cb
 
 Disassembly of section .text.ValveCloseNormal:
 
@@ -44,13 +43,11 @@ ValveCloseNormal():
 
 00000018 <__arm_cp.1_0>:
 __arm_cp.1_0():
-  18:	00000000 	.word	0x00000000
-			18: R_ARM_ABS32	valveCtrl
+  18:	00000000 	.word	0x00000000        = valveCtrl
 
 0000001c <__arm_cp.1_1>:
 __arm_cp.1_1():
-  1c:	00000000 	.word	0x00000000
-			1c: R_ARM_ABS32	valveSt
+  1c:	00000000 	.word	0x00000000        = valveSt
 
 Disassembly of section .text.ValveCloseAuth:
 
@@ -76,13 +73,11 @@ ValveCloseAuth():
 
 00000014 <__arm_cp.2_0>:
 __arm_cp.2_0():
-  14:	00000000 	.word	0x00000000
-			14: R_ARM_ABS32	valveCtrl
+  14:	00000000 	.word	0x00000000        = valveCtrl
 
 00000018 <__arm_cp.2_1>:
 __arm_cp.2_1():
-  18:	00000000 	.word	0x00000000
-			18: R_ARM_ABS32	valveSt
+  18:	00000000 	.word	0x00000000        = valveSt
 
 Disassembly of section .text.ValveCloseLowBat:
 
@@ -104,8 +99,7 @@ ValveCloseLowBat():
 
 00000010 <__arm_cp.3_0>:
 __arm_cp.3_0():
-  10:	00000000 	.word	0x00000000
-			10: R_ARM_ABS32	valveSt
+  10:	00000000 	.word	0x00000000        = valveSt
 
 Disassembly of section .text.getValveCw:
 
@@ -120,8 +114,7 @@ getValveCw():
 
 00000008 <__arm_cp.4_0>:
 __arm_cp.4_0():
-   8:	00000000 	.word	0x00000000
-			8: R_ARM_ABS32	.bss.valveCW
+   8:	00000000 	.word	0x00000000        = .bss.valveCW
 
 Disassembly of section .text.FaultActChk:
 
@@ -297,38 +290,22 @@ DispMaskQuery():
   c6:	589a      	ldr	r2, [r3, r2]
   c8:	4697      	mov	pc, r2
   ca:	46c0      	nop			@ (mov r8, r8)
-  cc:	0000016d 	.word	0x0000016d
-			cc: R_ARM_ABS32	.text.FaultActChk
-  d0:	00000153 	.word	0x00000153
-			d0: R_ARM_ABS32	.text.FaultActChk
-  d4:	0000010d 	.word	0x0000010d
-			d4: R_ARM_ABS32	.text.FaultActChk
-  d8:	00000137 	.word	0x00000137
-			d8: R_ARM_ABS32	.text.FaultActChk
-  dc:	0000014d 	.word	0x0000014d
-			dc: R_ARM_ABS32	.text.FaultActChk
-  e0:	0000010d 	.word	0x0000010d
-			e0: R_ARM_ABS32	.text.FaultActChk
-  e4:	0000011b 	.word	0x0000011b
-			e4: R_ARM_ABS32	.text.FaultActChk
-  e8:	0000011b 	.word	0x0000011b
-			e8: R_ARM_ABS32	.text.FaultActChk
-  ec:	00000161 	.word	0x00000161
-			ec: R_ARM_ABS32	.text.FaultActChk
-  f0:	0000012f 	.word	0x0000012f
-			f0: R_ARM_ABS32	.text.FaultActChk
-  f4:	0000015d 	.word	0x0000015d
-			f4: R_ARM_ABS32	.text.FaultActChk
-  f8:	00000127 	.word	0x00000127
-			f8: R_ARM_ABS32	.text.FaultActChk
-  fc:	0000012b 	.word	0x0000012b
-			fc: R_ARM_ABS32	.text.FaultActChk
- 100:	00000159 	.word	0x00000159
-			100: R_ARM_ABS32	.text.FaultActChk
- 104:	00000121 	.word	0x00000121
-			104: R_ARM_ABS32	.text.FaultActChk
- 108:	00000133 	.word	0x00000133
-			108: R_ARM_ABS32	.text.FaultActChk
+  cc:	0000016d 	.word	0x0000016d        = .text.FaultActChk
+  d0:	00000153 	.word	0x00000153        = .text.FaultActChk
+  d4:	0000010d 	.word	0x0000010d        = .text.FaultActChk
+  d8:	00000137 	.word	0x00000137        = .text.FaultActChk
+  dc:	0000014d 	.word	0x0000014d        = .text.FaultActChk
+  e0:	0000010d 	.word	0x0000010d        = .text.FaultActChk
+  e4:	0000011b 	.word	0x0000011b        = .text.FaultActChk
+  e8:	0000011b 	.word	0x0000011b        = .text.FaultActChk
+  ec:	00000161 	.word	0x00000161        = .text.FaultActChk
+  f0:	0000012f 	.word	0x0000012f        = .text.FaultActChk
+  f4:	0000015d 	.word	0x0000015d        = .text.FaultActChk
+  f8:	00000127 	.word	0x00000127        = .text.FaultActChk
+  fc:	0000012b 	.word	0x0000012b        = .text.FaultActChk
+ 100:	00000159 	.word	0x00000159        = .text.FaultActChk
+ 104:	00000121 	.word	0x00000121        = .text.FaultActChk
+ 108:	00000133 	.word	0x00000133        = .text.FaultActChk
  10c:	2001      	movs	r0, #1
  10e:	0240      	lsls	r0, r0, #9
     @69
@@ -480,28 +457,23 @@ g_zt1_action():
 
 000001f0 <__arm_cp.5_1>:
 __arm_cp.5_1():
- 1f0:	00000000 	.word	0x00000000
-			1f0: R_ARM_ABS32	covercfg
+ 1f0:	00000000 	.word	0x00000000        = covercfg
 
 000001f4 <__arm_cp.5_2>:
 __arm_cp.5_2():
- 1f4:	00000000 	.word	0x00000000
-			1f4: R_ARM_ABS32	valveCtrl
+ 1f4:	00000000 	.word	0x00000000        = valveCtrl
 
 000001f8 <__arm_cp.5_3>:
 __arm_cp.5_3():
- 1f8:	00000000 	.word	0x00000000
-			1f8: R_ARM_ABS32	valveSt
+ 1f8:	00000000 	.word	0x00000000        = valveSt
 
 000001fc <__arm_cp.5_4>:
 __arm_cp.5_4():
- 1fc:	00000000 	.word	0x00000000
-			1fc: R_ARM_ABS32	.bss.valveCW
+ 1fc:	00000000 	.word	0x00000000        = .bss.valveCW
 
 00000200 <__arm_cp.5_5>:
 __arm_cp.5_5():
- 200:	00000000 	.word	0x00000000
-			200: R_ARM_ABS32	.bss.s_errNet_cb
+ 200:	00000000 	.word	0x00000000        = .bss.s_errNet_cb
 
 00000204 <__arm_cp.5_6>:
 __arm_cp.5_6():
@@ -509,8 +481,7 @@ __arm_cp.5_6():
 
 00000208 <__arm_cp.5_7>:
 __arm_cp.5_7():
- 208:	00000000 	.word	0x00000000
-			208: R_ARM_ABS32	lcd_disp
+ 208:	00000000 	.word	0x00000000        = lcd_disp
 
 Disassembly of section .text.FaultClrChk:
 
@@ -638,8 +609,7 @@ __arm_cp.6_0():
 
 000000cc <__arm_cp.6_1>:
 __arm_cp.6_1():
-  cc:	00000000 	.word	0x00000000
-			cc: R_ARM_ABS32	valveSt
+  cc:	00000000 	.word	0x00000000        = valveSt
 
 Disassembly of section .text.ZT1_long_no_gas_chk:
 
@@ -885,8 +855,7 @@ ZT1_remote_close_dn():
 
 0000003c <__arm_cp.18_0>:
 __arm_cp.18_0():
-  3c:	00000000 	.word	0x00000000
-			3c: R_ARM_ABS32	valveSt
+  3c:	00000000 	.word	0x00000000        = valveSt
 
 Disassembly of section .text.ZT1_ultra_fault_chk:
 
@@ -1500,8 +1469,7 @@ ZT1_cover_alarm_en():
 
 00000008 <__arm_cp.50_0>:
 __arm_cp.50_0():
-   8:	00000000 	.word	0x00000000
-			8: R_ARM_ABS32	cover_alarmEn
+   8:	00000000 	.word	0x00000000        = cover_alarmEn
 
 Disassembly of section .text.ZT1_cover_alarm_dn:
 
@@ -1535,8 +1503,7 @@ ZT1_cover_alarm_dn():
 
 00000024 <__arm_cp.51_0>:
 __arm_cp.51_0():
-  24:	00000000 	.word	0x00000000
-			24: R_ARM_ABS32	cover_alarmEn
+  24:	00000000 	.word	0x00000000        = cover_alarmEn
 
 Disassembly of section .text.ZT1_leak_alarm_chk:
 
@@ -1956,8 +1923,7 @@ __arm_cp.55_2():
 
 0000026c <__arm_cp.55_3>:
 __arm_cp.55_3():
- 26c:	00000000 	.word	0x00000000
-			26c: R_ARM_ABS32	cover_alarmEn
+ 26c:	00000000 	.word	0x00000000        = cover_alarmEn
 
 Disassembly of section .text.clearState:
 
@@ -2318,13 +2284,11 @@ __arm_cp.56_2():
 
 0000025c <__arm_cp.56_3>:
 __arm_cp.56_3():
- 25c:	00000000 	.word	0x00000000
-			25c: R_ARM_ABS32	cover_alarmEn
+ 25c:	00000000 	.word	0x00000000        = cover_alarmEn
 
 00000260 <__arm_cp.56_4>:
 __arm_cp.56_4():
- 260:	00000000 	.word	0x00000000
-			260: R_ARM_ABS32	valveSt
+ 260:	00000000 	.word	0x00000000        = valveSt
 
 Disassembly of section .text.setDetectTime:
 
@@ -2384,28 +2348,23 @@ setDetectTime():
 
 00000050 <__arm_cp.57_0>:
 __arm_cp.57_0():
-  50:	00000000 	.word	0x00000000
-			50: R_ARM_ABS32	valLeakfg
+  50:	00000000 	.word	0x00000000        = valLeakfg
 
 00000054 <__arm_cp.57_1>:
 __arm_cp.57_1():
-  54:	00000000 	.word	0x00000000
-			54: R_ARM_ABS32	.bss.detectTime
+  54:	00000000 	.word	0x00000000        = .bss.detectTime
 
 00000058 <__arm_cp.57_2>:
 __arm_cp.57_2():
-  58:	00000000 	.word	0x00000000
-			58: R_ARM_ABS32	.bss.newDetectFlow
+  58:	00000000 	.word	0x00000000        = .bss.newDetectFlow
 
 0000005c <__arm_cp.57_3>:
 __arm_cp.57_3():
-  5c:	00000000 	.word	0x00000000
-			5c: R_ARM_ABS32	fst
+  5c:	00000000 	.word	0x00000000        = fst
 
 00000060 <__arm_cp.57_4>:
 __arm_cp.57_4():
-  60:	00000000 	.word	0x00000000
-			60: R_ARM_ABS32	.bss.detectFlow
+  60:	00000000 	.word	0x00000000        = .bss.detectFlow
 
 Disassembly of section .text.checkStatus:
 
@@ -2933,80 +2892,64 @@ checkStatus():
 
 00000320 <__arm_cp.58_0>:
 __arm_cp.58_0():
- 320:	00000000 	.word	0x00000000
-			320: R_ARM_ABS32	valLeakfg
+ 320:	00000000 	.word	0x00000000        = valLeakfg
 
 00000324 <__arm_cp.58_1>:
 __arm_cp.58_1():
- 324:	00000000 	.word	0x00000000
-			324: R_ARM_ABS32	.bss.detectTime
+ 324:	00000000 	.word	0x00000000        = .bss.detectTime
 
 00000328 <__arm_cp.58_2>:
 __arm_cp.58_2():
- 328:	00000000 	.word	0x00000000
-			328: R_ARM_ABS32	fst
+ 328:	00000000 	.word	0x00000000        = fst
 
 0000032c <__arm_cp.58_3>:
 __arm_cp.58_3():
- 32c:	00000000 	.word	0x00000000
-			32c: R_ARM_ABS32	.bss.detectFlow
+ 32c:	00000000 	.word	0x00000000        = .bss.detectFlow
 
 00000330 <__arm_cp.58_4>:
 __arm_cp.58_4():
- 330:	00000000 	.word	0x00000000
-			330: R_ARM_ABS32	.bss.newDetectFlow
+ 330:	00000000 	.word	0x00000000        = .bss.newDetectFlow
 
 00000334 <__arm_cp.58_5>:
 __arm_cp.58_5():
- 334:	00000000 	.word	0x00000000
-			334: R_ARM_ABS32	.bss.judgNum
+ 334:	00000000 	.word	0x00000000        = .bss.judgNum
 
 00000338 <__arm_cp.58_6>:
 __arm_cp.58_6():
- 338:	00000000 	.word	0x00000000
-			338: R_ARM_ABS32	valveCtrl
+ 338:	00000000 	.word	0x00000000        = valveCtrl
 
 0000033c <__arm_cp.58_7>:
 __arm_cp.58_7():
- 33c:	00000000 	.word	0x00000000
-			33c: R_ARM_ABS32	valveSt
+ 33c:	00000000 	.word	0x00000000        = valveSt
 
 00000340 <__arm_cp.58_8>:
 __arm_cp.58_8():
- 340:	00000000 	.word	0x00000000
-			340: R_ARM_ABS32	cover_alarmEn
+ 340:	00000000 	.word	0x00000000        = cover_alarmEn
 
 00000344 <__arm_cp.58_9>:
 __arm_cp.58_9():
- 344:	00000000 	.word	0x00000000
-			344: R_ARM_ABS32	covercfg
+ 344:	00000000 	.word	0x00000000        = covercfg
 
 00000348 <__arm_cp.58_10>:
 __arm_cp.58_10():
- 348:	00000000 	.word	0x00000000
-			348: R_ARM_ABS32	rrn_t
+ 348:	00000000 	.word	0x00000000        = rrn_t
 
 0000034c <__arm_cp.58_11>:
 __arm_cp.58_11():
- 34c:	00000000 	.word	0x00000000
-			34c: R_ARM_ABS32	coverTime
+ 34c:	00000000 	.word	0x00000000        = coverTime
 
 00000350 <__arm_cp.58_12>:
 __arm_cp.58_12():
- 350:	00000000 	.word	0x00000000
-			350: R_ARM_ABS32	noGasCfg
+ 350:	00000000 	.word	0x00000000        = noGasCfg
 
 00000354 <__arm_cp.58_13>:
 __arm_cp.58_13():
- 354:	00000000 	.word	0x00000000
-			354: R_ARM_ABS32	lostVal
+ 354:	00000000 	.word	0x00000000        = lostVal
 
 00000358 <__arm_cp.58_14>:
 __arm_cp.58_14():
- 358:	00000000 	.word	0x00000000
-			358: R_ARM_ABS32	lcd_disp
+ 358:	00000000 	.word	0x00000000        = lcd_disp
 
 0000035c <__arm_cp.58_15>:
 __arm_cp.58_15():
- 35c:	00000000 	.word	0x00000000
-			35c: R_ARM_ABS32	.bss.checkStatus.ReverseTime
+ 35c:	00000000 	.word	0x00000000        = .bss.checkStatus.ReverseTime
