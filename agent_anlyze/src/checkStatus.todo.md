@@ -201,3 +201,161 @@ goto 0x214;
        -fshort-enums -fshort-wchar -O1 -c -o mine.o agent_anlyze\src\err_server.c @inc -DRECON_VERIFY
    .\agent_anlyze\tools\lcs_verify.ps1 -OrigObj err_server.o -NewObj mine.o -Section .text.checkStatus
    ```
+
+---
+
+# 第二轮：常量池全部符号化 + 0x1CC ~ 0x31C 解完
+
+## ★ 常量池符号表（原 0x320~0x35C，`cp.58_0` ~ `cp.58_15`）
+
+| 池 | 偏移 | 符号 | 说明 |
+|---|---|---|---|
+| `cp.58_0` | 0x320 | `valLeakfg` | 0=detectEn 1=detectSt 2=detectTime 3..6=threshold |
+| `cp.58_1` | 0x324 | `detectTime`（static） | `getMinCalc(&detectTime, 检测时长)` 的计时基准 |
+| `cp.58_2` | 0x328 | `fst` | |
+| `cp.58_3` | 0x32C | `detectFlow`（static 8 B） | 漏气检测起点累积量 |
+| `cp.58_4` | 0x330 | `newDetectFlow`（static 2 B） | 两次采样差值 |
+| `cp.58_5` | 0x334 | `judgNum`（static 1 B） | 漏气判定计数 |
+| `cp.58_6` | 0x338 | `valveCtrl` | |
+| `cp.58_7` | 0x33C | `valveSt` | |
+| `cp.58_8` | 0x340 | `cover_alarmEn` | |
+| `cp.58_9` | 0x344 | `covercfg` | 0=authFlag 1=valveFlag 2..3=authTime 4=authEn |
+| `cp.58_10` | 0x348 | `rrn_t` | `+0x00`=secCnt `+0x0A`=runTime_min |
+| `cp.58_11` | 0x34C | `coverTime`（GLOBAL 2 B） | 授权起始的分钟戳 |
+| `cp.58_12` | 0x350 | `noGasCfg` | 0=enable 1=阈值 2=计数 |
+| `cp.58_13` | 0x354 | `lostVal` | 同结构 |
+| `cp.58_14` | 0x358 | `lcd_disp` | `+0x30` = `disp_flag` 字节 |
+| `cp.58_15` | 0x35C | 反向流量计时（static 4 B） | |
+
+> ★ 关键：`cp.58_14` 是 **`lcd_disp`**，`lcd_disp+0x30` 正好落进 `disp_flag` 那个位域字节
+> （`lcdPy`1 + `ID[15]` + `bal`2 + `batNum`1 + `idNum`1 + `bitFie`18 = 38，`lcd_time[6]`→44，
+> `info_bits`→48 之前是 44，`disp_flag` 从 48 = 0x30 开始）。
+> 而代码里 `|= 0x20` / `&= ~0x20` 的 0x20 正是 `disp_flag.BatLow` 那一位 ✓
+
+## 块 E 修正（0x14A ~ 0x218）：三档按标况瞬时流量分流
+
+```c
+v = *(uint16_t *)((uint8_t *)&fst + 0x20);        /* stdQusm 低 16 位 */
+
+if (v < 301)                       /* 0x160~0x164：CMP (1<<8)+0x2D */
+{
+    /* —— 一级档：二级低电 —— */
+    if (ZT1_Chk(ZT1_LOW_BAT_1))  ZT1_Clr(ZT1_LOW_BAT_1);          /* 0x166~0x172 */
+    if (!ZT1_Chk(ZT1_LOW_BAT_2)) { ZT1_Set(ZT1_LOW_BAT_2); FaultActChk(5); }
+    lcd_disp.disp_flag |= 0x20;                                   /* BatLow，0x1C2 */
+}
+else if (v < 331)                  /* 0x18C~0x192：CMP (1<<8)+0x4B */
+{
+    /* —— 中间档：撤二级低电、置一级低电 —— */
+    if (ZT1_Chk(ZT1_LOW_BAT_2)) { ZT1_Clr(ZT1_LOW_BAT_2); LCD_err_Info_Clr(INFO_BIT_VALVE_LOWBAT); }
+    if (!ZT1_Chk(ZT1_LOW_BAT_1)) { ZT1_Set(ZT1_LOW_BAT_1); FaultActChk(6); }
+    lcd_disp.disp_flag |= 0x20;                                   /* BatLow */
+}
+else
+{
+    /* —— 高档：全部撤销 —— */
+    if (ZT1_Chk(ZT1_LOW_BAT_2)) { ZT1_Clr(ZT1_LOW_BAT_2); LCD_err_Info_Clr(INFO_BIT_VALVE_LOWBAT); }  /* 0x1DC */
+    if (ZT1_Chk(ZT1_POWER_STATE)) { ZT1_Clr(ZT1_POWER_STATE); LCD_err_Info_Clr(INFO_BIT_VALVE_LOWBAT); } /* 0x1F6 */
+    lcd_disp.disp_flag &= ~0x20;                                  /* 0x20C~0x218 */
+}
+```
+
+## 块 F：超声波流道故障的置/撤（0x21A ~ 0x24A）
+
+用 `fst.val_bit`（fst+0x24，基表上报的原始状态字节）的 bit0：
+
+```c
+if ((fst.val_bit & 0x01) == 0) {            /* 0x21E：LSLS r7,vb,#31 */
+    if (ZT1_Chk(ZT1_ULTRA_FAULT)) {         /* 0x220~0x22C */
+        ZT1_Clr(ZT1_ULTRA_FAULT);
+        LCD_err_Info_Clr(INFO_BIT_VALVE_ULTRA);
+    }
+} else {
+    if (!ZT1_Chk(ZT1_ULTRA_FAULT)) {        /* 0x23C~0x23E */
+        ZT1_Set(ZT1_ULTRA_FAULT);
+        FaultActChk(4);                     /* 0x246~0x248 */
+    }
+}
+```
+
+## 块 G：脉冲开关同步（0x24C ~ 0x254）
+
+```c
+fst.pulse_on = (uint8_t)((fst.val_bit >> 5) & 1);   /* fst+0x25 = pulse_on */
+```
+一行代码，`LSLS #26 / LSRS #31` 就是 `>> 5 & 1`。
+
+## 块 H：反向流量（0x256 ~ 0x288）
+
+```c
+if (fst.val_bit & 0x40)                        /* 0x256：LSLS r0,#25 → 符号位 = bit6 */
+{
+    if (rrn_t.secCnt >= revSec)                /* 0x25E~0x264 */
+    {
+        if ((rrn_t.secCnt - revSec) >= 60)     /* 0x266~0x26A */
+        {
+            if (!ZT1_Chk(ZT1_REVERSE_FLOW)) {
+                ZT1_Set(ZT1_REVERSE_FLOW);
+                FaultActChk(8);
+            }
+        }
+        else return;                            /* 0x288：未满 60 秒直接返回，不更新 revSec */
+    }
+}
+revSec = rrn_t.secCnt;                          /* 0x284~0x286 */
+```
+
+## 块 I：授权开盖超时（0x28C ~ 0x2C6）
+
+```c
+if (covercfg.coverCfg.authTime == 0) goto 块C_置报警;   /* 0x294~0x296 → 0xE4 */
+
+uint16_t auth = covercfg.coverCfg.authTime;
+uint16_t now  = rrn_t.runTime_min;
+if (now <= coverTime) goto 超时;
+if ((now - coverTime) > auth) goto 超时;
+goto 0xF0;                                    /* 未超时，什么都不做 */
+
+超时:                                          /* 0x2AC~0x2C6 */
+    ZT1_Set(ZT1_COVER_ALARM);
+    FaultActChk(0x0E);
+    covercfg.coverCfg.authTime = 0;
+    covercfg.coverCfg.authFlag = 0;
+    cover_alarmEn = 0;
+    Eeprom_Store(EEPROM_ITEM_COVER_DETECT_CFG);   /* 项号 24 */
+```
+
+## 块 J：判漏气成立（0x2C8 ~ 0x31C）
+
+```c
+judgNum++;                                     /* 0x2C8~0x2D0 */
+if (judgNum <= 2)
+{
+    if (!ZT1_Chk(ZT1_LEAK_ALARM)) { ZT1_Set(ZT1_LEAK_ALARM); FaultActChk(0x0F); }
+    return;                                    /* 前两次只报警，不动阀门 */
+}
+else
+{
+    /* 第 3 次才真正关阀 */
+    if (valveCtrl.valveCtrl.forceOpenEn == 0)  /* 0x2F6~0x2FC */
+        valveSt.valveState.valve_state = 0x33; /* 权限关阀，0x2FE~0x302 */
+    valveSt.valveState.valcloTyp = 3;          /* 0x304~0x308 */
+    ZT1_Set(ZT1_REMOTE_CLOSE);                 /* 0x30A~0x30C，注意这里复用 REMOTE_CLOSE 位 */
+    FaultActChk(3);                            /* 0x310~0x312 */
+    judgNum = 0;                               /* 0x316~0x318 */
+}
+```
+
+> ⚠ 块 J 的两个 `B {pc}-0x2c0 / -0x2ce` 反向跳转目标 fromelf 注释给的是 `0x26`，
+> 与按 PC 算出来的 `0x2A` 不一致，**这两处控制流需要再核一次**（大概率都是"跳到函数尾返回"）。
+
+## 还剩什么
+
+块 J 的两处反向跳转目标确认后，`checkStatus` 就可以整段落成代码了。
+落码后按 `agent_anlyze\src\err_server.c` 里其余 58 个函数的做法验证：
+
+```powershell
+& $armclang --target=arm-arm-none-eabi -mcpu=cortex-m0plus -std=c99 `
+    -fshort-enums -fshort-wchar -O1 -c -o mine.o agent_anlyze\src\err_server.c @inc -DRECON_VERIFY
+.\agent_anlyze\tools\lcs_verify.ps1 -OrigObj err_server.o -NewObj mine.o -Section .text.checkStatus -Diff
+```
