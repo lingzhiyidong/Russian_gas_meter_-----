@@ -94,7 +94,7 @@ agent_anlyze/
 | 2 | `params_data_bin.c`（1 函数） | ✅ 完成 |
 | 3 | `lcd_har_bin.c`（1 函数 + 头文件类型） | ✅ 完成 |
 | 4 | `eep_server_bin.c`（15 函数 / 1,872 B） | ⏳ |
-| 5 | `sys_run_bin.c`（10 函数 / 2,212 B，含 `cmd_logicJudge` 1,656 B） | 🔄 **进行中 8/10** |
+| 5 | `sys_run_bin.c`（10 函数 / 2,212 B，含 `cmd_logicJudge` 1,656 B） | 🔄 **进行中 9/10**（仅剩 `cmd_logicJudge`）|
 | 6 | `common_util_bin.c`（9 函数 / 2,380 B，AES/CRC 可整段识别） | ⏳ |
 | 7 | `err_server.c`（6 函数 / 2,570 B） | ⏳ |
 | 8 | `host_pc_ht_server.c`（23 函数 / 5,574 B，最大 `getData_CommTask` 2,772 B） | ⏳ |
@@ -120,6 +120,7 @@ agent_anlyze/
 | `sys_run_bin.c` | `freezeCfgInit` | 21 | 21 | 21 | **100.0%** | ✅ 完美 |
 | `sys_run_bin.c` | `flowErr` | 37 | 39 | 33 | **89.2%** | ✅ 通过 |
 | `sys_run_bin.c` | `uploadCfgInit` | 49 | 51 | 39 | **79.6%** | ⚠ switch 写法待微调 |
+| `sys_run_bin.c` | `ChkFlowFault` | 129 | 135 | 108 | **83.7%** | ✅ 通过 |
 | `sys_run_bin.c` | `cmd_netUp_EN` | 29 | 25 | 23 | **79.3%** | ⚠ 待微调 |
 
 编译检查：两个文件均 `armclang -std=c99 -O1 -mcpu=cortex-m0plus -fshort-enums -fshort-wchar` **0 错误 0 警告**。

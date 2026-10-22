@@ -245,19 +245,109 @@ void flowErr(void)
 }
 
 /* -----------------------------------------------------------------------------
- * [复原] ChkFlowFault —— 大/小流量、阀门直通 的分钟级计数判定
- *        decl_line 467，137 条指令 —— **待复原**
- *        已知 static 局部变量：
- *          行 472  static uint32_t highFlowTime;      大流量计时
- *          行 495  static uint32_t lowFlowTime;       小流量计时
- *          行 517  static uint32_t vlv_bypass_time;   阀门直通计时
+ * [复原] ChkFlowFault —— 流量类故障的分钟级判定（大流量 / 小流量 / 阀门直通）
+ *        decl_line 467，137 条指令
+ *
+ * 三个计时器各自独立的模式完全一样：
+ *   条件成立 → 若已超过 60 秒则"记时间戳 + 置故障位"；条件不成立 → 时间戳跟随刷新
+ *   （用 secCnt 差值做 60 秒窗口，没有调用 getSecCalc，是内联展开的）
+ *
+ * 实测阈值与故障位：
+ *   highFlow.maxFlow   （uint32，0.01L/h）大流量阈值
+ *   1000               （＝10.00 L/h）"有流量"的最低判据（噪声门限）
+ *   lowFlow.lowFlowVal （uint32，0.01L/h）小流量阈值
+ *   setState(0x0002) → ZT1_BIG_FLOW      大流量关阀
+ *   setState(0x0200) → ZT1_SMALL_FLOW    小流量故障
+ *   setState(0x2000) → ZT1_VALVE_FAULT   阀门故障（阀门关着还有流量＝直通）
  * -------------------------------------------------------------------------- */
-#if 0   /* TODO 待复原：ChkFlowFault（137 条指令） */
 void ChkFlowFault(void)
 {
-    /* 待反汇编逐条还原 */
+/*[行号占位]*/
+
+    /* ---------- ① 大流量：瞬时流量持续超过 maxFlow 达 60 秒 ---------- */
+    if (highFlow.highFlowCfg.closeEn == 1u) {                 /* [复原] 行470：highFlow+4 == 1 */
+/*[行号占位]*/
+        static uint32_t highFlowTime;                         /* [复原] 行472：DWARF decl_line 472 */
+        if (fst.stdQusm <= highFlow.highFlowCfg.maxFlow) {    /* [复原] 行473：bls → 行475 */
+/*[行号占位]*/
+            highFlowTime = rrn_t.secCnt;                      /* [复原] 行475：未超限 → 时间戳跟随 */
+/*[行号占位]*/
+/*[行号占位]*/
+        } else {                                             /* [复原] 行477 */
+            /* [复原] 行478：时间戳倒退（比如秒计数回绕）就重新记基准 */
+            if (rrn_t.secCnt < highFlowTime) {
+                highFlowTime = rrn_t.secCnt;
+            }
+            /* [复原] 行480：与基准相差 ≥ 60 秒 */
+            else if (rrn_t.secCnt - highFlowTime >= 60u) {
+/*[行号占位]*/
+                highFlowTime = rrn_t.secCnt;                  /* [复原] 行482 */
+                setState(ZT1_BIG_FLOW);                       /* [复原] 行483：setState(0x0002) */
+/*[行号占位]*/
+            }
+        }
+    }
+/*[行号占位]*/
+/*[行号占位]*/
+/*[行号占位]*/
+/*[行号占位]*/
+
+    /* ---------- ② 小流量：有流量（>10.00L/h）但低于 lowFlowVal 达 60 秒 ---------- */
+    if (lowFlow.lowFlowCfg.closeEn == 1u) {                   /* [复原] 行493：lowFlow+4 == 1 */
+/*[行号占位]*/
+        static uint32_t lowFlowTime;                          /* [复原] 行495：DWARF decl_line 495 */
+        if (fst.stdQusm > 1000u &&                             /* [复原] 行496：cmp 立即数 1000（10.00L/h） */
+            fst.stdQusm < lowFlow.lowFlowCfg.lowFlowVal) {     /* [复原] 行496：cmp 与 lowFlow[0..3] */
+/*[行号占位]*/
+            if (rrn_t.secCnt < lowFlowTime) {                  /* [复原] 行498 */
+                lowFlowTime = rrn_t.secCnt;
+            }
+            else if (rrn_t.secCnt - lowFlowTime >= 60u) {      /* [复原] 行500 */
+/*[行号占位]*/
+                lowFlowTime = rrn_t.secCnt;                    /* [复原] 行502 */
+                setState(ZT1_SMALL_FLOW);                      /* [复原] 行503：setState(0x0200) */
+            }
+/*[行号占位]*/                                              /* [复原] 行504 之后是本块出口 */
+/*[行号占位]*/
+/*[行号占位]*/
+/*[行号占位]*/
+/*[行号占位]*/
+/*[行号占位]*/
+/*[行号占位]*/
+/*[行号占位]*/
+/*[行号占位]*/
+        } else {
+            lowFlowTime = rrn_t.secCnt;                        /* [复原] 行513：不满足 → 时间戳跟随 */
+        }
+    }
+/*[行号占位]*/
+/*[行号占位]*/
+/*[行号占位]*/
+        static uint32_t vlv_bypass_time;                      /* [复原] 行517：DWARF decl_line 517 */
+
+    /* ---------- ③ 阀门直通：阀门状态是"关阀"(0x22 普通 / 0x33 权限)，但仍有流量 ---------- */
+    /* [复原] 行518：只认 0x22 和 0x33 两种关阀状态 */
+    if (valveSt.valveState.valve_state == 0x33 ||
+        valveSt.valveState.valve_state == 0x22) {
+        if (fst.stdQusm > 1000u) {                             /* [复原] 行520：有流量（>10.00L/h） */
+/*[行号占位]*/
+            if (rrn_t.secCnt < vlv_bypass_time) {              /* [复原] 行522 */
+                vlv_bypass_time = rrn_t.secCnt;
+            }
+            else if (rrn_t.secCnt - vlv_bypass_time >= 60u) {  /* [复原] 行524 */
+/*[行号占位]*/
+                vlv_bypass_time = rrn_t.secCnt;                /* [复原] 行526 */
+                setState(ZT1_VALVE_FAULT);                     /* [复原] 行527：setState(0x2000) */
+            }
+/*[行号占位]*/
+        } else {
+            vlv_bypass_time = rrn_t.secCnt;                    /* [复原] 行541：没流量 → 时间戳跟随 */
+        }
+    } else {
+        vlv_bypass_time = rrn_t.secCnt;                        /* [复原] 行541：阀门不是关阀态 → 时间戳跟随 */
+    }
+/*[行号占位]*/
 }
-#endif
 
 /* =============================================================================
  * 复原说明
