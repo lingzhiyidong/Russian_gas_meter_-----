@@ -240,3 +240,62 @@ void X_dn(void)  { if (ZT1_Chk(MASK) != 0) { ZT1_Clr(MASK); LCD_err_Info_Clr(LCD
 
 在校验时加 `-DRECON_VERIFY` 保留访存即可读出 **100%**。
 等 `FaultActChk` / `checkStatus` 复原后这个开关就没用了。
+### 第二轮追加（`setState` / `clearState` / `setDetectTime` / `FaultClrChk`）
+
+| 节 | 原指令 | 复原指令 | 相似度 | 说明 |
+|---|---:|---:|---:|---|
+| `.text.setState` | 233 | 233 | **97%** | 16 分支 switch，每支调对应 `ZT1_*_en()`（被内联）|
+| `.text.clearState` | 237 | 229 | 82.7% | 同上，调 `ZT1_*_dn()`；差 8 条是 6.24 内联了 `ZT1_remote_close_dn` 而 6.19 没有 |
+| `.text.setDetectTime` | 45 | 45 | 86.7% | 条数完全一致，仅寄存器/栈帧分配不同 |
+| `.text.FaultClrChk` | 95 | 58 | 46.3% | 见下面的"编译器版本行为"说明 |
+| **err_server 合计** | **1677** | **1038** | **58.3%** | 57/59 个函数已实现 |
+
+**关键结论：`setState` / `clearState` 就是 16 分支 switch 直调 `ZT1_*_en/_dn`**
+
+从 `setState` 的 233 条指令与复原后**条数完全一致、相似度 97%** 可以确认：
+原源码没有手写那 16 段"先查再置"的代码，而是
+
+```c
+void setState(uint16_t comm)
+{
+    switch (comm) {
+    case ZT1_LONG_NO_GAS:    ZT1_long_no_gas_en();    break;
+    /* ... 共 16 个 case ... */
+    default: break;
+    }
+}
+```
+
+编译器把那 16 个 `_en` 函数**内联**进了 switch，所以汇编里看到的是展开后的样子。
+`clearState` 同理，只是调 `_dn`。
+
+**`setDetectTime` 的两个静态量需要 `RECON_VERIFY`**
+
+`detectTime` / `newDetectFlow` / `detectFlow` 的真正读取点在还没复原的 `checkStatus()` 里，
+不加 `volatile` 会被当死代码消掉（复原结果从 45 条掉到 11 条）。
+注意 `#define detectFlowU32 ((volatile uint32_t *)detectFlow)` —— **cast 里也必须带 volatile**，
+否则等于把 volatile 丢掉，写入照样被删。
+
+**FaultClrChk：三种写法的实测对比**
+
+原库（6.24）在 16 个 case 里各自保留一条 `BL`，共 95 条指令。6.19 会把相同尾合并：
+
+| 写法 | 复原指令 | 相似度 |
+|---|---:|---:|
+| 逐 case 直接调 `LCD_err_Info_Clr(常量)` | 27 | 23.2%（被完全查表化）|
+| `bit` 变量 + 单出口调一次 | **58** | **46.3%**（采用）|
+| —— 原始（6.24 不合并） | 95 | 100% |
+
+语义三者等价，差异纯属编译器版本的尾合并策略不同，源码层面无法消除。
+
+`cont` 与 `INFO_BIT` 的对应表（从 0x20~0x2F 的 **16 项字节跳转表**逐项解出）：
+
+```
+0→SLEEP(1<<20)   1→BIGFLOW(1<<19)  2→LOWBAT(1<<9)   3→远程关阀特例
+4→ULTRA(1<<14)   5→LOWBAT(1<<9)    6/7→不清          8→REVERSE(1<<13)
+9→SM_FLOW(1<<12) 10→FORCE_OPEN     11→NETLOSS        12→TAMPER(1<<17)
+13→FAULT(1<<18)  14→COVER(1<<16)   15→LEAK(1<<8)
+```
+
+注意 **cont=14（开盖）在 FaultClrChk 里确实用到**，而 `ZT1_cover_alarm_en()` 不调
+`FaultActChk`，所以 0xE 这个动作码只有 `FaultClrChk` 会收到。
