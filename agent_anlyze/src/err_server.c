@@ -17,14 +17,31 @@
  * 标记约定：[复原] 确定 / [推测] 写法推测 / [行号占位] 原内容已丢失
  * ==========================================================================*/
 
+#ifdef RECON_VERIFY
+/* ★ 校验用开关 `-DRECON_VERIFY`：
+ *   有些 static 变量的真正读取点还在未复原/未内联的路径里，单独编译本文件时
+ *   它们是"只写不读"，-O1 会把读写当死代码消掉，导致代码条数对不上。
+ *   加 volatile 保留访存即可逐条对齐。*/
+#define RECON_STATIC static volatile
+#else
+#define RECON_STATIC static
+#endif
+#define detectFlowU64  (*(volatile uint64_t *)detectFlow)
+
 #include "stdbool.h"
 #include "ddl.h"
 #include "err_server.h"
 #include "umu_data.h"        /* fst, ZT1_xxx 掩码, ZT1_Set/Clr/Chk */
 #include "lcd_server.h"      /* lcd_disp, INFO_BIT_xxx, LCD_err_Info_Clr */
-#include "params_data.h"     /* valveSt, valveCtrl, covercfg, valLeakfg */
+#include "params_data.h"     /* valveSt, valveCtrl, covercfg, valLeakfg, noGasCfg, lostVal */
+#include "time_har.h"        /* rrn_t, getMinCalc, BcdToHex_Byte */
 #include "lcd_server.h"      /* lcd_disp, LCD_err_Info_Set/Clr, INFO_BIT_xxx */
 bool saveEvent(uint8_t errCode);   /* 实现在 eep_server.o，这里只要原型 */
+void Eeprom_Store(uint16_t item);  /* 同上 */
+
+bool getCoverDet(void);                          /* coverDet 的读取接口 */
+/* checkStatus 的反向流量计时（原 static，4 字节） */
+RECON_STATIC uint32_t revTime;
 /* --- 本文件内 16 组 ZT1 三件套的原型（原 header 已丢失，这里补回） --- */
 bool ZT1_long_no_gas_chk(void);      void ZT1_long_no_gas_en(void);      void ZT1_long_no_gas_dn(void);
 bool ZT1_big_flow_chk(void);         void ZT1_big_flow_en(void);         void ZT1_big_flow_dn(void);
@@ -54,16 +71,6 @@ uint8_t getValveCw(void);
  *   judgNum      1 B  判定计数
  * -------------------------------------------------------------------------- */
 
-/* ★ 校验用开关 `-DRECON_VERIFY`：
- *   s_errNet_cb / valveCW 的**真正读写点**在还没复原的 FaultActChk()/checkStatus() 里，
- *   单独编译本文件时它们是"只写不读"的 static，-O1 会把读写当死代码消掉，
- *   导致 drv_errNetUp_register_cb / getValveCw 的代码条数对不上（实测只剩 1~2 条）。
- *   加 volatile 保留访存即可逐条对齐；等 FaultActChk 复原后这个开关就没用了。*/
-#ifdef RECON_VERIFY
-#define RECON_STATIC static volatile
-#else
-#define RECON_STATIC static
-#endif
 
 /* [复原] 源行 ~9：上传回调指针（drv_errNetUp_register_cb 写入） */
 RECON_STATIC drv_errNetUp_t s_errNet_cb;
@@ -750,11 +757,209 @@ void FaultActChk(const uint8_t cont)                    /* [复原] 源 133 */
     }
 }
 
-#if 0
-/* 源 554，800 B / 368 条指令 —— 周期性状态复核（主循环每轮调一次）
- * ★ 已解出约一半，逐块分析见 agent_anlyze\src\checkStatus.todo.md
- *   已确定：漏气检测(0x00~0x8A) / 开盖报警撤销与置起(0x8C~0xF2) /
- *           两条"计数达阈值置故障"(0xF4~0x148) / 小流量与低电分档(0x14A~0x1CA)
- *   待解：0x1CC~0x320（大流量、反向流量、拆表、阀门故障、判漏气动作）*/
-void checkStatus(void) { /* TODO */ }
-#endif
+void checkStatus(void)                                 /* [复原] 源 554 */
+{
+    /* ================= A. 漏气检测（0x00 ~ 0x8A）================= */
+    if (valLeakfg.valveLeakCfg.detectEn == 1 &&
+        valLeakfg.valveLeakCfg.detectSt == 1)
+    {
+        if (getMinCalc((uint16_t *)&detectTime, valLeakfg.valveLeakCfg.detectTime))
+        {
+            /* 检测时长到：收尾 */
+            valLeakfg.valveLeakCfg.detectSt = 0;
+            valLeakfg.valveLeakCfg.detectEn = 0;
+            judgNum = 0;
+        }
+        else
+        {
+            uint64_t now  = fst.accuWrkCond;
+            uint64_t base = detectFlowU64;
+
+            if (base >= now)
+            {
+                detectFlowU64 = now;                       /* 用气在涨 → 更新基线 */
+            }
+            else
+            {
+                newDetectFlow = (uint16_t)((uint32_t)now - (uint32_t)base);
+            }
+
+            if (valLeakfg.valveLeakCfg.threshold < newDetectFlow)
+            {
+                /* ---- 块 J：判漏气成立 ---- */
+                judgNum++;
+                if (judgNum <= 2u)
+                {
+                    if (!ZT1_Chk(ZT1_LEAK_ALARM))
+                    {
+                        ZT1_Set(ZT1_LEAK_ALARM);
+                        FaultActChk(0x0F);
+                    }
+                }
+                else
+                {
+                    if (valveCtrl.valveCtrl.forceOpenEn == 0)
+                        valveSt.valveState.valve_state = 0x33;  /* 权限关阀 */
+                    valveSt.valveState.valcloTyp = 3;
+                    ZT1_Set(ZT1_REMOTE_CLOSE);
+                    FaultActChk(3);
+                    judgNum = 0;
+                }
+            }
+        }
+    }
+
+    /* ================= B. 开盖报警撤销（0x8C ~ 0xBE）=============== */
+    if (ZT1_Chk(ZT1_COVER_ALARM))
+    {
+        if (getCoverDet())                     /* 盖子已合上 */
+        {
+            cover_alarmEn = 0;
+            ZT1_cover_alarm_dn();
+        }
+    }
+
+    /* ================= C. 开盖报警置起（0xD4 ~ 0xF2）=============== */
+    if (cover_alarmEn == 1)
+    {
+        if (covercfg.coverCfg.authFlag == 0)
+        {
+            goto coverAuthChk;                 /* 走授权判定，见块 I */
+        }
+        ZT1_Set(ZT1_COVER_ALARM);
+        FaultActChk(0x0E);
+        cover_alarmEn = 0;
+    }
+
+    /* ================= D. 两条"计数达阈值 → 置故障"（0xF4 ~ 0x148）== */
+    if (noGasCfg.noGas.enable == 1 &&
+        noGasCfg.noGas.currentDays >= noGasCfg.noGas.triggerDays)
+    {
+        if (!ZT1_Chk(ZT1_LONG_NO_GAS))
+        {
+            ZT1_Set(ZT1_LONG_NO_GAS);
+            FaultActChk(0);
+        }
+        noGasCfg.noGas.currentDays = 0;
+    }
+
+    if (lostVal.lostValve.lostClsEn == 1 &&
+        lostVal.lostValve.newLostDays >= lostVal.lostValve.lostDays)
+    {
+        if (!ZT1_Chk(ZT1_LONG_NO_UPLOAD))
+        {
+            ZT1_Set(ZT1_LONG_NO_UPLOAD);
+            FaultActChk(0x0B);
+        }
+        lostVal.lostValve.newLostDays = 0;
+    }
+
+    /* ================= E. 标况瞬时流量三档分流（0x14A ~ 0x218）===== */
+    {
+        uint16_t v = *(uint16_t *)((uint8_t *)&fst + 0x20);   /* fst.stdQusm 低 16 位 */
+
+        if (v < 301u)                                   /* 一级档 */
+        {
+            if (ZT1_Chk(ZT1_LOW_BAT_1)) ZT1_Clr(ZT1_LOW_BAT_1);
+            if (!ZT1_Chk(ZT1_LOW_BAT_2))
+            {
+                ZT1_Set(ZT1_LOW_BAT_2);
+                FaultActChk(5);
+            }
+            lcd_disp.disp_flag.BatLow = 1;
+        }
+        else if (v < 331u)                              /* 中间档 */
+        {
+            if (ZT1_Chk(ZT1_LOW_BAT_2))
+            {
+                ZT1_Clr(ZT1_LOW_BAT_2);
+                LCD_err_Info_Clr(INFO_BIT_VALVE_LOWBAT);
+            }
+            if (!ZT1_Chk(ZT1_LOW_BAT_1))
+            {
+                ZT1_Set(ZT1_LOW_BAT_1);
+                FaultActChk(6);
+            }
+            lcd_disp.disp_flag.BatLow = 1;
+        }
+        else                                            /* 高档：全撤 */
+        {
+            if (ZT1_Chk(ZT1_LOW_BAT_2))
+            {
+                ZT1_Clr(ZT1_LOW_BAT_2);
+                LCD_err_Info_Clr(INFO_BIT_VALVE_LOWBAT);
+            }
+            if (ZT1_Chk(ZT1_POWER_STATE))
+            {
+                ZT1_Clr(ZT1_POWER_STATE);
+                LCD_err_Info_Clr(INFO_BIT_VALVE_LOWBAT);
+            }
+            lcd_disp.disp_flag.BatLow = 0;
+        }
+    }
+
+    /* ================= F. 超声流道故障置/撤（0x21A ~ 0x24A）======= */
+    if ((fst.val_bit & 0x01u) == 0)
+    {
+        if (ZT1_Chk(ZT1_ULTRA_FAULT))
+        {
+            ZT1_Clr(ZT1_ULTRA_FAULT);
+            LCD_err_Info_Clr(INFO_BIT_VALVE_ULTRA);
+        }
+    }
+    else
+    {
+        if (!ZT1_Chk(ZT1_ULTRA_FAULT))
+        {
+            ZT1_Set(ZT1_ULTRA_FAULT);
+            FaultActChk(4);
+        }
+    }
+
+    /* ================= G. 脉冲开关同步（0x24C ~ 0x254）============ */
+    fst.pulse_on = (uint8_t)((fst.val_bit >> 5) & 1u);
+
+    /* ================= H. 反向流量（0x256 ~ 0x288）================ */
+    if ((fst.val_bit & 0x40u) != 0)
+    {
+        if (rrn_t.secCnt >= revTime)
+        {
+            if ((rrn_t.secCnt - revTime) >= 60u)
+            {
+                if (!ZT1_Chk(ZT1_REVERSE_FLOW))
+                {
+                    ZT1_Set(ZT1_REVERSE_FLOW);
+                    FaultActChk(8);
+                }
+            }
+            else
+            {
+                return;                                 /* 未满 60 秒：不更新基准 */
+            }
+        }
+    }
+    revTime = rrn_t.secCnt;
+
+    /* ================= I. 授权开盖超时（0x28C ~ 0x2C6）============ */
+coverAuthChk:
+    {
+        uint16_t authTime = covercfg.coverCfg.authTime;
+
+        if (authTime != 0)
+        {
+            uint16_t nowMin = rrn_t.runTime_min;
+
+            if (nowMin > coverTime && (uint16_t)(nowMin - coverTime) <= authTime)
+            {
+                return;                                 /* 未超时 */
+            }
+            /* 超时 → 报警 + 清授权 */
+            ZT1_Set(ZT1_COVER_ALARM);
+            FaultActChk(0x0E);
+            covercfg.coverCfg.authTime = 0;
+            covercfg.coverCfg.authFlag = 0;
+            cover_alarmEn = 0;
+            Eeprom_Store(EEPROM_ITEM_COVER_DETECT_CFG);
+        }
+    }
+}

@@ -355,3 +355,69 @@ if (cont == 0x0E && covercfg.coverCfg.valveFlag == 0) {
 | 事件码 | 0x12<br>LONG_NO_GAS | 0x02<br>BIG_FLOW | 0x01<br>BAT_DISCONNECT | 0x0E<br>REMOTE_CLOSE | 0x0B<br>ULTRA_FAULT | 0x07<br>LOW_BAT_2 | 0x06<br>LOW_BAT_1 | 不存 | 0x0C<br>REVERSE_FLOW | 0x0D<br>SMALL_FLOW | 0x10<br>FORCE_OPEN | 0x13<br>LONG_NO_UPLOAD | 不存 | 0x38<br>VALVE_FAULT | 0x19<br>COVER_ALARM | 不存 |
 
 注意 **cont 12（拆表）和 cont 15（泄漏）虽然有 STORE 位，但事件码表里是"不存"**。
+### 第四轮追加：`checkStatus` —— `err_server` 收官
+
+`.text.checkStatus`：368 条原指令 → 复原 354 条，LCS **75.5%**。
+**`err_server` 现在 59/59 个函数全部落成，1624/1677 条指令，总相似度 86.7%。**
+
+这是整个库里最长的一个状态复核函数，包含 10 个独立判定块：
+
+| 块 | 地址 | 内容 |
+|---|---|---|
+| A | 0x00~0x8A | 漏气检测（`getMinCalc` 计时 + 64 位累积量差值与阈值比）|
+| B | 0x8C~0xBE | 开盖报警撤销（`getCoverDet()` 说盖子合上了）|
+| C | 0xD4~0xF2 | 开盖报警置起（`cover_alarmEn==1` 且 `authFlag!=0`）|
+| D | 0xF4~0x148 | 两条"计数达阈值 → 置故障"（不用气 / 失联）|
+| E | 0x14A~0x218 | 标况瞬时流量**三档分流** |
+| F | 0x21A~0x24A | 超声波流道故障置/撤（看 `fst.val_bit` bit0）|
+| G | 0x24C~0x254 | 脉冲开关同步（`fst.pulse_on = (val_bit>>5)&1`）|
+| H | 0x256~0x288 | 反向流量（`val_bit` bit6 + 持续 60 秒）|
+| I | 0x28C~0x2C6 | 授权开盖超时 → 报警 + 清授权 + `Eeprom_Store(24)` |
+| J | 0x2C8~0x31C | 判漏气成立（前两次只报警，第 3 次才权限关阀）|
+
+**E 块的三档门限（最有意思的一处）**
+
+```c
+uint16_t v = *(uint16_t *)((uint8_t *)&fst + 0x20);   /* fst.stdQusm 低 16 位 */
+
+if      (v < 301) { /* 置二级低电 LOW_BAT_2 + FaultActChk(5) */ }
+else if (v < 331) { /* 撤二级低电、置一级低电 LOW_BAT_1 + FaultActChk(6) */ }
+else              { /* 全撤：清 LOW_BAT_2 / POWER_STATE + 清 LCD 提示 */ }
+```
+三档都会同步 `lcd_disp.disp_flag.BatLow`（那个字节在 `lcd_disp+0x30`，
+正好是 `disp_flag` 位域，`0x20 = BatLow`）。
+
+**J 块：漏气判定要连续 3 次才关阀**
+
+```c
+judgNum++;
+if (judgNum <= 2) {                     /* 前两次只报警 */
+    if (!ZT1_Chk(ZT1_LEAK_ALARM)) { ZT1_Set(ZT1_LEAK_ALARM); FaultActChk(0x0F); }
+} else {                                /* 第 3 次才真关 */
+    if (valveCtrl.valveCtrl.forceOpenEn == 0)
+        valveSt.valveState.valve_state = 0x33;   /* 权限关阀 */
+    valveSt.valveState.valcloTyp = 3;
+    ZT1_Set(ZT1_REMOTE_CLOSE);
+    FaultActChk(3);
+    judgNum = 0;
+}
+```
+这是一个**三次确认**的去抖设计，避免一次采样抖动就关阀。
+
+### `err_server` 最终成绩
+
+| 函数 | 原 | 复原 | 相似度 |
+|---|---:|---:|---:|
+| 47 个 `ZT1_*_chk/_en/_dn` | 428 | 428 | **100%** |
+| 3 个 `ValveClose*` | 35 | 35 | **100%** |
+| `drv_errNetUp_register_cb` / `getValveCw` | 10 | 10 | **100%** |
+| `setState` | 233 | 233 | 97% |
+| `setDetectTime` | 45 | 45 | 86.7% |
+| `FaultActChk` | 226 | 232 | 85.3% |
+| `clearState` | 237 | 229 | 82.7% |
+| `checkStatus` | 368 | 354 | 75.5% |
+| `FaultClrChk` | 95 | 58 | 46.3% |
+| **合计** | **1677** | **1624** | **86.7%** |
+
+> `FaultClrChk` 的 46.3% 前面已说明：6.19 会把 16 个 case 的 `BL` 尾合并，6.24 不会，
+> 源码层面消不掉。其余 8 个函数都在 75% 以上，47+3+2 个小函数全部逐条 100%。

@@ -359,3 +359,6 @@ else
     -fshort-enums -fshort-wchar -O1 -c -o mine.o agent_anlyze\src\err_server.c @inc -DRECON_VERIFY
 .\agent_anlyze\tools\lcs_verify.ps1 -OrigObj err_server.o -NewObj mine.o -Section .text.checkStatus -Diff
 ```
+---
+
+**状态：已完成，代码已落入 agent_anlyze\src\err_server.c，LCS 75.5%（368→354 条）。**
