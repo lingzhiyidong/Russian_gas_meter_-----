@@ -521,31 +521,34 @@ void freezeCfgInit(void)
  * -------------------------------------------------------------------------- */
 void uploadCfgInit(void)
 {
-    uint32_t now = rrn_t.runTime_min;
+    uint16_t now = rrn_t.runTime_min;                      /* [复原] 0x08: ldrh [rrn_t,#0xA] */
 
     switch (upload.uploadCfg.uploadMode) {
-    case 1: {  /* [复原] 行440~442：按月上传 → 只更新 newDay（和 freezeCfgInit 同逻辑） */
-        upload.uploadCfg.uploadMin = now;
-        uint8_t d = BcdToHex_Byte(upload.uploadCfg.uploadTime[0]);
-        if (d <= rst.newDate[2]) d = rst.newDate[2];
-        upload.uploadCfg.newDay = d;
-        return;
-    }
-    case 2: {  /* [复原] 行449：按日上传 → now + uploadInterval(分钟)*60 */
-        uint32_t v = now + (uint32_t)upload.uploadCfg.uploadInterval * 60u;
-        upload.uploadCfg.uploadMin = v;                    /* 行463 公共出口 */
-        return;
-    }
-    case 3: {  /* [复原] 行453~455：按时上传 → now + uploadInterval，并限制不超过 1410 分钟(23:30) */
-        uint32_t v = (uint16_t)(now + upload.uploadCfg.uploadInterval);
-        if (v <= now) v = now;                             /* 防溢出回退 */
-        if ((v >> 5) <= 44u) {                             /* 44*32 = 1408，即 <=1410 分钟 */
-            now = v;
+    case 1:                                                /* [复原] 0x16~0x2E */
+        upload.uploadCfg.uploadMin = now;                  /*        0x16: strb [r4,#8] / [r4,#9] */
+        {
+            uint8_t d = BcdToHex_Byte(upload.uploadCfg.uploadTime[0]);
+            if (d <= rst.newDate[2]) d = rst.newDate[2];   /*        0x28: BHI 跳过；否则 MOV r0,r1 */
+            upload.uploadCfg.newDay = d;                   /*        0x2C: strb [r4,#0xA] */
         }
-        upload.uploadCfg.uploadMin = now;
-        return;
+        return;                                            /*        0x2E: POP */
+
+    case 2:                                                /* [复原] 0x30~0x3E */
+        upload.uploadCfg.uploadMin = (uint16_t)(now
+            + upload.uploadCfg.uploadInterval * 60u);      /*        0x38: movs #0x3C / muls */
+        return;                                            /*        0x3E: B 0x5A */
+
+    case 3: {                                              /* [复原] 0x40~0x58 */
+        uint16_t v = (uint16_t)(now + upload.uploadCfg.uploadInterval);
+        if (v <= now) v = now;                             /*        0x4C: CMP r1,r0 / BHI / MOV r1,r0 */
+        /*        0x52: LSRS r2,r1,#5 / CMP #0x2C(=44) / BHI 0x5A
+         *        ⇒ v >= 45*32 = 1440 分钟就退回 now（r0 此时仍是 now）*/
+        upload.uploadCfg.uploadMin = ((v >> 5) > 44u) ? now : v;
+        return;                                            /*        0x60: POP */
     }
-    default:
+
+    default:                                               /* [复原] 0x14: BNE 0x5A */
+        upload.uploadCfg.uploadMin = now;                  /*        未命中任何 case 也写回 now */
         return;
     }
 }
