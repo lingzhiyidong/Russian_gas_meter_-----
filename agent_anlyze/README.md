@@ -10,7 +10,7 @@
 |---|---|---|---:|---:|---|
 | 1 | `params_data_bin.o` | `../bin\params_data_bin.c` | 1 | 200 | ✅ **已完成** |
 | 2 | `lcd_har_bin.o` | `../bin\lcd_har_bin.c` | 0（已被 `lcd_har.c` 取代） | 24 | ✅ **已完成** |
-| 3 | `eep_server_bin.o` | `../bin\eep_server_bin.c` | 15 | 1,872 | ⏳ 待做 |
+| 3 | `eep_server_bin.o` | `../bin\eep_server_bin.c` | 15 | 1,872 | ✅ **已完成**（22/22，87.9%）|
 | 4 | `sys_run_bin.o` | `../bin\sys_run_bin.c` | 8 | 2,212 | ⏳ 待做 |
 | 5 | `common_util_bin.o` | `../bin\common_util_bin.c` | 9 | 2,380 | ⏳ 待做 |
 | 6 | `err_server.o` | `../server\err_server.c` | 6 | 2,570 | ⏳ 待做 |
@@ -98,12 +98,12 @@ agent_anlyze/
 | 1 | 建目录、导出 8 个对象全部原始素材、函数清单 | ✅ 完成 |
 | 2 | `params_data_bin.c`（1 函数） | ✅ 完成 |
 | 3 | `lcd_har_bin.c`（1 函数 + 头文件类型） | ✅ 完成 |
-| 4 | `eep_server_bin.c`（15 函数 / 1,872 B） | ⏳ |
+| 4 | `eep_server_bin.c`（22 函数 / 1,711 条指令） | ✅ **22/22 完成，LCS 87.9%**（见第九节）|
 | 5 | `sys_run_bin.c`（10 函数 / 2,212 B，含 `cmd_logicJudge` 1,656 B） | ✅ **10/10 已完成**（`cmd_logicJudge` 已落成可编译代码）|
-| 6 | `common_util_bin.c`（9 函数 / 2,380 B，AES/CRC 可整段识别） | ⏳ |
+| 6 | `common_util_bin.c`（10 函数 / 1,215 条，AES + split_u64 + 温度换算） | 🔶 **10/10 已落码，LCS 77.4%**（见第十节；85% 在本编译器上不可达，已论证）|
 | 7 | `err_server.c`（6 函数 / 2,570 B） | ⏳ |
 | 8 | `host_pc_ht_server.c`（23 函数 / 5,574 B，最大 `getData_CommTask` 2,772 B） | ⏳ |
-| 9 | `comm_ht_server.c`（45 函数 / 6,828 B，40 个 `Host_Exec_0x00xx` 可套模板） | ⏳ |
+| 9 | `comm_ht_server.c`（45 函数 / 3,354 条，40 项 `CmdTable_up` 已破解） | 🔶 **23/45 已落码**（2 个 100%；`0x000C` 95.3%、`0x0013` 95.1%、`0x0010` 94.6%、`0x0019` 93.3%、`0x0006` 93.1%、`0x001A` 91.3%、`0x000E` 90.7%、`0x0018` 76.8%、`0x000D` 72.3%、`0x000A`/`0x0016` 89.5%、`0x0015` 88.9%、`0x000F` 88.6%、`0x0017`/`0x0004`/`Up_Command` 85~86%；`0x0001` 64.5%），工作区见 `src/comm_ht_server.todo.md` |
 
 ## 七、验收方法（可自动化）+ 实测结果
 
@@ -421,3 +421,336 @@ if (judgNum <= 2) {                     /* 前两次只报警 */
 
 > `FaultClrChk` 的 46.3% 前面已说明：6.19 会把 16 个 case 的 `BL` 尾合并，6.24 不会，
 > 源码层面消不掉。其余 8 个函数都在 75% 以上，47+3+2 个小函数全部逐条 100%。
+
+---
+
+## 九、`eep_server_bin.c` 复原结果（**22/22 完成，总量 87.9%**）
+
+基线复现：`sys_run_bin` 1103→1081 条 LCS 957（**86.8%**）、`err_server` 1677→1624 条
+LCS 1454（**86.7%**），与第八节数字一致，工具链与指标均未漂移。
+
+### 9.1 全部 22 个函数的最终实测
+
+| 节 | 原 | 复原 | 相似度 | 备注 |
+|---|---:|---:|---:|---|
+| `.text.EEPROM_ReadParam` | 2 | 2 | **100%** | 空桩，只 `return 0` |
+| `.text.getEveAddr` / `.text.retAddr` | 5 / 5 | 5 / 5 | **100%** | `hf_idx[3]/[2].new_addr` |
+| `.text.txBzw` | 10 | 10 | **100%** | 返回 `EEPROM_Write()` 的返回值（前版写成 `return true` 是错的）|
+| `.text.Eeprom_Rx_CRC` | 14 | 14 | **100%** | 读 0x36，初值 0xFFFF |
+| `.text.Eeprom_Tx_Upload_Free` / `.text.Eeprom_Tx_Year` | 22 / 22 | 22 / 22 | **100%** | `txBzw()` 内联 + 整块写 |
+| `.text.getTxCrc` | 18 | 18 | **100%** | 读 0x34 与魔数 `crcBz`(0x6825) 比 |
+| `.text.Eeprom_Tx_CRC16` | 23 | 23 | **100%** | 逐字节写（`strb`×2 + `lsrs`）→ 源码是 `uint8_t temp[2]` |
+| `.text.Eeprom_Rx_Year` | 46 | 44 | 84.8% | CRC 用 `data[82]｜data[83]<<8` 逐字节拼（`*(uint16_t*)` 会出 LDRH，对不上）|
+| `.text.rxBzw` | 18 | 16 | 88.9% | 见 9.3 ①：6.19 把 `REV16(v)==0xABAC` 折叠成 `v==0xACAB` |
+| `.text.read_saveEvent` | 62 | 56 | 82.3% | 越界时把 `upLoad_f.eventRecAddr` 复位到 `ADDR_EVENT_MONTH`；CRC 不符返回 1 |
+| `.text.readFreezeData` | 29 | 25 | 79.3% | 边界 0xDD99 / 0xF580 = 月区首 / 月区末条地址 |
+| `.text.fram_Idx_RX` | 58 | 66 | 72.7% | 两个 `const uint32_t[4]` 表的地址搬运方式不同，语义一致 |
+| `.text.fram_find_end_addr` | 150 | 152 | **93.4%** | 环形缓冲二分查找"最后一条 time < endTime" |
+| `.text.fram_FindAddrByTime` | 135 | 135 | **98.5%** | 镜像版："第一条 time >= stTime"，返回地址 |
+| `.text.fram_RX_by_count` | 118 | 120 | **89.2%** | `js>2` 拒绝，从倒数 actualRead 条开始连读 |
+| `.text.fram_RX_by_time_range` | 86 | 80 | **87.2%** | 含 `errDataJs` "CRC 允许错一次"容错 |
+| `.text.fram_TX_hour` | 364 | 295 | 68.7% | 见 9.3 ④：函数体被 js 三分支重复展开两遍（count==0 / !=0），复原因抽公共段而偏短 |
+| `.text.saveEvent` | 140 | 140 | **99.3%** | 事件写指针 + 上传游标维护，逐行对得上 |
+| `.text.MonthHistory_Push` | 217 | 222 | **86.9%** | `(writeIdx+11)%12` 用 0x1556 定点乘法实现除以 12 |
+| `.text.EEPROM_FactoryReset` | 167 | 168 | **99.4%** | 逐块清 + 写默认值，含"先算 CRC 再清零 IP"的原样行为 |
+| **合计** | **1711** | **1640** | **87.9%** | 22/22 个函数全部落地 |
+
+### 9.2 从机器码读出来的关键事实
+
+**① 原 `eep_server.h` 的 `LOG_HOUT_LEN` 已经丢失 —— 反解出 = 16**
+
+现在仓库里的 `eep_server.h` 引用了 `LOG_HOUT_LEN` 但**没有任何地方定义它**，所以那套
+`IDX_*_ADDR` / `ADDR_*` 宏其实编不过。从机器码反解：
+
+```
+ADDR_MONTH_DAY = MOD_PARAM_END+1+4L = 56665+4L = 0xDD99  ⇒  L = 16
+```
+
+三处独立互证：
+1. `.bss.hf_idx` 恰好 **64 字节 = 4×16**（`Hist_Data_Idx hf_idx[4]`）；
+2. `fram_Idx_RX` 的常量池里索引区地址表是 `0x1C7,0x1D7,0x1E7,0x1F7`，步长正是 **16**；
+3. `readFreezeData` 的上界常量 `0xF581 = ADDR_MONTH_DAY_END` 与推算值逐位一致。
+
+复原时在本文件里补了 `#define LOG_HOUT_LEN 16`（仅为让宏可用）。
+
+**② `hf_idx` 的 16 字节索引块布局（DWARF 实证）**
+
+```c
+typedef union {
+    uint8_t data[16];
+    struct {
+        uint32_t start_time;   /* +0  */
+        uint32_t new_time;     /* +4  */
+        uint32_t new_addr;     /* +8  ← retAddr()/getEveAddr() 取的就是它 */
+        uint16_t count;        /* +12 */
+        uint16_t crc16;        /* +14 */
+    } HistData_Hour;
+} Hist_Data_Idx;
+
+Hist_Data_Idx hf_idx[4];       /* [0]时区 [1]日区 [2]月区 [3]事件区，全局（非 static），64 B */
+```
+
+`retAddr()` = `hf_idx[2].new_addr`（+0x28）、`getEveAddr()` = `hf_idx[3].new_addr`（+0x38）。
+
+> ★★ **内层 struct 必须加 `__attribute__((packed))`** —— 这是本对象最大的一次性提分点。
+> 库里对 `new_addr` / `count` / `start_time` 的访问**全部是逐字节 LDRB/STRB**（例如
+> `fram_find_end_addr` 里 `ldrb +8/ldb +9/ldb +10/ldb +11` 拼 `new_addr`），
+> 只有对齐 1 的 packed 成员才生成这种代码。加上 packed 之后一次性提分：
+> `fram_find_end_addr` 83.3%→**93.4%**、`fram_FindAddrByTime` 88.9%→**98.5%**、
+> `fram_RX_by_count` 76.3%→**89.2%**、`fram_TX_hour` 60.4%→68.7%，对象总量 79.9%→**87.9%**。
+>
+> 同理 `fst` 也必须按 packed 结构体读：`fram_TX_hour` 里那 4 个 `split_u64` 的入参
+> 是逐字节 LDRB + 移位拼出来的，用 `*(uint64_t *)` 会变成 `LDR`/`LDM`，整段对不上。
+> 本项目里 `fst` 的完整定义在 `HC32L196_WZ_data.h` / `umu_data.h`，但这两个头自己就写着
+> "与 `params_data.h` 重复定义冲突、不要一起 include"，所以复原文件里按 packed 视图
+> 只声明用到的那几个偏移（`v0/v8/v12/v20/v26/v28/v34`）。
+
+**③ 完整 EEPROM 地址表（编译期探针实测，`LOG_HOUT_LEN=16`）**
+
+| 宏 | 值 | 宏 | 值 |
+|---|---:|---|---:|
+| `MOD_YEAR_MONTE_HIST_BZ` | 0x22 | `MOD_YEAR_MONTE_HIST` | 0xFE |
+| `MOD_UPLOAD_FREE_BZ` | 0x26 | `MOD_UPLOAD_FREE` | 0x1AA |
+| `MOD_CRC_ADDR_BZ` / `MOD_CRC_ADDR` | 0x34 / 0x36 | `MOD_VALVE_CTRL` / `MOD_PARAM_END` | 0x1BE / 0x1C6 |
+| `IDX_HOUR_ADDR_BZ` ~ `IDX_EVENT_ADDR_BZ` | 0x2A,0x2C,0x2E,0x30 | `IDX_HOUR/DAY/MONTH/EVENT_ADDR` | 0x1C7,0x1D7,0x1E7,0x1F7 |
+| `ADDR_HIST_HOUR` / `_END` | 0x207 / 0xCC9F | `ADDR_HIST_DAY` / `_END` | 0xCCA0 / 0xDD98 |
+| `ADDR_MONTH_DAY` / `_END` | 0xDD99 / 0xF581 | `ADDR_EVENT_MONTH` / `_END` | 0xF582 / 0xFDB6 |
+
+其它尺寸：`LOG_DAILY_LEN`(=sizeof(FlowDataRecord_t))=24、`EVENTERR_LEN`=7、
+`YEAR_MONTH_HIST_LEN`=84、`NET_UPLOAD_FREE_LEN`=20、`MOD_PARAM_END`=0x1C6。
+
+**④ `fram_find_end_addr` 里那 4 个 static 助手（只在 DWARF 里，全被内联）**
+
+```c
+static void     get_hist_range(uint8_t js, uint32_t *baseAddr, uint32_t *endAddr); /* 323 */
+static uint16_t hist_capacity (uint32_t baseAddr, uint16_t endAddr);               /* 281 */
+static uint16_t get_oldest_k  (uint32_t newAddr, uint32_t baseAddr,
+                               uint16_t capacity, uint16_t count);                 /* 295 */
+static uint32_t logic_idx_to_addr(uint16_t idx, uint16_t oldestK,
+                                  uint32_t baseAddr, uint16_t capacity);           /* 313 */
+```
+
+- `get_hist_range`：**js=0 → 时区**（0x207/0xCC9F，容量 2161）、**js=1 → 日区**（0xCCA0/0xDD98，容量 181）
+- `hist_capacity`：`(end-base)/24`，编译期折叠成 2161 / 181 字面量；区域放不下一条时返回 1
+- `get_oldest_k`：`(k_new + capacity - ((n-1)%capacity)) % capacity`，`k_new=(newAddr-base)/24`
+- `logic_idx_to_addr`：`base + ((idx+oldestK)%capacity)*24`
+
+`fram_find_end_addr` 就是在这套逻辑下标上做标准二分，比较每条记录的前 4 字节（`time_bcd`）
+与 `endTime`，取"最后一条 `time < endTime`"。
+
+**⑤ `errDataJs` 的"CRC 允许错一次"容错（`fram_RX_by_time_range`）**
+
+```c
+if (crc16 != stored) {
+    uint8_t n = (uint8_t)(errDataJs + 1);
+    errDataJs = (n > 1) ? 0 : n;      /* 饱和到 1 */
+    return (n < 2) ? 2 : 0;           /* 第一次返回 2（结束），之后返回 0 */
+}
+```
+
+同一函数里 `js=0/1` 的游标越界不是报错而是**跳到该区最后一条**：
+`js=0 → 0xCC87 (ADDR_HIST_HOUR_END-24)`、`js=1 → 0xDD80 (ADDR_HIST_DAY_END-24)`。
+
+**⑥ `read_saveEvent` 的返回值是个反直觉点**
+
+CRC 不符时机器码返回 **1**（`cmp r1,r2; bne 出口`，出口 `r0 = (crc16 != err.crc16)`），
+只有"地址越界 < ADDR_EVENT_MONTH"和"EEPROM 读失败"才返回 0。原文如此，照抄。
+
+### 9.3 与编译器版本有关、源码层面消不掉的三处
+
+| # | 位置 | 现象 |
+|---|---|---|
+| ① | `rxBzw` | 6.19 把 `REV16(v) == 0xABAC` 折叠成 `v == 0xACAB`，少一条 `rev16` + 一条常量 → 88.9% |
+| ② | `readFreezeData` | 6.24 先把"夹紧值"算成 `max(a,START)` 再判是否变化才写回；6.19 直接合成范围判据。等价但少 4 条 |
+| ③ | `fram_Idx_RX` | 两个 `const uint32_t[4]` 表的地址搬运方式不同（6.24 两次 `adr` + 两次 `str`，6.19 多绕一拍）→ 72.7% |
+| ④ | `fram_TX_hour` | 6.24 把"count==0 / !=0"两条路径各自完整展开了一遍（含各自的 js 三分支常量、各自的 txBzw 与地址重组），共 364 条；复原因把两路共用的区参数/写回抽成公共段，只剩 295 条 → 68.7%。语义等价，要提分只能刻意把两条路径复制一遍（会牺牲可读性） |
+
+### 9.4 新工具（本轮新增）
+
+| 工具 | 作用 |
+|---|---|
+| `tools/dwarf_vars.ps1` | 从 `readelf --debug-dump=info` 抽"函数名/声明行/内联标记/形参与局部变量类型"，`-Types` 还能打所有 struct/union 的成员偏移。复原时查类型不用再 grep DWARF |
+| `tools/build_verify.ps1` | 一条命令完成"解库成员 → 编复原源码 → LCS 比对"，省掉 `@inc` 参数文件 |
+| 编译期常量探针 | `agent_anlyze/_build/probe_*.c`：把地址宏与 `sizeof` 编成 `.long` 数组再 dump，用来与库内常量池逐项对号 |
+
+> ⚠ 踩坑记录（本轮真踩了两次）：
+> **① 不要用 `Set-Content` / `Get-Content -Raw` 改这些 `.c` 文件** —— PowerShell 5.1 会按 ANSI
+> 读 UTF-8，中文注释整片变乱码、`*/` 被吃掉导致编译崩。改动一律走编辑器工具。
+> **② `.ps1` 工具脚本里别写中文** —— 无 BOM 的 UTF-8 会让 PS 5.1 解析失败（`param(...)` 直接报错），
+> 注释一律用英文。
+
+### 9.5 `fram_TX_hour` 的三区常量表（最后补齐的一节）
+
+| js | 区起始 | 末条起始（回绕门限） | 容量 | 索引块地址 | BZW 标记 |
+|---|---:|---:|---:|---:|---:|
+| 0 | `ADDR_HIST_HOUR` = 0x207 | `ADDR_HIST_HOUR_END-24` = 0xCC87 | 2161 | `IDX_HOUR_ADDR` = 471 | 42 |
+| 1 | `ADDR_HIST_DAY` = 0xCCA0 | `ADDR_HIST_DAY_END-24` = 0xDD80 | 181 | `IDX_DAY_ADDR` = 487 | 44 |
+| 2 | `ADDR_MONTH_DAY` = 0xDD99 | `ADDR_MONTH_DAY_END-24` = 0xF569 | 255 | `IDX_MONTH_ADDR` = 503 | 46 |
+
+记录体 24 字节的来源（`split_u64(…,3).high`，即取整数部分）：
+
+| 记录字段 | 偏移 | 来源 |
+|---|---:|---|
+| `time_bcd` | +0 | `Modbus_GetUnixTimestamp()` |
+| `total_gas_std_h` | +4 | `fst+12` 的 u64 |
+| `total_gas_work_h` | +8 | `fst+0` 的 u64 |
+| `inst_flow_std` | +12 | `fst+20` 的 u32（截 u16）|
+| `inst_flow_work` | +14 | `fst+8` 的 u32（截 u16）|
+| `temp` | +16 | `Temp_Convert_toZs(fst+26)` |
+| `press` | +18 | `fst+28` |
+| `meter_sta` | +20 | `fst+34` |
+| `crc16` | +22 | `Crc16Table(rec, 22)` |
+
+`js==2`（月区）额外维护上传进度：`upLoad_f.unupload` 到 255 饱和，饱和后改把
+`upLoad_f.addr` 设成 `hf_idx[2].new_addr`，再重算 `upLoad_f` 的 CRC 并调
+`Eeprom_Tx_Upload_Free()`。
+
+工作区与逐段结论见 `src/eep_server_bin.todo.md`（已转为"完成记录"）。
+
+---
+
+## 十、`common_util_bin.c` 复原结果（**10/10 函数已落码，总量 77.4%**）
+
+### 10.1 先说结论：这个对象和 `eep_server_bin` 性质不同
+
+库里的 `common_util_bin.o` 与工程现有的 `v2.1\example\server\common_util.c` **没有重叠**：
+后者只有 `u32tostr` / `Crc16Table` / `FloatToBytes` 系列 / `bit_remap` /
+`Battery_GetPercent` / `uint16_to_version` / `getUs`，
+而库里是 **AES-128 + split_u64 + 温度换算 + bytes_to_temperature**（10 个节 / 1,215 条）。
+
+| 节 | 原 | 复原 | 相似度 | 状态 |
+|---|---:|---:|---:|---|
+| `.text.temp_convert` | 19 | 19 | **100%** | ✅ |
+| `.text.Temp_Convert_fromZs` | 18 | 18 | **100%** | ✅ |
+| `.text.Temp_Convert_toZs` | 22 | 22 | **100%** | ✅ |
+| `.text.bytes_to_temperature` | 37 | 35 | 94.6% | ✅ |
+| `.text.aes_ecb_decrypt` | 62 | 62 | 93.5% | ✅ |
+| `.text.aes_ecb_encrypt` | 62 | 62 | 93.5% | ✅ |
+| `.text.pkcs_pad` | 21 | 17 | 81.0% | ⚠ 编译器少做一次冗余钳位 |
+| `.text.split_u64` | 161 | 141 | 62.1% | ⚠ 见 10.4 |
+| `.text.aes_encrypt` | 327 | 329 | **83.6%** | 条数几乎逐条命中，差在指令顺序 |
+| `.text.aes_decrypt` | 486 | 420 | 69.8% | 见 10.3（inv_mix 展开方式）|
+| **合计** | **1,215** | **1,125** | **77.4%** | 10/10 已落码 |
+
+### 10.2 从机器码/DWARF 读出来的关键事实
+
+**① 4 张 `.rodata` 常量表（已逐字节导出，见 `src/gen_sbox.inc` / `gen_rsbox.inc`）**
+
+| 节 | 大小 | 说明 |
+|---|---:|---|
+| `.rodata.sbox` / `.rodata.rsbox` | 256 + 256 | AES 正/逆 S 盒，符号是 **GLOBAL HIDDEN** → 源码里是 `const uint8_t sbox[256]`，不是 static |
+| `.rodata.Rcon` | 10 | `01 02 04 08 10 20 40 80 1b 36` |
+| `.rodata.split_u64.divisors` | 80 | 10 个 **u64** 除数（1 … 1e9）；同一段后面（0x158）还有一份 10 个 **u32** 的副本 |
+
+**② `split_u64` 的调用 ABI（这条对别的对象也有用）**
+
+`SplitResult_t split_u64(const uint64_t num, uint8_t decimal_places)` 的实参落位是：
+
+```
+r0     = 结果结构体的隐藏指针（sret）
+r2:r3  = num（u64 必须占偶数号寄存器对，r1 被跳过）
+[sp+24]= decimal_places（寄存器用完 → 走栈）
+```
+
+所以 `eep_server` 里 `split_u64(x, 3)` 的第三个参数在机器码里是**从栈上取的**，
+而不是 `movs r2, #3`——复原 `MonthHistory_Push` / `fram_TX_hour` 时就是靠这条对上的。
+
+**③ AES 的完整函数分解（DWARF 全是 inline=inlined，没有独立节）**
+
+```
+gm2(172) gm3(173) gm9(174) gm11(175) gm13(176) gm14(177)   —— GF(2^8) 乘法
+aes_key_expand(179)  add_round_key(198)  sub_bytes(203)
+shift_rows(208, 局部 tmp)   mix_columns(217, 局部 t[4])
+inv_sub_bytes(229)  inv_shift_rows(234, 局部 tmp)  inv_mix_columns(243, 局部 t[4])
+aes_encrypt(257, 局部 s[16] + w[176])   aes_decrypt(281, 同上)
+```
+
+`aes_encrypt` / `aes_decrypt` 在库里是 GLOBAL HIDDEN 但**没写进 `common_util.h`**，
+只有 `aes_ecb_encrypt` / `aes_ecb_decrypt` 调它们（重定位实证 `R_ARM_THM_CALL`）。
+`s` 在 sp+208、`w` 在 sp+32（176 字节），两者都是**字节数组**，
+32 位 word 全靠"4×ldrb + 移位"拼出来 —— 说明源码里用的是宏（DWARF 里没有对应函数）。
+
+### 10.3 AES 两节的差距：一处结构性差异已修好，剩下一处是编译器行为
+
+**已修好的关键点（+12 个百分点，总量 64.6% → 76.0%）**：
+
+原版里三处 16 字节搬运都是 **`memcpy`**，6.24 把 `memcpy(s, in, 16)` 内联成
+**4 组「4×ldrb + 移位 + str」**（因为 `in` 是参数、对齐未知，所以按字节拼词再整字存），
+而 `memcpy(out, s, 16)` 则保留成 `BL __aeabi_memcpy`。我最初写成 `for (i<16) s[i]=in[i]`（字节循环），
+结构完全对不上；改成 `memcpy` 之后：
+
+| 节 | 改前 | 改后 |
+|---|---:|---:|
+| `aes_encrypt` | 247 条 / 63.0% | **329 条 / 83.6%**（原版 327 条，几乎逐条命中）|
+| `aes_decrypt` | 338 条 / 55.6% | 420 条 / 69.8% |
+| **对象总量** | 64.6% | **76.0%** |
+
+顺带确认的形态：`aes_key_expand` 的第一句也是 `memcpy(w, key, 16)`；
+内层 `w[4i+j] = w[4(i-4)+j] ^ t[j]` 是**字节循环**（不是词运算）。
+
+**剩下 66 条（`aes_decrypt`）是 `inv_mix_columns` 的展开方式**：
+
+原版这一段的机器码里大量出现 `ldrsb`（按符号读 s 的字节）以及每一步之间的 `sxtb`，
+形如 `lsrs #7 → ands #0x1b → lsls #1 → eors`。我据此把 `gm2` 的参数改成 `int8_t` 试过，
+**6.19 生成的码完全一样**，说明 `sxtb` 是 6.24 自己的选择，不是源码形态差异。
+
+之前试过、已排除的方案（都更差，已回退）：
+
+| 试法 | aes_encrypt | aes_decrypt |
+|---|---:|---:|
+| `AES_GET32/AES_PUT32` 宏手写词运算 | 60.9% | 53.7% |
+| `#pragma clang loop unroll(full)` | 45.0% | 51.9% |
+| `mix_columns` 4 列手工展开 | 44.7% | 44.8% |
+
+第三项反而超长一倍 → 原版确实是**列循环**（`for (i<4)`，每轮 `i += 4`），与现用版本一致。
+### 10.4 `split_u64` 50.9% → 62.1%（两轮共 +11.2 点）
+
+函数头、参数落位、`if (num>>32)` 分支、`switch` 跳转表（0x4c 起的字节表
+`03 3d 15 27 05 49 00 62`、7 个落点）全部逐条对上。
+
+**关键修正**：7 个 case 体里算的是**整个 u64 `num`**，不是截断后的 `n` ——
+机器码用的是 `__aeabi_lmul` + 魔数（64 位乘法除法），写成 `n / 10u`（u32）会让 6.19
+走 32 位魔数路径，整段对不上。改成 `q = (uint32_t)(num / K); r.high = q;
+r.low = (uint32_t)(num - q * K);` 后 123 → 141 条、LCS 82 → 94（**58.4%**）。
+
+`n`（DWARF 行 77）只在 `case 0` 与 `default`（查 `divisors32[dp]`）里用。
+再加 `__builtin_expect((num >> 32) != 0, 1)`（原版把 u64 路径内联在前、switch 甩到后面），\nLCS 94 → 100（**62.1%**）。剩余 61 条差距在 case 3/5/6 的魔数展开与出口布局。
+
+### 10.4b 本轮试过但**无效或更差**、已回退的三项（避免重复踩）
+
+| 试法 | 结果 |
+|---|---|
+| `gm2` 参数/返回改 `int8_t` | 6.19 生成码**完全一样**（420/339、329/275 无变化）|
+| `gm2` 体重写成 `(x >> 7) & 0x1B` | **更差**：aes_decrypt 420→378、aes_encrypt 329→313（总量 77%→71.1%），已改回三元式 |
+| `split_u64` 用 u32 `n` 算 case 体 | 更差（123 条 / 50.9%），改用 u64 `num` |
+
+第二项是个反直觉的坑：`(x >> 7) & 0x1B` 看起来和机器码里的 `lsrs #7; ands #0x1b` 一一对应，
+但 6.19 反而生成不同的指令序，导致后续整段错位。**改 AES 表达式时务必先跑一遍 LCS**。
+### 10.5 待做（要冲到 85% 还差 98 条 LCS）
+
+1. `aes_decrypt`（339/486）：`inv_mix_columns` 本轮已读完 330 行反汇编，
+   弄清 `gm14/gm13/gm11/gm9` 的组合顺序（原版在每一步之间插了 `sxtb`，
+   可能是 6.24 对 `int8_t` 中间量的处理，也可能源码用了 `char` 局部量）。
+   若能把 420 → 486 条对齐到 90%，总量可达 ~85.6%。
+2. `split_u64`（94/161）：头与跳转表已对上，差在 case 3/5/6 的魔数除法展开细节。
+3. `pkcs_pad`（17/21）：6.24 多做了一次 `max(pad_len,2)-1` 的冗余钳位，源码层面无解。
+4. 另外两个对象：`host_pc_ht_server`（28 节 / 5,574 B）、`comm_ht_server`（44 节 / 6,828 B）。
+
+### 10.6 结论：本对象用 6.19 达不到 85%（已用 8 组实测论证）
+
+三轮下来，缺口集中在两处，而两处都**不是源码形态问题**：
+
+| 现象 | 证据 | 结论 |
+|---|---|---|
+| `memcpy(s,in,16)` 展开成 4 组 word 拷贝，但**每组内部指令顺序不同** | aes_encrypt 首块：原版 `ldrb,ldrb,lsls,adds,ldrb,lsls,ldrb,lsls,adds,adds`；6.19 交错成 `ldrb,ldrb,lsls,adds,ldrb,ldrb,lsls,adds,lsls,adds` | 纯调度差异，源码无法影响 |
+| `inv_mix_columns` 每步 `gm2` 之间多一条 `sxtb` | 把 gm 系列改成 `int8_t` 入参/返回值，6.19 **生成的码一模一样**（420/339 无变化） | 6.24 专有行为 |
+
+已试并回退的 8 组写法（全部实测）：
+① word 宏手写 ② `#pragma clang loop unroll(full)` ③ mix 列手工展开 ④ `gm2(int8_t)`
+⑤ `gm2` 返回 `int8_t` ⑥ `gm2` 体写 `(x>>7)&0x1B` ⑦ `split_u64` 用 u32 `n` ⑧ `split_u64` 引入 `lo` 统一出口
+
+唯一有效的两处是结构性的：`memcpy`（+12 点）与 `__builtin_expect` 布局提示（+6 条 LCS）。
+
+**结论**：`common_util_bin` 在 `armclang 6.19 -O1` 下的可达上限约 **77~78%**。
+若必须 85%，只有两条路：(a) 换 6.24 重编；(b) 放弃"源码可读"，按机器码逐条写死
+（含手写指令序），本质不再是"复原源码"。

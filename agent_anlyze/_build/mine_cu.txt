@@ -1,0 +1,1591 @@
+
+========================================================================
+
+** ELF Header Information
+
+    File Name: mine_common_util_bin.o
+
+    Machine class: ELFCLASS32 (32-bit)
+    Data encoding: ELFDATA2LSB (Little endian)
+    Header version: EV_CURRENT (Current version)
+    Operating System ABI: none
+    ABI Version: 0
+    File Type: ET_REL (Relocatable object) (1)
+    Machine: EM_ARM (ARM)
+
+    Entry offset (in SHF_ENTRYSECT section): 0x00000000
+    Flags: None (0x05000000)
+
+    ARM ELF revision: 5 (ABI version 2)
+
+    Header size: 52 bytes (0x34)
+    Program header entry size: 0 bytes (0x0)
+    Section header entry size: 40 bytes (0x28)
+
+    Program header entries: 0
+    Section header entries: 53
+
+    Program header offset: 0 (0x00000000)
+    Section header offset: 6552 (0x00001998)
+
+    Section header string table index: 1
+
+========================================================================
+
+** Section #1 '.strtab' (SHT_STRTAB)
+    Size   : 1162 bytes
+
+
+** Section #2 '.text' (SHT_PROGBITS) [SHF_ALLOC + SHF_EXECINSTR]
+    Size   : 0 bytes (alignment 4)
+    Address: 0x00000000
+
+
+** Section #3 '.text.bytes_to_temperature' (SHT_PROGBITS) [SHF_ALLOC + SHF_EXECINSTR]
+    Size   : 76 bytes (alignment 4)
+    Address: 0x00000000
+
+    [Anonymous symbol #2]
+    $t.0
+    bytes_to_temperature
+        0x00000000:    49ff        .I      LDR      r1,__arm_cp.0_0 ;  = 0xffff
+        0x00000002:    2800        .(      CMP      r0,#0
+        0x00000004:    d017        ..      BEQ      {pc}+0x32 ; 0x36
+        0x00000006:    7802        .x      LDRB     r2,[r0,#0]
+        0x00000008:    2aff        .*      CMP      r2,#0xff
+        0x0000000a:    d102        ..      BNE      {pc}+0x8 ; 0x12
+        0x0000000c:    7843        Cx      LDRB     r3,[r0,#1]
+        0x0000000e:    2bff        .+      CMP      r3,#0xff
+        0x00000010:    d011        ..      BEQ      {pc}+0x26 ; 0x36
+        0x00000012:    7840        @x      LDRB     r0,[r0,#1]
+        0x00000014:    0651        Q.      LSLS     r1,r2,#25
+        0x00000016:    0c49        I.      LSRS     r1,r1,#17
+        0x00000018:    1808        ..      ADDS     r0,r1,r0
+        0x0000001a:    b251        Q.      SXTB     r1,r2
+        0x0000001c:    2900        .)      CMP      r1,#0
+        0x0000001e:    d500        ..      BPL      {pc}+0x4 ; 0x22
+        0x00000020:    4240        @B      RSBS     r0,r0,#0
+        0x00000022:    49ff        .I      LDR      r1,__arm_cp.0_1 ;  = 0x17700000
+        0x00000024:    4288        .B      CMP      r0,r1
+        0x00000026:    db00        ..      BLT      {pc}+0x4 ; 0x2a
+        0x00000028:    4608        .F      MOV      r0,r1
+        0x0000002a:    49ff        .I      LDR      r1,__arm_cp.0_2 ;  = 0xf0600000
+        0x0000002c:    4288        .B      CMP      r0,r1
+        0x0000002e:    db04        ..      BLT      {pc}+0xc ; 0x3a
+        0x00000030:    217d        }!      MOVS     r1,#0x7d
+        0x00000032:    0149        I.      LSLS     r1,r1,#5
+        0x00000034:    1841        A.      ADDS     r1,r0,r1
+        0x00000036:    b288        ..      UXTH     r0,r1
+        0x00000038:    4770        pG      BX       lr
+        0x0000003a:    2100        .!      MOVS     r1,#0
+        0x0000003c:    b288        ..      UXTH     r0,r1
+        0x0000003e:    4770        pG      BX       lr
+    __arm_cp.0_0
+    $d.1
+        0x00000040:    0000ffff    ....    DCD    65535
+    __arm_cp.0_1
+        0x00000044:    00001770    p...    DCD    6000
+    __arm_cp.0_2
+        0x00000048:    fffff060    `...    DCD    4294963296
+
+** Section #4 '.rel.text.bytes_to_temperature' (SHT_REL) [SHF_INFO_LINK]
+    Size   : 24 bytes (alignment 4)
+    Symbol table #52 '.symtab'
+    3 relocations applied to section #3 '.text.bytes_to_temperature'
+
+
+** Section #5 '.ARM.exidx.text.bytes_to_temperature' (SHT_ARM_EXIDX) [SHF_ALLOC + SHF_LINK_ORDER]
+    Size   : 8 bytes (alignment 4)
+    Address: 0x00000000
+    Link to section #3 '.text.bytes_to_temperature'
+
+
+** Section #6 '.rel.ARM.exidx.text.bytes_to_temperature' (SHT_REL) [SHF_INFO_LINK]
+    Size   : 8 bytes (alignment 4)
+    Symbol table #52 '.symtab'
+    1 relocations applied to section #5 '.ARM.exidx.text.bytes_to_temperature'
+
+
+** Section #7 '.text.split_u64' (SHT_PROGBITS) [SHF_ALLOC + SHF_EXECINSTR]
+    Size   : 280 bytes (alignment 4)
+    Address: 0x00000000
+
+    [Anonymous symbol #8]
+    $t.2
+    split_u64
+        0x00000000:    b5f0        ..      PUSH     {r4-r7,lr}
+        0x00000002:    b081        ..      SUB      sp,sp,#4
+        0x00000004:    4615        .F      MOV      r5,r2
+        0x00000006:    4604        .F      MOV      r4,r0
+        0x00000008:    2000        .       MOVS     r0,#0
+        0x0000000a:    6020         `      STR      r0,[r4,#0]
+        0x0000000c:    6060        ``      STR      r0,[r4,#4]
+        0x0000000e:    9906        ..      LDR      r1,[sp,#0x18]
+        0x00000010:    2909        .)      CMP      r1,#9
+        0x00000012:    d300        ..      BCC      {pc}+0x4 ; 0x16
+        0x00000014:    2109        .!      MOVS     r1,#9
+        0x00000016:    2b00        .+      CMP      r3,#0
+        0x00000018:    d10c        ..      BNE      {pc}+0x1c ; 0x34
+        0x0000001a:    2906        .)      CMP      r1,#6
+        0x0000001c:    d81e        ..      BHI      {pc}+0x40 ; 0x5c
+        0x0000001e:    46c0        .F      MOV      r8,r8
+        0x00000020:    4479        yD      ADD      r1,r1,pc
+        0x00000022:    7909        .y      LDRB     r1,[r1,#4]
+        0x00000024:    0049        I.      LSLS     r1,r1,#1
+        0x00000026:    448f        .D      ADD      pc,pc,r1
+    $d.3
+        0x00000028:    362d2403    .$-6    DCD    908928003
+        0x0000002c:    00524940    @IR.    DCD    5392704
+    $t.4
+        0x00000030:    6025        %`      STR      r5,[r4,#0]
+        0x00000032:    e010        ..      B        {pc}+0x24 ; 0x56
+        0x00000034:    00c8        ..      LSLS     r0,r1,#3
+        0x00000036:    49ff        .I      LDR      r1,__arm_cp.1_0 ;  = 0xe7ba
+        0x00000038:    580e        .X      LDR      r6,[r1,r0]
+        0x0000003a:    1808        ..      ADDS     r0,r1,r0
+        0x0000003c:    6847        Gh      LDR      r7,[r0,#4]
+        0x0000003e:    4628        (F      MOV      r0,r5
+        0x00000040:    4619        .F      MOV      r1,r3
+        0x00000042:    4632        2F      MOV      r2,r6
+        0x00000044:    463b        ;F      MOV      r3,r7
+        0x00000046:    f7fffffe    ....    BL       __aeabi_uldivmod
+        0x0000004a:    6020         `      STR      r0,[r4,#0]
+        0x0000004c:    4632        2F      MOV      r2,r6
+        0x0000004e:    463b        ;F      MOV      r3,r7
+        0x00000050:    f7fffffe    ....    BL       __aeabi_lmul
+        0x00000054:    1a28        (.      SUBS     r0,r5,r0
+        0x00000056:    6060        ``      STR      r0,[r4,#4]
+        0x00000058:    b001        ..      ADD      sp,sp,#4
+        0x0000005a:    bdf0        ..      POP      {r4-r7,pc}
+        0x0000005c:    0088        ..      LSLS     r0,r1,#2
+        0x0000005e:    a124        $.      ADR      r1,{pc}+0x92 ; 0xf0
+        0x00000060:    580e        .X      LDR      r6,[r1,r0]
+        0x00000062:    4628        (F      MOV      r0,r5
+        0x00000064:    4631        1F      MOV      r1,r6
+        0x00000066:    f7fffffe    ....    BL       __aeabi_uidiv
+        0x0000006a:    6020         `      STR      r0,[r4,#0]
+        0x0000006c:    4346        FC      MULS     r6,r0,r6
+        0x0000006e:    1ba8        ..      SUBS     r0,r5,r6
+        0x00000070:    e7f1        ..      B        {pc}-0x1a ; 0x56
+        0x00000072:    260a        .&      MOVS     r6,#0xa
+        0x00000074:    4628        (F      MOV      r0,r5
+        0x00000076:    4631        1F      MOV      r1,r6
+        0x00000078:    f7fffffe    ....    BL       __aeabi_uidiv
+        0x0000007c:    6020         `      STR      r0,[r4,#0]
+        0x0000007e:    4346        FC      MULS     r6,r0,r6
+        0x00000080:    1ba8        ..      SUBS     r0,r5,r6
+        0x00000082:    e7e8        ..      B        {pc}-0x2c ; 0x56
+        0x00000084:    2664        d&      MOVS     r6,#0x64
+        0x00000086:    4628        (F      MOV      r0,r5
+        0x00000088:    4631        1F      MOV      r1,r6
+        0x0000008a:    f7fffffe    ....    BL       __aeabi_uidiv
+        0x0000008e:    6020         `      STR      r0,[r4,#0]
+        0x00000090:    4346        FC      MULS     r6,r0,r6
+        0x00000092:    1ba8        ..      SUBS     r0,r5,r6
+        0x00000094:    e7df        ..      B        {pc}-0x3e ; 0x56
+        0x00000096:    207d        }       MOVS     r0,#0x7d
+        0x00000098:    00c6        ..      LSLS     r6,r0,#3
+        0x0000009a:    4628        (F      MOV      r0,r5
+        0x0000009c:    4631        1F      MOV      r1,r6
+        0x0000009e:    f7fffffe    ....    BL       __aeabi_uidiv
+        0x000000a2:    6020         `      STR      r0,[r4,#0]
+        0x000000a4:    4346        FC      MULS     r6,r0,r6
+        0x000000a6:    1ba8        ..      SUBS     r0,r5,r6
+        0x000000a8:    e7d5        ..      B        {pc}-0x52 ; 0x56
+        0x000000aa:    4eff        .N      LDR      r6,__arm_cp.1_3 ;  = 0x27100001
+        0x000000ac:    4628        (F      MOV      r0,r5
+        0x000000ae:    4631        1F      MOV      r1,r6
+        0x000000b0:    f7fffffe    ....    BL       __aeabi_uidiv
+        0x000000b4:    6020         `      STR      r0,[r4,#0]
+        0x000000b6:    4346        FC      MULS     r6,r0,r6
+        0x000000b8:    1ba8        ..      SUBS     r0,r5,r6
+        0x000000ba:    e7cc        ..      B        {pc}-0x64 ; 0x56
+        0x000000bc:    4eff        .N      LDR      r6,__arm_cp.1_2 ;  = 0x186a0
+        0x000000be:    4628        (F      MOV      r0,r5
+        0x000000c0:    4631        1F      MOV      r1,r6
+        0x000000c2:    f7fffffe    ....    BL       __aeabi_uidiv
+        0x000000c6:    6020         `      STR      r0,[r4,#0]
+        0x000000c8:    4346        FC      MULS     r6,r0,r6
+        0x000000ca:    1ba8        ..      SUBS     r0,r5,r6
+        0x000000cc:    e7c3        ..      B        {pc}-0x76 ; 0x56
+        0x000000ce:    4eff        .N      LDR      r6,__arm_cp.1_1 ;  = 0x42400000
+        0x000000d0:    4628        (F      MOV      r0,r5
+        0x000000d2:    4631        1F      MOV      r1,r6
+        0x000000d4:    f7fffffe    ....    BL       __aeabi_uidiv
+        0x000000d8:    6020         `      STR      r0,[r4,#0]
+        0x000000da:    4346        FC      MULS     r6,r0,r6
+        0x000000dc:    1ba8        ..      SUBS     r0,r5,r6
+        0x000000de:    e7ba        ..      B        {pc}-0x88 ; 0x56
+    __arm_cp.1_0
+    $d.5
+        0x000000e0:    00000000    ....    DCD    0 ; [Anonymous symbol #50]
+    __arm_cp.1_1
+        0x000000e4:    000f4240    @B..    DCD    1000000
+    __arm_cp.1_2
+        0x000000e8:    000186a0    ....    DCD    100000
+    __arm_cp.1_3
+        0x000000ec:    00002710    .'..    DCD    10000
+    divisors32
+        0x000000f0:    00000001    ....    DCD    1
+        0x000000f4:    0000000a    ....    DCD    10
+        0x000000f8:    00000064    d...    DCD    100
+        0x000000fc:    000003e8    ....    DCD    1000
+        0x00000100:    00002710    .'..    DCD    10000
+        0x00000104:    000186a0    ....    DCD    100000
+        0x00000108:    000f4240    @B..    DCD    1000000
+        0x0000010c:    00989680    ....    DCD    10000000
+        0x00000110:    05f5e100    ....    DCD    100000000
+        0x00000114:    3b9aca00    ...;    DCD    1000000000
+
+** Section #8 '.rel.text.split_u64' (SHT_REL) [SHF_INFO_LINK]
+    Size   : 112 bytes (alignment 4)
+    Symbol table #52 '.symtab'
+    14 relocations applied to section #7 '.text.split_u64'
+
+
+** Section #9 '.ARM.exidx.text.split_u64' (SHT_ARM_EXIDX) [SHF_ALLOC + SHF_LINK_ORDER]
+    Size   : 8 bytes (alignment 4)
+    Address: 0x00000000
+    Link to section #7 '.text.split_u64'
+
+
+** Section #10 '.rel.ARM.exidx.text.split_u64' (SHT_REL) [SHF_INFO_LINK]
+    Size   : 8 bytes (alignment 4)
+    Symbol table #52 '.symtab'
+    1 relocations applied to section #9 '.ARM.exidx.text.split_u64'
+
+
+** Section #11 '.text.aes_encrypt' (SHT_PROGBITS) [SHF_ALLOC + SHF_EXECINSTR]
+    Size   : 840 bytes (alignment 4)
+    Address: 0x00000000
+
+    [Anonymous symbol #19]
+    $t.6
+    aes_encrypt
+        0x00000000:    b5f0        ..      PUSH     {r4-r7,lr}
+        0x00000002:    b0bb        ..      SUB      sp,sp,#0xec
+        0x00000004:    9105        ..      STR      r1,[sp,#0x14]
+        0x00000006:    900a        ..      STR      r0,[sp,#0x28]
+        0x00000008:    a80b        ..      ADD      r0,sp,#0x2c
+        0x0000000a:    30a0        .0      ADDS     r0,r0,#0xa0
+        0x0000000c:    9004        ..      STR      r0,[sp,#0x10]
+        0x0000000e:    2100        .!      MOVS     r1,#0
+        0x00000010:    5c50        P\      LDRB     r0,[r2,r1]
+        0x00000012:    ab0b        ..      ADD      r3,sp,#0x2c
+        0x00000014:    5458        XT      STRB     r0,[r3,r1]
+        0x00000016:    1858        X.      ADDS     r0,r3,r1
+        0x00000018:    1853        S.      ADDS     r3,r2,r1
+        0x0000001a:    785c        \x      LDRB     r4,[r3,#1]
+        0x0000001c:    7044        Dp      STRB     r4,[r0,#1]
+        0x0000001e:    789c        .x      LDRB     r4,[r3,#2]
+        0x00000020:    7084        .p      STRB     r4,[r0,#2]
+        0x00000022:    78db        .x      LDRB     r3,[r3,#3]
+        0x00000024:    70c3        .p      STRB     r3,[r0,#3]
+        0x00000026:    1d09        ..      ADDS     r1,r1,#4
+        0x00000028:    2910        .)      CMP      r1,#0x10
+        0x0000002a:    d1f1        ..      BNE      {pc}-0x1a ; 0x10
+        0x0000002c:    2204        ."      MOVS     r2,#4
+        0x0000002e:    2500        .%      MOVS     r5,#0
+        0x00000030:    e01d        ..      B        {pc}+0x3e ; 0x6e
+        0x00000032:    4eff        .N      LDR      r6,__arm_cp.2_0 ;  = 0x46c0
+        0x00000034:    5cf3        .\      LDRB     r3,[r6,r3]
+        0x00000036:    0896        ..      LSRS     r6,r2,#2
+        0x00000038:    4fff        .O      LDR      r7,__arm_cp.2_1 ;  = 0
+        0x0000003a:    19f6        ..      ADDS     r6,r6,r7
+        0x0000003c:    1e76        v.      SUBS     r6,r6,#1
+        0x0000003e:    7837        7x      LDRB     r7,[r6,#0]
+        0x00000040:    405f        _@      EORS     r7,r7,r3
+        0x00000042:    4bff        .K      LDR      r3,__arm_cp.2_0 ;  = 0x46c0
+        0x00000044:    5c18        .\      LDRB     r0,[r3,r0]
+        0x00000046:    5c5e        ^\      LDRB     r6,[r3,r1]
+        0x00000048:    5d1b        .]      LDRB     r3,[r3,r4]
+        0x0000004a:    a90b        ..      ADD      r1,sp,#0x2c
+        0x0000004c:    194c        L.      ADDS     r4,r1,r5
+        0x0000004e:    5d49        I]      LDRB     r1,[r1,r5]
+        0x00000050:    4079        y@      EORS     r1,r1,r7
+        0x00000052:    7421        !t      STRB     r1,[r4,#0x10]
+        0x00000054:    7861        ax      LDRB     r1,[r4,#1]
+        0x00000056:    4059        Y@      EORS     r1,r1,r3
+        0x00000058:    7461        at      STRB     r1,[r4,#0x11]
+        0x0000005a:    78a1        .x      LDRB     r1,[r4,#2]
+        0x0000005c:    4071        q@      EORS     r1,r1,r6
+        0x0000005e:    74a1        .t      STRB     r1,[r4,#0x12]
+        0x00000060:    78e1        .x      LDRB     r1,[r4,#3]
+        0x00000062:    4041        A@      EORS     r1,r1,r0
+        0x00000064:    74e1        .t      STRB     r1,[r4,#0x13]
+        0x00000066:    1d2d        -.      ADDS     r5,r5,#4
+        0x00000068:    1c52        R.      ADDS     r2,r2,#1
+        0x0000006a:    2da0        .-      CMP      r5,#0xa0
+        0x0000006c:    d00b        ..      BEQ      {pc}+0x1a ; 0x86
+        0x0000006e:    a80b        ..      ADD      r0,sp,#0x2c
+        0x00000070:    1940        @.      ADDS     r0,r0,r5
+        0x00000072:    7bc1        .{      LDRB     r1,[r0,#0xf]
+        0x00000074:    7b84        .{      LDRB     r4,[r0,#0xe]
+        0x00000076:    7b43        C{      LDRB     r3,[r0,#0xd]
+        0x00000078:    7b00        .{      LDRB     r0,[r0,#0xc]
+        0x0000007a:    0796        ..      LSLS     r6,r2,#30
+        0x0000007c:    d0d9        ..      BEQ      {pc}-0x4a ; 0x32
+        0x0000007e:    4626        &F      MOV      r6,r4
+        0x00000080:    4607        .F      MOV      r7,r0
+        0x00000082:    4608        .F      MOV      r0,r1
+        0x00000084:    e7e1        ..      B        {pc}-0x3a ; 0x4a
+        0x00000086:    9b0a        ..      LDR      r3,[sp,#0x28]
+        0x00000088:    7818        .x      LDRB     r0,[r3,#0]
+        0x0000008a:    990b        ..      LDR      r1,[sp,#0x2c]
+        0x0000008c:    4041        A@      EORS     r1,r1,r0
+        0x0000008e:    aa37        7.      ADD      r2,sp,#0xdc
+        0x00000090:    7011        .p      STRB     r1,[r2,#0]
+        0x00000092:    7858        Xx      LDRB     r0,[r3,#1]
+        0x00000094:    ad0b        ..      ADD      r5,sp,#0x2c
+        0x00000096:    7869        ix      LDRB     r1,[r5,#1]
+        0x00000098:    4041        A@      EORS     r1,r1,r0
+        0x0000009a:    7051        Qp      STRB     r1,[r2,#1]
+        0x0000009c:    7898        .x      LDRB     r0,[r3,#2]
+        0x0000009e:    78a9        .x      LDRB     r1,[r5,#2]
+        0x000000a0:    4041        A@      EORS     r1,r1,r0
+        0x000000a2:    7091        .p      STRB     r1,[r2,#2]
+        0x000000a4:    78d8        .x      LDRB     r0,[r3,#3]
+        0x000000a6:    78e9        .x      LDRB     r1,[r5,#3]
+        0x000000a8:    4041        A@      EORS     r1,r1,r0
+        0x000000aa:    70d1        .p      STRB     r1,[r2,#3]
+        0x000000ac:    7918        .y      LDRB     r0,[r3,#4]
+        0x000000ae:    990c        ..      LDR      r1,[sp,#0x30]
+        0x000000b0:    4041        A@      EORS     r1,r1,r0
+        0x000000b2:    7111        .q      STRB     r1,[r2,#4]
+        0x000000b4:    7958        Xy      LDRB     r0,[r3,#5]
+        0x000000b6:    7969        iy      LDRB     r1,[r5,#5]
+        0x000000b8:    4041        A@      EORS     r1,r1,r0
+        0x000000ba:    7151        Qq      STRB     r1,[r2,#5]
+        0x000000bc:    7998        .y      LDRB     r0,[r3,#6]
+        0x000000be:    79a9        .y      LDRB     r1,[r5,#6]
+        0x000000c0:    4041        A@      EORS     r1,r1,r0
+        0x000000c2:    7191        .q      STRB     r1,[r2,#6]
+        0x000000c4:    79d8        .y      LDRB     r0,[r3,#7]
+        0x000000c6:    79e9        .y      LDRB     r1,[r5,#7]
+        0x000000c8:    4041        A@      EORS     r1,r1,r0
+        0x000000ca:    71d1        .q      STRB     r1,[r2,#7]
+        0x000000cc:    7a18        .z      LDRB     r0,[r3,#8]
+        0x000000ce:    990d        ..      LDR      r1,[sp,#0x34]
+        0x000000d0:    4041        A@      EORS     r1,r1,r0
+        0x000000d2:    7211        .r      STRB     r1,[r2,#8]
+        0x000000d4:    7a58        Xz      LDRB     r0,[r3,#9]
+        0x000000d6:    7a69        iz      LDRB     r1,[r5,#9]
+        0x000000d8:    4041        A@      EORS     r1,r1,r0
+        0x000000da:    7251        Qr      STRB     r1,[r2,#9]
+        0x000000dc:    7a98        .z      LDRB     r0,[r3,#0xa]
+        0x000000de:    7aa9        .z      LDRB     r1,[r5,#0xa]
+        0x000000e0:    4041        A@      EORS     r1,r1,r0
+        0x000000e2:    7291        .r      STRB     r1,[r2,#0xa]
+        0x000000e4:    7ad8        .z      LDRB     r0,[r3,#0xb]
+        0x000000e6:    7ae9        .z      LDRB     r1,[r5,#0xb]
+        0x000000e8:    4041        A@      EORS     r1,r1,r0
+        0x000000ea:    72d1        .r      STRB     r1,[r2,#0xb]
+        0x000000ec:    7b18        .{      LDRB     r0,[r3,#0xc]
+        0x000000ee:    990e        ..      LDR      r1,[sp,#0x38]
+        0x000000f0:    4041        A@      EORS     r1,r1,r0
+        0x000000f2:    7311        .s      STRB     r1,[r2,#0xc]
+        0x000000f4:    7b58        X{      LDRB     r0,[r3,#0xd]
+        0x000000f6:    7b69        i{      LDRB     r1,[r5,#0xd]
+        0x000000f8:    4041        A@      EORS     r1,r1,r0
+        0x000000fa:    7351        Qs      STRB     r1,[r2,#0xd]
+        0x000000fc:    7b98        .{      LDRB     r0,[r3,#0xe]
+        0x000000fe:    7ba9        .{      LDRB     r1,[r5,#0xe]
+        0x00000100:    4041        A@      EORS     r1,r1,r0
+        0x00000102:    7391        .s      STRB     r1,[r2,#0xe]
+        0x00000104:    7bd8        .{      LDRB     r0,[r3,#0xf]
+        0x00000106:    7be9        .{      LDRB     r1,[r5,#0xf]
+        0x00000108:    4041        A@      EORS     r1,r1,r0
+        0x0000010a:    73d1        .s      STRB     r1,[r2,#0xf]
+        0x0000010c:    2401        .$      MOVS     r4,#1
+        0x0000010e:    9406        ..      STR      r4,[sp,#0x18]
+        0x00000110:    2000        .       MOVS     r0,#0
+        0x00000112:    4bff        .K      LDR      r3,__arm_cp.2_0 ;  = 0x46c0
+        0x00000114:    a937        7.      ADD      r1,sp,#0xdc
+        0x00000116:    5c0a        .\      LDRB     r2,[r1,r0]
+        0x00000118:    5c9a        .\      LDRB     r2,[r3,r2]
+        0x0000011a:    540a        .T      STRB     r2,[r1,r0]
+        0x0000011c:    1c40        @.      ADDS     r0,r0,#1
+        0x0000011e:    2810        .(      CMP      r0,#0x10
+        0x00000120:    d1f8        ..      BNE      {pc}-0xc ; 0x114
+        0x00000122:    a837        7.      ADD      r0,sp,#0xdc
+        0x00000124:    7841        Ax      LDRB     r1,[r0,#1]
+        0x00000126:    7942        By      LDRB     r2,[r0,#5]
+        0x00000128:    7042        Bp      STRB     r2,[r0,#1]
+        0x0000012a:    7a42        Bz      LDRB     r2,[r0,#9]
+        0x0000012c:    7b43        C{      LDRB     r3,[r0,#0xd]
+        0x0000012e:    7243        Cr      STRB     r3,[r0,#9]
+        0x00000130:    7142        Bq      STRB     r2,[r0,#5]
+        0x00000132:    7341        As      STRB     r1,[r0,#0xd]
+        0x00000134:    7881        .x      LDRB     r1,[r0,#2]
+        0x00000136:    7a82        .z      LDRB     r2,[r0,#0xa]
+        0x00000138:    7082        .p      STRB     r2,[r0,#2]
+        0x0000013a:    7281        .r      STRB     r1,[r0,#0xa]
+        0x0000013c:    7981        .y      LDRB     r1,[r0,#6]
+        0x0000013e:    7b82        .{      LDRB     r2,[r0,#0xe]
+        0x00000140:    7182        .q      STRB     r2,[r0,#6]
+        0x00000142:    7381        .s      STRB     r1,[r0,#0xe]
+        0x00000144:    7bc1        .{      LDRB     r1,[r0,#0xf]
+        0x00000146:    7ac2        .z      LDRB     r2,[r0,#0xb]
+        0x00000148:    73c2        .s      STRB     r2,[r0,#0xf]
+        0x0000014a:    79c2        .y      LDRB     r2,[r0,#7]
+        0x0000014c:    72c2        .r      STRB     r2,[r0,#0xb]
+        0x0000014e:    78c2        .x      LDRB     r2,[r0,#3]
+        0x00000150:    71c2        .q      STRB     r2,[r0,#7]
+        0x00000152:    70c1        .p      STRB     r1,[r0,#3]
+        0x00000154:    2700        .'      MOVS     r7,#0
+        0x00000156:    a837        7.      ADD      r0,sp,#0xdc
+        0x00000158:    19c1        ..      ADDS     r1,r0,r7
+        0x0000015a:    4604        .F      MOV      r4,r0
+        0x0000015c:    9007        ..      STR      r0,[sp,#0x1c]
+        0x0000015e:    2001        .       MOVS     r0,#1
+        0x00000160:    560e        .V      LDRSB    r6,[r1,r0]
+        0x00000162:    460b        .F      MOV      r3,r1
+        0x00000164:    9108        ..      STR      r1,[sp,#0x20]
+        0x00000166:    09f0        ..      LSRS     r0,r6,#7
+        0x00000168:    211b        .!      MOVS     r1,#0x1b
+        0x0000016a:    9109        ..      STR      r1,[sp,#0x24]
+        0x0000016c:    4008        .@      ANDS     r0,r0,r1
+        0x0000016e:    0072        r.      LSLS     r2,r6,#1
+        0x00000170:    4042        B@      EORS     r2,r2,r0
+        0x00000172:    920a        ..      STR      r2,[sp,#0x28]
+        0x00000174:    57e5        .W      LDRSB    r5,[r4,r7]
+        0x00000176:    09e8        ..      LSRS     r0,r5,#7
+        0x00000178:    4008        .@      ANDS     r0,r0,r1
+        0x0000017a:    006a        j.      LSLS     r2,r5,#1
+        0x0000017c:    4042        B@      EORS     r2,r2,r0
+        0x0000017e:    2002        .       MOVS     r0,#2
+        0x00000180:    561c        .V      LDRSB    r4,[r3,r0]
+        0x00000182:    4062        b@      EORS     r2,r2,r4
+        0x00000184:    4611        .F      MOV      r1,r2
+        0x00000186:    4071        q@      EORS     r1,r1,r6
+        0x00000188:    2003        .       MOVS     r0,#3
+        0x0000018a:    5618        .V      LDRSB    r0,[r3,r0]
+        0x0000018c:    4041        A@      EORS     r1,r1,r0
+        0x0000018e:    9b0a        ..      LDR      r3,[sp,#0x28]
+        0x00000190:    4059        Y@      EORS     r1,r1,r3
+        0x00000192:    9b07        ..      LDR      r3,[sp,#0x1c]
+        0x00000194:    55d9        .U      STRB     r1,[r3,r7]
+        0x00000196:    406e        n@      EORS     r6,r6,r5
+        0x00000198:    4072        r@      EORS     r2,r2,r6
+        0x0000019a:    09c3        ..      LSRS     r3,r0,#7
+        0x0000019c:    9909        ..      LDR      r1,[sp,#0x24]
+        0x0000019e:    400b        .@      ANDS     r3,r3,r1
+        0x000001a0:    0041        A.      LSLS     r1,r0,#1
+        0x000001a2:    4059        Y@      EORS     r1,r1,r3
+        0x000001a4:    404a        J@      EORS     r2,r2,r1
+        0x000001a6:    9b08        ..      LDR      r3,[sp,#0x20]
+        0x000001a8:    70da        .p      STRB     r2,[r3,#3]
+        0x000001aa:    4602        .F      MOV      r2,r0
+        0x000001ac:    4062        b@      EORS     r2,r2,r4
+        0x000001ae:    406a        j@      EORS     r2,r2,r5
+        0x000001b0:    9b0a        ..      LDR      r3,[sp,#0x28]
+        0x000001b2:    405a        Z@      EORS     r2,r2,r3
+        0x000001b4:    09e3        ..      LSRS     r3,r4,#7
+        0x000001b6:    9d09        ..      LDR      r5,[sp,#0x24]
+        0x000001b8:    402b        +@      ANDS     r3,r3,r5
+        0x000001ba:    0064        d.      LSLS     r4,r4,#1
+        0x000001bc:    405c        \@      EORS     r4,r4,r3
+        0x000001be:    4062        b@      EORS     r2,r2,r4
+        0x000001c0:    9b08        ..      LDR      r3,[sp,#0x20]
+        0x000001c2:    705a        Zp      STRB     r2,[r3,#1]
+        0x000001c4:    4044        D@      EORS     r4,r4,r0
+        0x000001c6:    4074        t@      EORS     r4,r4,r6
+        0x000001c8:    404c        L@      EORS     r4,r4,r1
+        0x000001ca:    709c        .p      STRB     r4,[r3,#2]
+        0x000001cc:    1d3f        ?.      ADDS     r7,r7,#4
+        0x000001ce:    2f10        ./      CMP      r7,#0x10
+        0x000001d0:    d1c1        ..      BNE      {pc}-0x7a ; 0x156
+        0x000001d2:    9c06        ..      LDR      r4,[sp,#0x18]
+        0x000001d4:    0120         .      LSLS     r0,r4,#4
+        0x000001d6:    a90b        ..      ADD      r1,sp,#0x2c
+        0x000001d8:    5c0a        .\      LDRB     r2,[r1,r0]
+        0x000001da:    9b37        7.      LDR      r3,[sp,#0xdc]
+        0x000001dc:    4053        S@      EORS     r3,r3,r2
+        0x000001de:    aa37        7.      ADD      r2,sp,#0xdc
+        0x000001e0:    7013        .p      STRB     r3,[r2,#0]
+        0x000001e2:    180d        ..      ADDS     r5,r1,r0
+        0x000001e4:    7868        hx      LDRB     r0,[r5,#1]
+        0x000001e6:    7851        Qx      LDRB     r1,[r2,#1]
+        0x000001e8:    4041        A@      EORS     r1,r1,r0
+        0x000001ea:    7051        Qp      STRB     r1,[r2,#1]
+        0x000001ec:    78a8        .x      LDRB     r0,[r5,#2]
+        0x000001ee:    7891        .x      LDRB     r1,[r2,#2]
+        0x000001f0:    4041        A@      EORS     r1,r1,r0
+        0x000001f2:    7091        .p      STRB     r1,[r2,#2]
+        0x000001f4:    78e8        .x      LDRB     r0,[r5,#3]
+        0x000001f6:    78d1        .x      LDRB     r1,[r2,#3]
+        0x000001f8:    4041        A@      EORS     r1,r1,r0
+        0x000001fa:    70d1        .p      STRB     r1,[r2,#3]
+        0x000001fc:    7928        (y      LDRB     r0,[r5,#4]
+        0x000001fe:    9938        8.      LDR      r1,[sp,#0xe0]
+        0x00000200:    4041        A@      EORS     r1,r1,r0
+        0x00000202:    7111        .q      STRB     r1,[r2,#4]
+        0x00000204:    7968        hy      LDRB     r0,[r5,#5]
+        0x00000206:    7951        Qy      LDRB     r1,[r2,#5]
+        0x00000208:    4041        A@      EORS     r1,r1,r0
+        0x0000020a:    7151        Qq      STRB     r1,[r2,#5]
+        0x0000020c:    79a8        .y      LDRB     r0,[r5,#6]
+        0x0000020e:    7991        .y      LDRB     r1,[r2,#6]
+        0x00000210:    4041        A@      EORS     r1,r1,r0
+        0x00000212:    7191        .q      STRB     r1,[r2,#6]
+        0x00000214:    79e8        .y      LDRB     r0,[r5,#7]
+        0x00000216:    79d1        .y      LDRB     r1,[r2,#7]
+        0x00000218:    4041        A@      EORS     r1,r1,r0
+        0x0000021a:    71d1        .q      STRB     r1,[r2,#7]
+        0x0000021c:    7a28        (z      LDRB     r0,[r5,#8]
+        0x0000021e:    9939        9.      LDR      r1,[sp,#0xe4]
+        0x00000220:    4041        A@      EORS     r1,r1,r0
+        0x00000222:    7211        .r      STRB     r1,[r2,#8]
+        0x00000224:    7a68        hz      LDRB     r0,[r5,#9]
+        0x00000226:    7a51        Qz      LDRB     r1,[r2,#9]
+        0x00000228:    4041        A@      EORS     r1,r1,r0
+        0x0000022a:    7251        Qr      STRB     r1,[r2,#9]
+        0x0000022c:    7aa8        .z      LDRB     r0,[r5,#0xa]
+        0x0000022e:    7a91        .z      LDRB     r1,[r2,#0xa]
+        0x00000230:    4041        A@      EORS     r1,r1,r0
+        0x00000232:    7291        .r      STRB     r1,[r2,#0xa]
+        0x00000234:    7ae8        .z      LDRB     r0,[r5,#0xb]
+        0x00000236:    7ad1        .z      LDRB     r1,[r2,#0xb]
+        0x00000238:    4041        A@      EORS     r1,r1,r0
+        0x0000023a:    72d1        .r      STRB     r1,[r2,#0xb]
+        0x0000023c:    7b28        ({      LDRB     r0,[r5,#0xc]
+        0x0000023e:    993a        :.      LDR      r1,[sp,#0xe8]
+        0x00000240:    4041        A@      EORS     r1,r1,r0
+        0x00000242:    7311        .s      STRB     r1,[r2,#0xc]
+        0x00000244:    7b68        h{      LDRB     r0,[r5,#0xd]
+        0x00000246:    7b51        Q{      LDRB     r1,[r2,#0xd]
+        0x00000248:    4041        A@      EORS     r1,r1,r0
+        0x0000024a:    7351        Qs      STRB     r1,[r2,#0xd]
+        0x0000024c:    7ba8        .{      LDRB     r0,[r5,#0xe]
+        0x0000024e:    7b91        .{      LDRB     r1,[r2,#0xe]
+        0x00000250:    4041        A@      EORS     r1,r1,r0
+        0x00000252:    7391        .s      STRB     r1,[r2,#0xe]
+        0x00000254:    7be8        .{      LDRB     r0,[r5,#0xf]
+        0x00000256:    7bd1        .{      LDRB     r1,[r2,#0xf]
+        0x00000258:    4041        A@      EORS     r1,r1,r0
+        0x0000025a:    73d1        .s      STRB     r1,[r2,#0xf]
+        0x0000025c:    1c64        d.      ADDS     r4,r4,#1
+        0x0000025e:    2c0a        .,      CMP      r4,#0xa
+        0x00000260:    d000        ..      BEQ      {pc}+0x4 ; 0x264
+        0x00000262:    e754        T.      B        {pc}-0x154 ; 0x10e
+        0x00000264:    2000        .       MOVS     r0,#0
+        0x00000266:    4bff        .K      LDR      r3,__arm_cp.2_0 ;  = 0x46c0
+        0x00000268:    a937        7.      ADD      r1,sp,#0xdc
+        0x0000026a:    5c0a        .\      LDRB     r2,[r1,r0]
+        0x0000026c:    5c9a        .\      LDRB     r2,[r3,r2]
+        0x0000026e:    540a        .T      STRB     r2,[r1,r0]
+        0x00000270:    1c40        @.      ADDS     r0,r0,#1
+        0x00000272:    2810        .(      CMP      r0,#0x10
+        0x00000274:    d1f8        ..      BNE      {pc}-0xc ; 0x268
+        0x00000276:    a937        7.      ADD      r1,sp,#0xdc
+        0x00000278:    7848        Hx      LDRB     r0,[r1,#1]
+        0x0000027a:    900a        ..      STR      r0,[sp,#0x28]
+        0x0000027c:    794d        My      LDRB     r5,[r1,#5]
+        0x0000027e:    704d        Mp      STRB     r5,[r1,#1]
+        0x00000280:    7a4b        Kz      LDRB     r3,[r1,#9]
+        0x00000282:    9302        ..      STR      r3,[sp,#8]
+        0x00000284:    7b4a        J{      LDRB     r2,[r1,#0xd]
+        0x00000286:    9207        ..      STR      r2,[sp,#0x1c]
+        0x00000288:    724a        Jr      STRB     r2,[r1,#9]
+        0x0000028a:    714b        Kq      STRB     r3,[r1,#5]
+        0x0000028c:    7348        Hs      STRB     r0,[r1,#0xd]
+        0x0000028e:    7888        .x      LDRB     r0,[r1,#2]
+        0x00000290:    9006        ..      STR      r0,[sp,#0x18]
+        0x00000292:    7a8c        .z      LDRB     r4,[r1,#0xa]
+        0x00000294:    708c        .p      STRB     r4,[r1,#2]
+        0x00000296:    7288        .r      STRB     r0,[r1,#0xa]
+        0x00000298:    7988        .y      LDRB     r0,[r1,#6]
+        0x0000029a:    9008        ..      STR      r0,[sp,#0x20]
+        0x0000029c:    7b8a        .{      LDRB     r2,[r1,#0xe]
+        0x0000029e:    9201        ..      STR      r2,[sp,#4]
+        0x000002a0:    718a        .q      STRB     r2,[r1,#6]
+        0x000002a2:    7388        .s      STRB     r0,[r1,#0xe]
+        0x000002a4:    7bca        .{      LDRB     r2,[r1,#0xf]
+        0x000002a6:    7ac8        .z      LDRB     r0,[r1,#0xb]
+        0x000002a8:    9009        ..      STR      r0,[sp,#0x24]
+        0x000002aa:    73c8        .s      STRB     r0,[r1,#0xf]
+        0x000002ac:    79c8        .y      LDRB     r0,[r1,#7]
+        0x000002ae:    9003        ..      STR      r0,[sp,#0xc]
+        0x000002b0:    72c8        .r      STRB     r0,[r1,#0xb]
+        0x000002b2:    78ce        .x      LDRB     r6,[r1,#3]
+        0x000002b4:    71ce        .q      STRB     r6,[r1,#7]
+        0x000002b6:    70ca        .p      STRB     r2,[r1,#3]
+        0x000002b8:    9b04        ..      LDR      r3,[sp,#0x10]
+        0x000002ba:    7818        .x      LDRB     r0,[r3,#0]
+        0x000002bc:    9f37        7.      LDR      r7,[sp,#0xdc]
+        0x000002be:    4047        G@      EORS     r7,r7,r0
+        0x000002c0:    700f        .p      STRB     r7,[r1,#0]
+        0x000002c2:    7858        Xx      LDRB     r0,[r3,#1]
+        0x000002c4:    4068        h@      EORS     r0,r0,r5
+        0x000002c6:    7048        Hp      STRB     r0,[r1,#1]
+        0x000002c8:    7898        .x      LDRB     r0,[r3,#2]
+        0x000002ca:    4060        `@      EORS     r0,r0,r4
+        0x000002cc:    7088        .p      STRB     r0,[r1,#2]
+        0x000002ce:    78d8        .x      LDRB     r0,[r3,#3]
+        0x000002d0:    4050        P@      EORS     r0,r0,r2
+        0x000002d2:    70c8        .p      STRB     r0,[r1,#3]
+        0x000002d4:    7918        .y      LDRB     r0,[r3,#4]
+        0x000002d6:    9a38        8.      LDR      r2,[sp,#0xe0]
+        0x000002d8:    4042        B@      EORS     r2,r2,r0
+        0x000002da:    710a        .q      STRB     r2,[r1,#4]
+        0x000002dc:    7958        Xy      LDRB     r0,[r3,#5]
+        0x000002de:    9a02        ..      LDR      r2,[sp,#8]
+        0x000002e0:    4050        P@      EORS     r0,r0,r2
+        0x000002e2:    7148        Hq      STRB     r0,[r1,#5]
+        0x000002e4:    7998        .y      LDRB     r0,[r3,#6]
+        0x000002e6:    9a01        ..      LDR      r2,[sp,#4]
+        0x000002e8:    4050        P@      EORS     r0,r0,r2
+        0x000002ea:    7188        .q      STRB     r0,[r1,#6]
+        0x000002ec:    79d8        .y      LDRB     r0,[r3,#7]
+        0x000002ee:    4070        p@      EORS     r0,r0,r6
+        0x000002f0:    71c8        .q      STRB     r0,[r1,#7]
+        0x000002f2:    7a18        .z      LDRB     r0,[r3,#8]
+        0x000002f4:    9a39        9.      LDR      r2,[sp,#0xe4]
+        0x000002f6:    4042        B@      EORS     r2,r2,r0
+        0x000002f8:    720a        .r      STRB     r2,[r1,#8]
+        0x000002fa:    7a58        Xz      LDRB     r0,[r3,#9]
+        0x000002fc:    9a07        ..      LDR      r2,[sp,#0x1c]
+        0x000002fe:    4050        P@      EORS     r0,r0,r2
+        0x00000300:    7248        Hr      STRB     r0,[r1,#9]
+        0x00000302:    7a98        .z      LDRB     r0,[r3,#0xa]
+        0x00000304:    9a06        ..      LDR      r2,[sp,#0x18]
+        0x00000306:    4050        P@      EORS     r0,r0,r2
+        0x00000308:    7288        .r      STRB     r0,[r1,#0xa]
+        0x0000030a:    7ad8        .z      LDRB     r0,[r3,#0xb]
+        0x0000030c:    9a03        ..      LDR      r2,[sp,#0xc]
+        0x0000030e:    4050        P@      EORS     r0,r0,r2
+        0x00000310:    72c8        .r      STRB     r0,[r1,#0xb]
+        0x00000312:    7b18        .{      LDRB     r0,[r3,#0xc]
+        0x00000314:    9a3a        :.      LDR      r2,[sp,#0xe8]
+        0x00000316:    4042        B@      EORS     r2,r2,r0
+        0x00000318:    730a        .s      STRB     r2,[r1,#0xc]
+        0x0000031a:    7b58        X{      LDRB     r0,[r3,#0xd]
+        0x0000031c:    9a0a        ..      LDR      r2,[sp,#0x28]
+        0x0000031e:    4050        P@      EORS     r0,r0,r2
+        0x00000320:    7348        Hs      STRB     r0,[r1,#0xd]
+        0x00000322:    7b98        .{      LDRB     r0,[r3,#0xe]
+        0x00000324:    9a08        ..      LDR      r2,[sp,#0x20]
+        0x00000326:    4050        P@      EORS     r0,r0,r2
+        0x00000328:    7388        .s      STRB     r0,[r1,#0xe]
+        0x0000032a:    7bd8        .{      LDRB     r0,[r3,#0xf]
+        0x0000032c:    9a09        ..      LDR      r2,[sp,#0x24]
+        0x0000032e:    4050        P@      EORS     r0,r0,r2
+        0x00000330:    73c8        .s      STRB     r0,[r1,#0xf]
+        0x00000332:    2210        ."      MOVS     r2,#0x10
+        0x00000334:    9805        ..      LDR      r0,[sp,#0x14]
+        0x00000336:    f7fffffe    ....    BL       __aeabi_memcpy
+        0x0000033a:    b03b        ;.      ADD      sp,sp,#0xec
+        0x0000033c:    bdf0        ..      POP      {r4-r7,pc}
+        0x0000033e:    46c0        .F      MOV      r8,r8
+    __arm_cp.2_0
+    $d.7
+        0x00000340:    00000000    ....    DCD    0 ; sbox
+    __arm_cp.2_1
+        0x00000344:    00000000    ....    DCD    0 ; Rcon
+
+** Section #12 '.rel.text.aes_encrypt' (SHT_REL) [SHF_INFO_LINK]
+    Size   : 64 bytes (alignment 4)
+    Symbol table #52 '.symtab'
+    8 relocations applied to section #11 '.text.aes_encrypt'
+
+
+** Section #13 '.ARM.exidx.text.aes_encrypt' (SHT_ARM_EXIDX) [SHF_ALLOC + SHF_LINK_ORDER]
+    Size   : 8 bytes (alignment 4)
+    Address: 0x00000000
+    Link to section #11 '.text.aes_encrypt'
+
+
+** Section #14 '.rel.ARM.exidx.text.aes_encrypt' (SHT_REL) [SHF_INFO_LINK]
+    Size   : 8 bytes (alignment 4)
+    Symbol table #52 '.symtab'
+    1 relocations applied to section #13 '.ARM.exidx.text.aes_encrypt'
+
+
+** Section #15 '.text.aes_decrypt' (SHT_PROGBITS) [SHF_ALLOC + SHF_EXECINSTR]
+    Size   : 900 bytes (alignment 4)
+    Address: 0x00000000
+
+    [Anonymous symbol #24]
+    $t.8
+    aes_decrypt
+        0x00000000:    b5f0        ..      PUSH     {r4-r7,lr}
+        0x00000002:    b0c1        ..      SUB      sp,sp,#0x104
+        0x00000004:    9101        ..      STR      r1,[sp,#4]
+        0x00000006:    9010        ..      STR      r0,[sp,#0x40]
+        0x00000008:    2100        .!      MOVS     r1,#0
+        0x0000000a:    5c50        P\      LDRB     r0,[r2,r1]
+        0x0000000c:    ab11        ..      ADD      r3,sp,#0x44
+        0x0000000e:    5458        XT      STRB     r0,[r3,r1]
+        0x00000010:    1858        X.      ADDS     r0,r3,r1
+        0x00000012:    1853        S.      ADDS     r3,r2,r1
+        0x00000014:    785c        \x      LDRB     r4,[r3,#1]
+        0x00000016:    7044        Dp      STRB     r4,[r0,#1]
+        0x00000018:    789c        .x      LDRB     r4,[r3,#2]
+        0x0000001a:    7084        .p      STRB     r4,[r0,#2]
+        0x0000001c:    78db        .x      LDRB     r3,[r3,#3]
+        0x0000001e:    70c3        .p      STRB     r3,[r0,#3]
+        0x00000020:    1d09        ..      ADDS     r1,r1,#4
+        0x00000022:    2910        .)      CMP      r1,#0x10
+        0x00000024:    d1f1        ..      BNE      {pc}-0x1a ; 0xa
+        0x00000026:    2104        .!      MOVS     r1,#4
+        0x00000028:    2200        ."      MOVS     r2,#0
+        0x0000002a:    e01d        ..      B        {pc}+0x3e ; 0x68
+        0x0000002c:    48ff        .H      LDR      r0,__arm_cp.3_0 ;  = 0
+        0x0000002e:    5d80        .]      LDRB     r0,[r0,r6]
+        0x00000030:    088c        ..      LSRS     r4,r1,#2
+        0x00000032:    4eff        .N      LDR      r6,__arm_cp.3_1 ;  = 0
+        0x00000034:    19a4        ..      ADDS     r4,r4,r6
+        0x00000036:    1e64        d.      SUBS     r4,r4,#1
+        0x00000038:    7824        $x      LDRB     r4,[r4,#0]
+        0x0000003a:    4044        D@      EORS     r4,r4,r0
+        0x0000003c:    4eff        .N      LDR      r6,__arm_cp.3_0 ;  = 0
+        0x0000003e:    5cf3        .\      LDRB     r3,[r6,r3]
+        0x00000040:    5d70        p]      LDRB     r0,[r6,r5]
+        0x00000042:    5df6        .]      LDRB     r6,[r6,r7]
+        0x00000044:    ad11        ..      ADD      r5,sp,#0x44
+        0x00000046:    18af        ..      ADDS     r7,r5,r2
+        0x00000048:    5cad        .\      LDRB     r5,[r5,r2]
+        0x0000004a:    4065        e@      EORS     r5,r5,r4
+        0x0000004c:    743d        =t      STRB     r5,[r7,#0x10]
+        0x0000004e:    787c        |x      LDRB     r4,[r7,#1]
+        0x00000050:    4074        t@      EORS     r4,r4,r6
+        0x00000052:    747c        |t      STRB     r4,[r7,#0x11]
+        0x00000054:    78bc        .x      LDRB     r4,[r7,#2]
+        0x00000056:    4044        D@      EORS     r4,r4,r0
+        0x00000058:    74bc        .t      STRB     r4,[r7,#0x12]
+        0x0000005a:    78f8        .x      LDRB     r0,[r7,#3]
+        0x0000005c:    4058        X@      EORS     r0,r0,r3
+        0x0000005e:    74f8        .t      STRB     r0,[r7,#0x13]
+        0x00000060:    1d12        ..      ADDS     r2,r2,#4
+        0x00000062:    1c49        I.      ADDS     r1,r1,#1
+        0x00000064:    2aa0        .*      CMP      r2,#0xa0
+        0x00000066:    d00b        ..      BEQ      {pc}+0x1a ; 0x80
+        0x00000068:    a811        ..      ADD      r0,sp,#0x44
+        0x0000006a:    1880        ..      ADDS     r0,r0,r2
+        0x0000006c:    7bc5        .{      LDRB     r5,[r0,#0xf]
+        0x0000006e:    7b87        .{      LDRB     r7,[r0,#0xe]
+        0x00000070:    7b46        F{      LDRB     r6,[r0,#0xd]
+        0x00000072:    7b03        .{      LDRB     r3,[r0,#0xc]
+        0x00000074:    0788        ..      LSLS     r0,r1,#30
+        0x00000076:    d0d9        ..      BEQ      {pc}-0x4a ; 0x2c
+        0x00000078:    4638        8F      MOV      r0,r7
+        0x0000007a:    461c        .F      MOV      r4,r3
+        0x0000007c:    462b        +F      MOV      r3,r5
+        0x0000007e:    e7e1        ..      B        {pc}-0x3a ; 0x44
+        0x00000080:    21a0        .!      MOVS     r1,#0xa0
+        0x00000082:    9b10        ..      LDR      r3,[sp,#0x40]
+        0x00000084:    a811        ..      ADD      r0,sp,#0x44
+        0x00000086:    5c40        @\      LDRB     r0,[r0,r1]
+        0x00000088:    185a        Z.      ADDS     r2,r3,r1
+        0x0000008a:    3aa0        .:      SUBS     r2,r2,#0xa0
+        0x0000008c:    7812        .x      LDRB     r2,[r2,#0]
+        0x0000008e:    4042        B@      EORS     r2,r2,r0
+        0x00000090:    a83d        =.      ADD      r0,sp,#0xf4
+        0x00000092:    1840        @.      ADDS     r0,r0,r1
+        0x00000094:    38a0        .8      SUBS     r0,r0,#0xa0
+        0x00000096:    7002        .p      STRB     r2,[r0,#0]
+        0x00000098:    1c49        I.      ADDS     r1,r1,#1
+        0x0000009a:    29b0        .)      CMP      r1,#0xb0
+        0x0000009c:    d1f2        ..      BNE      {pc}-0x18 ; 0x84
+        0x0000009e:    2509        .%      MOVS     r5,#9
+        0x000000a0:    4cff        .L      LDR      r4,__arm_cp.3_2 ;  = 0
+        0x000000a2:    a83d        =.      ADD      r0,sp,#0xf4
+        0x000000a4:    7b41        A{      LDRB     r1,[r0,#0xd]
+        0x000000a6:    7a42        Bz      LDRB     r2,[r0,#9]
+        0x000000a8:    7342        Bs      STRB     r2,[r0,#0xd]
+        0x000000aa:    7942        By      LDRB     r2,[r0,#5]
+        0x000000ac:    7843        Cx      LDRB     r3,[r0,#1]
+        0x000000ae:    7143        Cq      STRB     r3,[r0,#5]
+        0x000000b0:    7242        Br      STRB     r2,[r0,#9]
+        0x000000b2:    7041        Ap      STRB     r1,[r0,#1]
+        0x000000b4:    7881        .x      LDRB     r1,[r0,#2]
+        0x000000b6:    7a82        .z      LDRB     r2,[r0,#0xa]
+        0x000000b8:    7082        .p      STRB     r2,[r0,#2]
+        0x000000ba:    7281        .r      STRB     r1,[r0,#0xa]
+        0x000000bc:    7981        .y      LDRB     r1,[r0,#6]
+        0x000000be:    7b82        .{      LDRB     r2,[r0,#0xe]
+        0x000000c0:    7182        .q      STRB     r2,[r0,#6]
+        0x000000c2:    7381        .s      STRB     r1,[r0,#0xe]
+        0x000000c4:    78c1        .x      LDRB     r1,[r0,#3]
+        0x000000c6:    79c2        .y      LDRB     r2,[r0,#7]
+        0x000000c8:    70c2        .p      STRB     r2,[r0,#3]
+        0x000000ca:    7ac2        .z      LDRB     r2,[r0,#0xb]
+        0x000000cc:    71c2        .q      STRB     r2,[r0,#7]
+        0x000000ce:    7bc2        .{      LDRB     r2,[r0,#0xf]
+        0x000000d0:    73c1        .s      STRB     r1,[r0,#0xf]
+        0x000000d2:    72c2        .r      STRB     r2,[r0,#0xb]
+        0x000000d4:    2000        .       MOVS     r0,#0
+        0x000000d6:    a93d        =.      ADD      r1,sp,#0xf4
+        0x000000d8:    5c0a        .\      LDRB     r2,[r1,r0]
+        0x000000da:    5ca2        .\      LDRB     r2,[r4,r2]
+        0x000000dc:    540a        .T      STRB     r2,[r1,r0]
+        0x000000de:    1c40        @.      ADDS     r0,r0,#1
+        0x000000e0:    2810        .(      CMP      r0,#0x10
+        0x000000e2:    d1f8        ..      BNE      {pc}-0xc ; 0xd6
+        0x000000e4:    9502        ..      STR      r5,[sp,#8]
+        0x000000e6:    0129        ).      LSLS     r1,r5,#4
+        0x000000e8:    aa11        ..      ADD      r2,sp,#0x44
+        0x000000ea:    5c50        P\      LDRB     r0,[r2,r1]
+        0x000000ec:    9b3d        =.      LDR      r3,[sp,#0xf4]
+        0x000000ee:    4043        C@      EORS     r3,r3,r0
+        0x000000f0:    a83d        =.      ADD      r0,sp,#0xf4
+        0x000000f2:    7003        .p      STRB     r3,[r0,#0]
+        0x000000f4:    1851        Q.      ADDS     r1,r2,r1
+        0x000000f6:    784a        Jx      LDRB     r2,[r1,#1]
+        0x000000f8:    7843        Cx      LDRB     r3,[r0,#1]
+        0x000000fa:    4053        S@      EORS     r3,r3,r2
+        0x000000fc:    7043        Cp      STRB     r3,[r0,#1]
+        0x000000fe:    788a        .x      LDRB     r2,[r1,#2]
+        0x00000100:    7883        .x      LDRB     r3,[r0,#2]
+        0x00000102:    4053        S@      EORS     r3,r3,r2
+        0x00000104:    7083        .p      STRB     r3,[r0,#2]
+        0x00000106:    78ca        .x      LDRB     r2,[r1,#3]
+        0x00000108:    78c3        .x      LDRB     r3,[r0,#3]
+        0x0000010a:    4053        S@      EORS     r3,r3,r2
+        0x0000010c:    70c3        .p      STRB     r3,[r0,#3]
+        0x0000010e:    790a        .y      LDRB     r2,[r1,#4]
+        0x00000110:    9b3e        >.      LDR      r3,[sp,#0xf8]
+        0x00000112:    4053        S@      EORS     r3,r3,r2
+        0x00000114:    7103        .q      STRB     r3,[r0,#4]
+        0x00000116:    794a        Jy      LDRB     r2,[r1,#5]
+        0x00000118:    7943        Cy      LDRB     r3,[r0,#5]
+        0x0000011a:    4053        S@      EORS     r3,r3,r2
+        0x0000011c:    7143        Cq      STRB     r3,[r0,#5]
+        0x0000011e:    798a        .y      LDRB     r2,[r1,#6]
+        0x00000120:    7983        .y      LDRB     r3,[r0,#6]
+        0x00000122:    4053        S@      EORS     r3,r3,r2
+        0x00000124:    7183        .q      STRB     r3,[r0,#6]
+        0x00000126:    79ca        .y      LDRB     r2,[r1,#7]
+        0x00000128:    79c3        .y      LDRB     r3,[r0,#7]
+        0x0000012a:    4053        S@      EORS     r3,r3,r2
+        0x0000012c:    71c3        .q      STRB     r3,[r0,#7]
+        0x0000012e:    7a0a        .z      LDRB     r2,[r1,#8]
+        0x00000130:    9b3f        ?.      LDR      r3,[sp,#0xfc]
+        0x00000132:    4053        S@      EORS     r3,r3,r2
+        0x00000134:    7203        .r      STRB     r3,[r0,#8]
+        0x00000136:    7a4a        Jz      LDRB     r2,[r1,#9]
+        0x00000138:    7a43        Cz      LDRB     r3,[r0,#9]
+        0x0000013a:    4053        S@      EORS     r3,r3,r2
+        0x0000013c:    7243        Cr      STRB     r3,[r0,#9]
+        0x0000013e:    7a8a        .z      LDRB     r2,[r1,#0xa]
+        0x00000140:    7a83        .z      LDRB     r3,[r0,#0xa]
+        0x00000142:    4053        S@      EORS     r3,r3,r2
+        0x00000144:    7283        .r      STRB     r3,[r0,#0xa]
+        0x00000146:    7aca        .z      LDRB     r2,[r1,#0xb]
+        0x00000148:    7ac3        .z      LDRB     r3,[r0,#0xb]
+        0x0000014a:    4053        S@      EORS     r3,r3,r2
+        0x0000014c:    72c3        .r      STRB     r3,[r0,#0xb]
+        0x0000014e:    7b0a        .{      LDRB     r2,[r1,#0xc]
+        0x00000150:    9b40        @.      LDR      r3,[sp,#0x100]
+        0x00000152:    4053        S@      EORS     r3,r3,r2
+        0x00000154:    7303        .s      STRB     r3,[r0,#0xc]
+        0x00000156:    7b4a        J{      LDRB     r2,[r1,#0xd]
+        0x00000158:    7b43        C{      LDRB     r3,[r0,#0xd]
+        0x0000015a:    4053        S@      EORS     r3,r3,r2
+        0x0000015c:    7343        Cs      STRB     r3,[r0,#0xd]
+        0x0000015e:    7b8a        .{      LDRB     r2,[r1,#0xe]
+        0x00000160:    7b83        .{      LDRB     r3,[r0,#0xe]
+        0x00000162:    4053        S@      EORS     r3,r3,r2
+        0x00000164:    7383        .s      STRB     r3,[r0,#0xe]
+        0x00000166:    7bc9        .{      LDRB     r1,[r1,#0xf]
+        0x00000168:    7bc2        .{      LDRB     r2,[r0,#0xf]
+        0x0000016a:    404a        J@      EORS     r2,r2,r1
+        0x0000016c:    73c2        .s      STRB     r2,[r0,#0xf]
+        0x0000016e:    2000        .       MOVS     r0,#0
+        0x00000170:    9010        ..      STR      r0,[sp,#0x40]
+        0x00000172:    aa3d        =.      ADD      r2,sp,#0xf4
+        0x00000174:    5610        .V      LDRSB    r0,[r2,r0]
+        0x00000176:    900a        ..      STR      r0,[sp,#0x28]
+        0x00000178:    9208        ..      STR      r2,[sp,#0x20]
+        0x0000017a:    09c6        ..      LSRS     r6,r0,#7
+        0x0000017c:    241b        .$      MOVS     r4,#0x1b
+        0x0000017e:    4026        &@      ANDS     r6,r6,r4
+        0x00000180:    0040        @.      LSLS     r0,r0,#1
+        0x00000182:    4046        F@      EORS     r6,r6,r0
+        0x00000184:    0071        q.      LSLS     r1,r6,#1
+        0x00000186:    910e        ..      STR      r1,[sp,#0x38]
+        0x00000188:    b240        @.      SXTB     r0,r0
+        0x0000018a:    09c0        ..      LSRS     r0,r0,#7
+        0x0000018c:    4020         @      ANDS     r0,r0,r4
+        0x0000018e:    4048        H@      EORS     r0,r0,r1
+        0x00000190:    4605        .F      MOV      r5,r0
+        0x00000192:    9003        ..      STR      r0,[sp,#0xc]
+        0x00000194:    9810        ..      LDR      r0,[sp,#0x40]
+        0x00000196:    1812        ..      ADDS     r2,r2,r0
+        0x00000198:    2002        .       MOVS     r0,#2
+        0x0000019a:    5610        .V      LDRSB    r0,[r2,r0]
+        0x0000019c:    900f        ..      STR      r0,[sp,#0x3c]
+        0x0000019e:    4611        .F      MOV      r1,r2
+        0x000001a0:    920b        ..      STR      r2,[sp,#0x2c]
+        0x000001a2:    09c2        ..      LSRS     r2,r0,#7
+        0x000001a4:    4022        "@      ANDS     r2,r2,r4
+        0x000001a6:    0040        @.      LSLS     r0,r0,#1
+        0x000001a8:    4042        B@      EORS     r2,r2,r0
+        0x000001aa:    9209        ..      STR      r2,[sp,#0x24]
+        0x000001ac:    0052        R.      LSLS     r2,r2,#1
+        0x000001ae:    9204        ..      STR      r2,[sp,#0x10]
+        0x000001b0:    b240        @.      SXTB     r0,r0
+        0x000001b2:    09c3        ..      LSRS     r3,r0,#7
+        0x000001b4:    4023        #@      ANDS     r3,r3,r4
+        0x000001b6:    4053        S@      EORS     r3,r3,r2
+        0x000001b8:    4618        .F      MOV      r0,r3
+        0x000001ba:    4068        h@      EORS     r0,r0,r5
+        0x000001bc:    900c        ..      STR      r0,[sp,#0x30]
+        0x000001be:    2201        ."      MOVS     r2,#1
+        0x000001c0:    5689        .V      LDRSB    r1,[r1,r2]
+        0x000001c2:    09c8        ..      LSRS     r0,r1,#7
+        0x000001c4:    4020         @      ANDS     r0,r0,r4
+        0x000001c6:    004a        J.      LSLS     r2,r1,#1
+        0x000001c8:    4050        P@      EORS     r0,r0,r2
+        0x000001ca:    900d        ..      STR      r0,[sp,#0x34]
+        0x000001cc:    0045        E.      LSLS     r5,r0,#1
+        0x000001ce:    b26f        o.      SXTB     r7,r5
+        0x000001d0:    09f8        ..      LSRS     r0,r7,#7
+        0x000001d2:    4020         @      ANDS     r0,r0,r4
+        0x000001d4:    b252        R.      SXTB     r2,r2
+        0x000001d6:    09d2        ..      LSRS     r2,r2,#7
+        0x000001d8:    4022        "@      ANDS     r2,r2,r4
+        0x000001da:    406a        j@      EORS     r2,r2,r5
+        0x000001dc:    9205        ..      STR      r2,[sp,#0x14]
+        0x000001de:    0052        R.      LSLS     r2,r2,#1
+        0x000001e0:    4042        B@      EORS     r2,r2,r0
+        0x000001e2:    9207        ..      STR      r2,[sp,#0x1c]
+        0x000001e4:    4051        Q@      EORS     r1,r1,r2
+        0x000001e6:    9106        ..      STR      r1,[sp,#0x18]
+        0x000001e8:    460a        .F      MOV      r2,r1
+        0x000001ea:    980c        ..      LDR      r0,[sp,#0x30]
+        0x000001ec:    4042        B@      EORS     r2,r2,r0
+        0x000001ee:    4072        r@      EORS     r2,r2,r6
+        0x000001f0:    980d        ..      LDR      r0,[sp,#0x34]
+        0x000001f2:    4042        B@      EORS     r2,r2,r0
+        0x000001f4:    980e        ..      LDR      r0,[sp,#0x38]
+        0x000001f6:    b240        @.      SXTB     r0,r0
+        0x000001f8:    09c0        ..      LSRS     r0,r0,#7
+        0x000001fa:    4020         @      ANDS     r0,r0,r4
+        0x000001fc:    9903        ..      LDR      r1,[sp,#0xc]
+        0x000001fe:    0049        I.      LSLS     r1,r1,#1
+        0x00000200:    4041        A@      EORS     r1,r1,r0
+        0x00000202:    404a        J@      EORS     r2,r2,r1
+        0x00000204:    9804        ..      LDR      r0,[sp,#0x10]
+        0x00000206:    b240        @.      SXTB     r0,r0
+        0x00000208:    09c0        ..      LSRS     r0,r0,#7
+        0x0000020a:    4020         @      ANDS     r0,r0,r4
+        0x0000020c:    005b        [.      LSLS     r3,r3,#1
+        0x0000020e:    4043        C@      EORS     r3,r3,r0
+        0x00000210:    9304        ..      STR      r3,[sp,#0x10]
+        0x00000212:    980f        ..      LDR      r0,[sp,#0x3c]
+        0x00000214:    4058        X@      EORS     r0,r0,r3
+        0x00000216:    900f        ..      STR      r0,[sp,#0x3c]
+        0x00000218:    4042        B@      EORS     r2,r2,r0
+        0x0000021a:    2003        .       MOVS     r0,#3
+        0x0000021c:    9b0b        ..      LDR      r3,[sp,#0x2c]
+        0x0000021e:    5618        .V      LDRSB    r0,[r3,r0]
+        0x00000220:    900e        ..      STR      r0,[sp,#0x38]
+        0x00000222:    09c3        ..      LSRS     r3,r0,#7
+        0x00000224:    4023        #@      ANDS     r3,r3,r4
+        0x00000226:    0045        E.      LSLS     r5,r0,#1
+        0x00000228:    406b        k@      EORS     r3,r3,r5
+        0x0000022a:    0058        X.      LSLS     r0,r3,#1
+        0x0000022c:    9003        ..      STR      r0,[sp,#0xc]
+        0x0000022e:    b247        G.      SXTB     r7,r0
+        0x00000230:    09ff        ..      LSRS     r7,r7,#7
+        0x00000232:    4027        '@      ANDS     r7,r7,r4
+        0x00000234:    b268        h.      SXTB     r0,r5
+        0x00000236:    09c0        ..      LSRS     r0,r0,#7
+        0x00000238:    4020         @      ANDS     r0,r0,r4
+        0x0000023a:    9c03        ..      LDR      r4,[sp,#0xc]
+        0x0000023c:    4060        `@      EORS     r0,r0,r4
+        0x0000023e:    0044        D.      LSLS     r4,r0,#1
+        0x00000240:    407c        |@      EORS     r4,r4,r7
+        0x00000242:    9d0e        ..      LDR      r5,[sp,#0x38]
+        0x00000244:    4065        e@      EORS     r5,r5,r4
+        0x00000246:    950e        ..      STR      r5,[sp,#0x38]
+        0x00000248:    406a        j@      EORS     r2,r2,r5
+        0x0000024a:    9f10        ..      LDR      r7,[sp,#0x40]
+        0x0000024c:    9d08        ..      LDR      r5,[sp,#0x20]
+        0x0000024e:    55ea        .U      STRB     r2,[r5,r7]
+        0x00000250:    9a05        ..      LDR      r2,[sp,#0x14]
+        0x00000252:    4050        P@      EORS     r0,r0,r2
+        0x00000254:    9a0a        ..      LDR      r2,[sp,#0x28]
+        0x00000256:    4051        Q@      EORS     r1,r1,r2
+        0x00000258:    4048        H@      EORS     r0,r0,r1
+        0x0000025a:    4046        F@      EORS     r6,r6,r0
+        0x0000025c:    405e        ^@      EORS     r6,r6,r3
+        0x0000025e:    9d06        ..      LDR      r5,[sp,#0x18]
+        0x00000260:    406e        n@      EORS     r6,r6,r5
+        0x00000262:    4066        f@      EORS     r6,r6,r4
+        0x00000264:    9f0f        ..      LDR      r7,[sp,#0x3c]
+        0x00000266:    407e        ~@      EORS     r6,r6,r7
+        0x00000268:    9a0b        ..      LDR      r2,[sp,#0x2c]
+        0x0000026a:    70d6        .p      STRB     r6,[r2,#3]
+        0x0000026c:    4059        Y@      EORS     r1,r1,r3
+        0x0000026e:    9b09        ..      LDR      r3,[sp,#0x24]
+        0x00000270:    4059        Y@      EORS     r1,r1,r3
+        0x00000272:    9c0c        ..      LDR      r4,[sp,#0x30]
+        0x00000274:    4061        a@      EORS     r1,r1,r4
+        0x00000276:    9c04        ..      LDR      r4,[sp,#0x10]
+        0x00000278:    4061        a@      EORS     r1,r1,r4
+        0x0000027a:    4069        i@      EORS     r1,r1,r5
+        0x0000027c:    9c0e        ..      LDR      r4,[sp,#0x38]
+        0x0000027e:    4061        a@      EORS     r1,r1,r4
+        0x00000280:    7091        .p      STRB     r1,[r2,#2]
+        0x00000282:    990d        ..      LDR      r1,[sp,#0x34]
+        0x00000284:    4048        H@      EORS     r0,r0,r1
+        0x00000286:    4058        X@      EORS     r0,r0,r3
+        0x00000288:    9907        ..      LDR      r1,[sp,#0x1c]
+        0x0000028a:    4048        H@      EORS     r0,r0,r1
+        0x0000028c:    4078        x@      EORS     r0,r0,r7
+        0x0000028e:    4060        `@      EORS     r0,r0,r4
+        0x00000290:    7050        Pp      STRB     r0,[r2,#1]
+        0x00000292:    9810        ..      LDR      r0,[sp,#0x40]
+        0x00000294:    1d00        ..      ADDS     r0,r0,#4
+        0x00000296:    2810        .(      CMP      r0,#0x10
+        0x00000298:    d000        ..      BEQ      {pc}+0x4 ; 0x29c
+        0x0000029a:    e769        i.      B        {pc}-0x12a ; 0x170
+        0x0000029c:    9d02        ..      LDR      r5,[sp,#8]
+        0x0000029e:    1e6d        m.      SUBS     r5,r5,#1
+        0x000002a0:    4cff        .L      LDR      r4,__arm_cp.3_2 ;  = 0
+        0x000002a2:    d000        ..      BEQ      {pc}+0x4 ; 0x2a6
+        0x000002a4:    e6fd        ..      B        {pc}-0x202 ; 0xa2
+        0x000002a6:    a83d        =.      ADD      r0,sp,#0xf4
+        0x000002a8:    7b41        A{      LDRB     r1,[r0,#0xd]
+        0x000002aa:    7a42        Bz      LDRB     r2,[r0,#9]
+        0x000002ac:    7342        Bs      STRB     r2,[r0,#0xd]
+        0x000002ae:    7942        By      LDRB     r2,[r0,#5]
+        0x000002b0:    7843        Cx      LDRB     r3,[r0,#1]
+        0x000002b2:    7143        Cq      STRB     r3,[r0,#5]
+        0x000002b4:    7242        Br      STRB     r2,[r0,#9]
+        0x000002b6:    7041        Ap      STRB     r1,[r0,#1]
+        0x000002b8:    7881        .x      LDRB     r1,[r0,#2]
+        0x000002ba:    7a82        .z      LDRB     r2,[r0,#0xa]
+        0x000002bc:    7082        .p      STRB     r2,[r0,#2]
+        0x000002be:    7281        .r      STRB     r1,[r0,#0xa]
+        0x000002c0:    7981        .y      LDRB     r1,[r0,#6]
+        0x000002c2:    7b82        .{      LDRB     r2,[r0,#0xe]
+        0x000002c4:    7182        .q      STRB     r2,[r0,#6]
+        0x000002c6:    7381        .s      STRB     r1,[r0,#0xe]
+        0x000002c8:    78c1        .x      LDRB     r1,[r0,#3]
+        0x000002ca:    79c2        .y      LDRB     r2,[r0,#7]
+        0x000002cc:    70c2        .p      STRB     r2,[r0,#3]
+        0x000002ce:    7ac2        .z      LDRB     r2,[r0,#0xb]
+        0x000002d0:    71c2        .q      STRB     r2,[r0,#7]
+        0x000002d2:    7bc2        .{      LDRB     r2,[r0,#0xf]
+        0x000002d4:    73c1        .s      STRB     r1,[r0,#0xf]
+        0x000002d6:    72c2        .r      STRB     r2,[r0,#0xb]
+        0x000002d8:    2000        .       MOVS     r0,#0
+        0x000002da:    a93d        =.      ADD      r1,sp,#0xf4
+        0x000002dc:    5c0a        .\      LDRB     r2,[r1,r0]
+        0x000002de:    5ca2        .\      LDRB     r2,[r4,r2]
+        0x000002e0:    540a        .T      STRB     r2,[r1,r0]
+        0x000002e2:    1c40        @.      ADDS     r0,r0,#1
+        0x000002e4:    2810        .(      CMP      r0,#0x10
+        0x000002e6:    d1f8        ..      BNE      {pc}-0xc ; 0x2da
+        0x000002e8:    983d        =.      LDR      r0,[sp,#0xf4]
+        0x000002ea:    9a11        ..      LDR      r2,[sp,#0x44]
+        0x000002ec:    4042        B@      EORS     r2,r2,r0
+        0x000002ee:    a93d        =.      ADD      r1,sp,#0xf4
+        0x000002f0:    700a        .p      STRB     r2,[r1,#0]
+        0x000002f2:    983e        >.      LDR      r0,[sp,#0xf8]
+        0x000002f4:    9a12        ..      LDR      r2,[sp,#0x48]
+        0x000002f6:    4042        B@      EORS     r2,r2,r0
+        0x000002f8:    710a        .q      STRB     r2,[r1,#4]
+        0x000002fa:    784a        Jx      LDRB     r2,[r1,#1]
+        0x000002fc:    a811        ..      ADD      r0,sp,#0x44
+        0x000002fe:    7843        Cx      LDRB     r3,[r0,#1]
+        0x00000300:    4053        S@      EORS     r3,r3,r2
+        0x00000302:    704b        Kp      STRB     r3,[r1,#1]
+        0x00000304:    788a        .x      LDRB     r2,[r1,#2]
+        0x00000306:    7883        .x      LDRB     r3,[r0,#2]
+        0x00000308:    4053        S@      EORS     r3,r3,r2
+        0x0000030a:    708b        .p      STRB     r3,[r1,#2]
+        0x0000030c:    78ca        .x      LDRB     r2,[r1,#3]
+        0x0000030e:    78c3        .x      LDRB     r3,[r0,#3]
+        0x00000310:    4053        S@      EORS     r3,r3,r2
+        0x00000312:    70cb        .p      STRB     r3,[r1,#3]
+        0x00000314:    794a        Jy      LDRB     r2,[r1,#5]
+        0x00000316:    7943        Cy      LDRB     r3,[r0,#5]
+        0x00000318:    4053        S@      EORS     r3,r3,r2
+        0x0000031a:    714b        Kq      STRB     r3,[r1,#5]
+        0x0000031c:    798a        .y      LDRB     r2,[r1,#6]
+        0x0000031e:    7983        .y      LDRB     r3,[r0,#6]
+        0x00000320:    4053        S@      EORS     r3,r3,r2
+        0x00000322:    718b        .q      STRB     r3,[r1,#6]
+        0x00000324:    79ca        .y      LDRB     r2,[r1,#7]
+        0x00000326:    79c3        .y      LDRB     r3,[r0,#7]
+        0x00000328:    4053        S@      EORS     r3,r3,r2
+        0x0000032a:    71cb        .q      STRB     r3,[r1,#7]
+        0x0000032c:    9a3f        ?.      LDR      r2,[sp,#0xfc]
+        0x0000032e:    9b13        ..      LDR      r3,[sp,#0x4c]
+        0x00000330:    4053        S@      EORS     r3,r3,r2
+        0x00000332:    720b        .r      STRB     r3,[r1,#8]
+        0x00000334:    7a4a        Jz      LDRB     r2,[r1,#9]
+        0x00000336:    7a43        Cz      LDRB     r3,[r0,#9]
+        0x00000338:    4053        S@      EORS     r3,r3,r2
+        0x0000033a:    724b        Kr      STRB     r3,[r1,#9]
+        0x0000033c:    7a8a        .z      LDRB     r2,[r1,#0xa]
+        0x0000033e:    7a83        .z      LDRB     r3,[r0,#0xa]
+        0x00000340:    4053        S@      EORS     r3,r3,r2
+        0x00000342:    728b        .r      STRB     r3,[r1,#0xa]
+        0x00000344:    7aca        .z      LDRB     r2,[r1,#0xb]
+        0x00000346:    7ac3        .z      LDRB     r3,[r0,#0xb]
+        0x00000348:    4053        S@      EORS     r3,r3,r2
+        0x0000034a:    72cb        .r      STRB     r3,[r1,#0xb]
+        0x0000034c:    9a40        @.      LDR      r2,[sp,#0x100]
+        0x0000034e:    9b14        ..      LDR      r3,[sp,#0x50]
+        0x00000350:    4053        S@      EORS     r3,r3,r2
+        0x00000352:    730b        .s      STRB     r3,[r1,#0xc]
+        0x00000354:    7b4a        J{      LDRB     r2,[r1,#0xd]
+        0x00000356:    7b43        C{      LDRB     r3,[r0,#0xd]
+        0x00000358:    4053        S@      EORS     r3,r3,r2
+        0x0000035a:    734b        Ks      STRB     r3,[r1,#0xd]
+        0x0000035c:    7b8a        .{      LDRB     r2,[r1,#0xe]
+        0x0000035e:    7b83        .{      LDRB     r3,[r0,#0xe]
+        0x00000360:    4053        S@      EORS     r3,r3,r2
+        0x00000362:    738b        .s      STRB     r3,[r1,#0xe]
+        0x00000364:    7bca        .{      LDRB     r2,[r1,#0xf]
+        0x00000366:    7bc0        .{      LDRB     r0,[r0,#0xf]
+        0x00000368:    4050        P@      EORS     r0,r0,r2
+        0x0000036a:    73c8        .s      STRB     r0,[r1,#0xf]
+        0x0000036c:    2210        ."      MOVS     r2,#0x10
+        0x0000036e:    9801        ..      LDR      r0,[sp,#4]
+        0x00000370:    f7fffffe    ....    BL       __aeabi_memcpy
+        0x00000374:    b041        A.      ADD      sp,sp,#0x104
+        0x00000376:    bdf0        ..      POP      {r4-r7,pc}
+    __arm_cp.3_0
+    $d.9
+        0x00000378:    00000000    ....    DCD    0 ; sbox
+    __arm_cp.3_1
+        0x0000037c:    00000000    ....    DCD    0 ; Rcon
+    __arm_cp.3_2
+        0x00000380:    00000000    ....    DCD    0 ; rsbox
+
+** Section #16 '.rel.text.aes_decrypt' (SHT_REL) [SHF_INFO_LINK]
+    Size   : 72 bytes (alignment 4)
+    Symbol table #52 '.symtab'
+    9 relocations applied to section #15 '.text.aes_decrypt'
+
+
+** Section #17 '.ARM.exidx.text.aes_decrypt' (SHT_ARM_EXIDX) [SHF_ALLOC + SHF_LINK_ORDER]
+    Size   : 8 bytes (alignment 4)
+    Address: 0x00000000
+    Link to section #15 '.text.aes_decrypt'
+
+
+** Section #18 '.rel.ARM.exidx.text.aes_decrypt' (SHT_REL) [SHF_INFO_LINK]
+    Size   : 8 bytes (alignment 4)
+    Symbol table #52 '.symtab'
+    1 relocations applied to section #17 '.ARM.exidx.text.aes_decrypt'
+
+
+** Section #19 '.text.pkcs_pad' (SHT_PROGBITS) [SHF_ALLOC + SHF_EXECINSTR]
+    Size   : 36 bytes (alignment 2)
+    Address: 0x00000000
+
+    [Anonymous symbol #30]
+    $t.10
+    pkcs_pad
+        0x00000000:    b5b0        ..      PUSH     {r4,r5,r7,lr}
+        0x00000002:    460c        .F      MOV      r4,r1
+        0x00000004:    2180        .!      MOVS     r1,#0x80
+        0x00000006:    5501        .U      STRB     r1,[r0,r4]
+        0x00000008:    210f        .!      MOVS     r1,#0xf
+        0x0000000a:    4021        !@      ANDS     r1,r1,r4
+        0x0000000c:    2210        ."      MOVS     r2,#0x10
+        0x0000000e:    1a55        U.      SUBS     r5,r2,r1
+        0x00000010:    290f        .)      CMP      r1,#0xf
+        0x00000012:    d004        ..      BEQ      {pc}+0xc ; 0x1e
+        0x00000014:    1820         .      ADDS     r0,r4,r0
+        0x00000016:    1c40        @.      ADDS     r0,r0,#1
+        0x00000018:    1e69        i.      SUBS     r1,r5,#1
+        0x0000001a:    f7fffffe    ....    BL       __aeabi_memclr
+        0x0000001e:    1928        (.      ADDS     r0,r5,r4
+        0x00000020:    b280        ..      UXTH     r0,r0
+        0x00000022:    bdb0        ..      POP      {r4,r5,r7,pc}
+
+** Section #20 '.rel.text.pkcs_pad' (SHT_REL) [SHF_INFO_LINK]
+    Size   : 8 bytes (alignment 4)
+    Symbol table #52 '.symtab'
+    1 relocations applied to section #19 '.text.pkcs_pad'
+
+
+** Section #21 '.ARM.exidx.text.pkcs_pad' (SHT_ARM_EXIDX) [SHF_ALLOC + SHF_LINK_ORDER]
+    Size   : 8 bytes (alignment 4)
+    Address: 0x00000000
+    Link to section #19 '.text.pkcs_pad'
+
+
+** Section #22 '.rel.ARM.exidx.text.pkcs_pad' (SHT_REL) [SHF_INFO_LINK]
+    Size   : 8 bytes (alignment 4)
+    Symbol table #52 '.symtab'
+    1 relocations applied to section #21 '.ARM.exidx.text.pkcs_pad'
+
+
+** Section #23 '.text.aes_ecb_encrypt' (SHT_PROGBITS) [SHF_ALLOC + SHF_EXECINSTR]
+    Size   : 126 bytes (alignment 2)
+    Address: 0x00000000
+
+    [Anonymous symbol #32]
+    $t.11
+    aes_ecb_encrypt
+        0x00000000:    b570        p.      PUSH     {r4-r6,lr}
+        0x00000002:    b084        ..      SUB      sp,sp,#0x10
+        0x00000004:    4605        .F      MOV      r5,r0
+        0x00000006:    0910        ..      LSRS     r0,r2,#4
+        0x00000008:    b2c6        ..      UXTB     r6,r0
+        0x0000000a:    2e00        ..      CMP      r6,#0
+        0x0000000c:    d035        5.      BEQ      {pc}+0x6e ; 0x7a
+        0x0000000e:    460c        .F      MOV      r4,r1
+        0x00000010:    7b20         {      LDRB     r0,[r4,#0xc]
+        0x00000012:    7b61        a{      LDRB     r1,[r4,#0xd]
+        0x00000014:    0209        ..      LSLS     r1,r1,#8
+        0x00000016:    1808        ..      ADDS     r0,r1,r0
+        0x00000018:    7ba1        .{      LDRB     r1,[r4,#0xe]
+        0x0000001a:    7be2        .{      LDRB     r2,[r4,#0xf]
+        0x0000001c:    0212        ..      LSLS     r2,r2,#8
+        0x0000001e:    1851        Q.      ADDS     r1,r2,r1
+        0x00000020:    0409        ..      LSLS     r1,r1,#16
+        0x00000022:    1808        ..      ADDS     r0,r1,r0
+        0x00000024:    9003        ..      STR      r0,[sp,#0xc]
+        0x00000026:    7a20         z      LDRB     r0,[r4,#8]
+        0x00000028:    7a61        az      LDRB     r1,[r4,#9]
+        0x0000002a:    0209        ..      LSLS     r1,r1,#8
+        0x0000002c:    1808        ..      ADDS     r0,r1,r0
+        0x0000002e:    7aa1        .z      LDRB     r1,[r4,#0xa]
+        0x00000030:    7ae2        .z      LDRB     r2,[r4,#0xb]
+        0x00000032:    0212        ..      LSLS     r2,r2,#8
+        0x00000034:    1851        Q.      ADDS     r1,r2,r1
+        0x00000036:    0409        ..      LSLS     r1,r1,#16
+        0x00000038:    1808        ..      ADDS     r0,r1,r0
+        0x0000003a:    9002        ..      STR      r0,[sp,#8]
+        0x0000003c:    7920         y      LDRB     r0,[r4,#4]
+        0x0000003e:    7961        ay      LDRB     r1,[r4,#5]
+        0x00000040:    0209        ..      LSLS     r1,r1,#8
+        0x00000042:    1808        ..      ADDS     r0,r1,r0
+        0x00000044:    79a1        .y      LDRB     r1,[r4,#6]
+        0x00000046:    79e2        .y      LDRB     r2,[r4,#7]
+        0x00000048:    0212        ..      LSLS     r2,r2,#8
+        0x0000004a:    1851        Q.      ADDS     r1,r2,r1
+        0x0000004c:    0409        ..      LSLS     r1,r1,#16
+        0x0000004e:    1808        ..      ADDS     r0,r1,r0
+        0x00000050:    9001        ..      STR      r0,[sp,#4]
+        0x00000052:    7820         x      LDRB     r0,[r4,#0]
+        0x00000054:    7861        ax      LDRB     r1,[r4,#1]
+        0x00000056:    0209        ..      LSLS     r1,r1,#8
+        0x00000058:    1808        ..      ADDS     r0,r1,r0
+        0x0000005a:    78a1        .x      LDRB     r1,[r4,#2]
+        0x0000005c:    78e2        .x      LDRB     r2,[r4,#3]
+        0x0000005e:    0212        ..      LSLS     r2,r2,#8
+        0x00000060:    1851        Q.      ADDS     r1,r2,r1
+        0x00000062:    0409        ..      LSLS     r1,r1,#16
+        0x00000064:    1808        ..      ADDS     r0,r1,r0
+        0x00000066:    9000        ..      STR      r0,[sp,#0]
+        0x00000068:    4668        hF      MOV      r0,sp
+        0x0000006a:    4621        !F      MOV      r1,r4
+        0x0000006c:    462a        *F      MOV      r2,r5
+        0x0000006e:    f7fffffe    ....    BL       aes_encrypt ; 0x0 Section #11
+        0x00000072:    1e76        v.      SUBS     r6,r6,#1
+        0x00000074:    3410        .4      ADDS     r4,r4,#0x10
+        0x00000076:    2e00        ..      CMP      r6,#0
+        0x00000078:    d1ca        ..      BNE      {pc}-0x68 ; 0x10
+        0x0000007a:    b004        ..      ADD      sp,sp,#0x10
+        0x0000007c:    bd70        p.      POP      {r4-r6,pc}
+
+** Section #24 '.rel.text.aes_ecb_encrypt' (SHT_REL) [SHF_INFO_LINK]
+    Size   : 8 bytes (alignment 4)
+    Symbol table #52 '.symtab'
+    1 relocations applied to section #23 '.text.aes_ecb_encrypt'
+
+
+** Section #25 '.ARM.exidx.text.aes_ecb_encrypt' (SHT_ARM_EXIDX) [SHF_ALLOC + SHF_LINK_ORDER]
+    Size   : 8 bytes (alignment 4)
+    Address: 0x00000000
+    Link to section #23 '.text.aes_ecb_encrypt'
+
+
+** Section #26 '.rel.ARM.exidx.text.aes_ecb_encrypt' (SHT_REL) [SHF_INFO_LINK]
+    Size   : 8 bytes (alignment 4)
+    Symbol table #52 '.symtab'
+    1 relocations applied to section #25 '.ARM.exidx.text.aes_ecb_encrypt'
+
+
+** Section #27 '.text.aes_ecb_decrypt' (SHT_PROGBITS) [SHF_ALLOC + SHF_EXECINSTR]
+    Size   : 126 bytes (alignment 2)
+    Address: 0x00000000
+
+    [Anonymous symbol #34]
+    $t.12
+    aes_ecb_decrypt
+        0x00000000:    b570        p.      PUSH     {r4-r6,lr}
+        0x00000002:    b084        ..      SUB      sp,sp,#0x10
+        0x00000004:    4605        .F      MOV      r5,r0
+        0x00000006:    0910        ..      LSRS     r0,r2,#4
+        0x00000008:    b2c6        ..      UXTB     r6,r0
+        0x0000000a:    2e00        ..      CMP      r6,#0
+        0x0000000c:    d035        5.      BEQ      {pc}+0x6e ; 0x7a
+        0x0000000e:    460c        .F      MOV      r4,r1
+        0x00000010:    7b20         {      LDRB     r0,[r4,#0xc]
+        0x00000012:    7b61        a{      LDRB     r1,[r4,#0xd]
+        0x00000014:    0209        ..      LSLS     r1,r1,#8
+        0x00000016:    1808        ..      ADDS     r0,r1,r0
+        0x00000018:    7ba1        .{      LDRB     r1,[r4,#0xe]
+        0x0000001a:    7be2        .{      LDRB     r2,[r4,#0xf]
+        0x0000001c:    0212        ..      LSLS     r2,r2,#8
+        0x0000001e:    1851        Q.      ADDS     r1,r2,r1
+        0x00000020:    0409        ..      LSLS     r1,r1,#16
+        0x00000022:    1808        ..      ADDS     r0,r1,r0
+        0x00000024:    9003        ..      STR      r0,[sp,#0xc]
+        0x00000026:    7a20         z      LDRB     r0,[r4,#8]
+        0x00000028:    7a61        az      LDRB     r1,[r4,#9]
+        0x0000002a:    0209        ..      LSLS     r1,r1,#8
+        0x0000002c:    1808        ..      ADDS     r0,r1,r0
+        0x0000002e:    7aa1        .z      LDRB     r1,[r4,#0xa]
+        0x00000030:    7ae2        .z      LDRB     r2,[r4,#0xb]
+        0x00000032:    0212        ..      LSLS     r2,r2,#8
+        0x00000034:    1851        Q.      ADDS     r1,r2,r1
+        0x00000036:    0409        ..      LSLS     r1,r1,#16
+        0x00000038:    1808        ..      ADDS     r0,r1,r0
+        0x0000003a:    9002        ..      STR      r0,[sp,#8]
+        0x0000003c:    7920         y      LDRB     r0,[r4,#4]
+        0x0000003e:    7961        ay      LDRB     r1,[r4,#5]
+        0x00000040:    0209        ..      LSLS     r1,r1,#8
+        0x00000042:    1808        ..      ADDS     r0,r1,r0
+        0x00000044:    79a1        .y      LDRB     r1,[r4,#6]
+        0x00000046:    79e2        .y      LDRB     r2,[r4,#7]
+        0x00000048:    0212        ..      LSLS     r2,r2,#8
+        0x0000004a:    1851        Q.      ADDS     r1,r2,r1
+        0x0000004c:    0409        ..      LSLS     r1,r1,#16
+        0x0000004e:    1808        ..      ADDS     r0,r1,r0
+        0x00000050:    9001        ..      STR      r0,[sp,#4]
+        0x00000052:    7820         x      LDRB     r0,[r4,#0]
+        0x00000054:    7861        ax      LDRB     r1,[r4,#1]
+        0x00000056:    0209        ..      LSLS     r1,r1,#8
+        0x00000058:    1808        ..      ADDS     r0,r1,r0
+        0x0000005a:    78a1        .x      LDRB     r1,[r4,#2]
+        0x0000005c:    78e2        .x      LDRB     r2,[r4,#3]
+        0x0000005e:    0212        ..      LSLS     r2,r2,#8
+        0x00000060:    1851        Q.      ADDS     r1,r2,r1
+        0x00000062:    0409        ..      LSLS     r1,r1,#16
+        0x00000064:    1808        ..      ADDS     r0,r1,r0
+        0x00000066:    9000        ..      STR      r0,[sp,#0]
+        0x00000068:    4668        hF      MOV      r0,sp
+        0x0000006a:    4621        !F      MOV      r1,r4
+        0x0000006c:    462a        *F      MOV      r2,r5
+        0x0000006e:    f7fffffe    ....    BL       aes_decrypt ; 0x0 Section #15
+        0x00000072:    1e76        v.      SUBS     r6,r6,#1
+        0x00000074:    3410        .4      ADDS     r4,r4,#0x10
+        0x00000076:    2e00        ..      CMP      r6,#0
+        0x00000078:    d1ca        ..      BNE      {pc}-0x68 ; 0x10
+        0x0000007a:    b004        ..      ADD      sp,sp,#0x10
+        0x0000007c:    bd70        p.      POP      {r4-r6,pc}
+
+** Section #28 '.rel.text.aes_ecb_decrypt' (SHT_REL) [SHF_INFO_LINK]
+    Size   : 8 bytes (alignment 4)
+    Symbol table #52 '.symtab'
+    1 relocations applied to section #27 '.text.aes_ecb_decrypt'
+
+
+** Section #29 '.ARM.exidx.text.aes_ecb_decrypt' (SHT_ARM_EXIDX) [SHF_ALLOC + SHF_LINK_ORDER]
+    Size   : 8 bytes (alignment 4)
+    Address: 0x00000000
+    Link to section #27 '.text.aes_ecb_decrypt'
+
+
+** Section #30 '.rel.ARM.exidx.text.aes_ecb_decrypt' (SHT_REL) [SHF_INFO_LINK]
+    Size   : 8 bytes (alignment 4)
+    Symbol table #52 '.symtab'
+    1 relocations applied to section #29 '.ARM.exidx.text.aes_ecb_decrypt'
+
+
+** Section #31 '.text.Temp_Convert_toZs' (SHT_PROGBITS) [SHF_ALLOC + SHF_EXECINSTR]
+    Size   : 48 bytes (alignment 4)
+    Address: 0x00000000
+
+    [Anonymous symbol #36]
+    $t.13
+    Temp_Convert_toZs
+        0x00000000:    4aff        .J      LDR      r2,__arm_cp.7_0 ;  = 0x2710
+        0x00000002:    4290        .B      CMP      r0,r2
+        0x00000004:    4601        .F      MOV      r1,r0
+        0x00000006:    d300        ..      BCC      {pc}+0x4 ; 0xa
+        0x00000008:    4611        .F      MOV      r1,r2
+        0x0000000a:    0940        @.      LSRS     r0,r0,#5
+        0x0000000c:    287d        }(      CMP      r0,#0x7d
+        0x0000000e:    d303        ..      BCC      {pc}+0xa ; 0x18
+        0x00000010:    48ff        .H      LDR      r0,__arm_cp.7_1 ;  = 0xfffff060
+        0x00000012:    1808        ..      ADDS     r0,r1,r0
+        0x00000014:    b280        ..      UXTH     r0,r0
+        0x00000016:    4770        pG      BX       lr
+        0x00000018:    207d        }       MOVS     r0,#0x7d
+        0x0000001a:    0140        @.      LSLS     r0,r0,#5
+        0x0000001c:    1a41        A.      SUBS     r1,r0,r1
+        0x0000001e:    2001        .       MOVS     r0,#1
+        0x00000020:    03c0        ..      LSLS     r0,r0,#15
+        0x00000022:    4308        .C      ORRS     r0,r0,r1
+        0x00000024:    b280        ..      UXTH     r0,r0
+        0x00000026:    4770        pG      BX       lr
+    __arm_cp.7_0
+    $d.14
+        0x00000028:    00002710    .'..    DCD    10000
+    __arm_cp.7_1
+        0x0000002c:    fffff060    `...    DCD    4294963296
+
+** Section #32 '.rel.text.Temp_Convert_toZs' (SHT_REL) [SHF_INFO_LINK]
+    Size   : 16 bytes (alignment 4)
+    Symbol table #52 '.symtab'
+    2 relocations applied to section #31 '.text.Temp_Convert_toZs'
+
+
+** Section #33 '.ARM.exidx.text.Temp_Convert_toZs' (SHT_ARM_EXIDX) [SHF_ALLOC + SHF_LINK_ORDER]
+    Size   : 8 bytes (alignment 4)
+    Address: 0x00000000
+    Link to section #31 '.text.Temp_Convert_toZs'
+
+
+** Section #34 '.rel.ARM.exidx.text.Temp_Convert_toZs' (SHT_REL) [SHF_INFO_LINK]
+    Size   : 8 bytes (alignment 4)
+    Symbol table #52 '.symtab'
+    1 relocations applied to section #33 '.ARM.exidx.text.Temp_Convert_toZs'
+
+
+** Section #35 '.text.Temp_Convert_fromZs' (SHT_PROGBITS) [SHF_ALLOC + SHF_EXECINSTR]
+    Size   : 40 bytes (alignment 4)
+    Address: 0x00000000
+
+    [Anonymous symbol #41]
+    $t.15
+    Temp_Convert_fromZs
+        0x00000000:    b201        ..      SXTH     r1,r0
+        0x00000002:    2900        .)      CMP      r1,#0
+        0x00000004:    d502        ..      BPL      {pc}+0x8 ; 0xc
+        0x00000006:    49ff        .I      LDR      r1,__arm_cp.8_0 ;  = 0x7fff46c0
+        0x00000008:    4008        .@      ANDS     r0,r0,r1
+        0x0000000a:    4240        @B      RSBS     r0,r0,#0
+        0x0000000c:    217d        }!      MOVS     r1,#0x7d
+        0x0000000e:    0149        I.      LSLS     r1,r1,#5
+        0x00000010:    1840        @.      ADDS     r0,r0,r1
+        0x00000012:    b280        ..      UXTH     r0,r0
+        0x00000014:    49ff        .I      LDR      r1,__arm_cp.8_1 ;  = 0x2710
+        0x00000016:    4288        .B      CMP      r0,r1
+        0x00000018:    d300        ..      BCC      {pc}+0x4 ; 0x1c
+        0x0000001a:    4608        .F      MOV      r0,r1
+        0x0000001c:    4770        pG      BX       lr
+        0x0000001e:    46c0        .F      MOV      r8,r8
+    __arm_cp.8_0
+    $d.16
+        0x00000020:    00007fff    ....    DCD    32767
+    __arm_cp.8_1
+        0x00000024:    00002710    .'..    DCD    10000
+
+** Section #36 '.rel.text.Temp_Convert_fromZs' (SHT_REL) [SHF_INFO_LINK]
+    Size   : 16 bytes (alignment 4)
+    Symbol table #52 '.symtab'
+    2 relocations applied to section #35 '.text.Temp_Convert_fromZs'
+
+
+** Section #37 '.ARM.exidx.text.Temp_Convert_fromZs' (SHT_ARM_EXIDX) [SHF_ALLOC + SHF_LINK_ORDER]
+    Size   : 8 bytes (alignment 4)
+    Address: 0x00000000
+    Link to section #35 '.text.Temp_Convert_fromZs'
+
+
+** Section #38 '.rel.ARM.exidx.text.Temp_Convert_fromZs' (SHT_REL) [SHF_INFO_LINK]
+    Size   : 8 bytes (alignment 4)
+    Symbol table #52 '.symtab'
+    1 relocations applied to section #37 '.ARM.exidx.text.Temp_Convert_fromZs'
+
+
+** Section #39 '.text.temp_convert' (SHT_PROGBITS) [SHF_ALLOC + SHF_EXECINSTR]
+    Size   : 40 bytes (alignment 4)
+    Address: 0x00000000
+
+    [Anonymous symbol #46]
+    $t.17
+    temp_convert
+        0x00000000:    b202        ..      SXTH     r2,r0
+        0x00000002:    2a00        .*      CMP      r2,#0
+        0x00000004:    d401        ..      BMI      {pc}+0x6 ; 0xa
+        0x00000006:    220a        ."      MOVS     r2,#0xa
+        0x00000008:    e001        ..      B        {pc}+0x6 ; 0xe
+        0x0000000a:    2209        ."      MOVS     r2,#9
+        0x0000000c:    43d2        .C      MVNS     r2,r2
+        0x0000000e:    4bff        .K      LDR      r3,__arm_cp.9_0 ;  = 0x7fff4770
+        0x00000010:    4018        .@      ANDS     r0,r0,r3
+        0x00000012:    4350        PC      MULS     r0,r2,r0
+        0x00000014:    7008        .p      STRB     r0,[r1,#0]
+        0x00000016:    0e02        ..      LSRS     r2,r0,#24
+        0x00000018:    70ca        .p      STRB     r2,[r1,#3]
+        0x0000001a:    0c02        ..      LSRS     r2,r0,#16
+        0x0000001c:    708a        .p      STRB     r2,[r1,#2]
+        0x0000001e:    0a00        ..      LSRS     r0,r0,#8
+        0x00000020:    7048        Hp      STRB     r0,[r1,#1]
+        0x00000022:    4770        pG      BX       lr
+    __arm_cp.9_0
+    $d.18
+        0x00000024:    00007fff    ....    DCD    32767
+
+** Section #40 '.rel.text.temp_convert' (SHT_REL) [SHF_INFO_LINK]
+    Size   : 8 bytes (alignment 4)
+    Symbol table #52 '.symtab'
+    1 relocations applied to section #39 '.text.temp_convert'
+
+
+** Section #41 '.ARM.exidx.text.temp_convert' (SHT_ARM_EXIDX) [SHF_ALLOC + SHF_LINK_ORDER]
+    Size   : 8 bytes (alignment 4)
+    Address: 0x00000000
+    Link to section #39 '.text.temp_convert'
+
+
+** Section #42 '.rel.ARM.exidx.text.temp_convert' (SHT_REL) [SHF_INFO_LINK]
+    Size   : 8 bytes (alignment 4)
+    Symbol table #52 '.symtab'
+    1 relocations applied to section #41 '.ARM.exidx.text.temp_convert'
+
+
+** Section #43 '.rodata.sbox' (SHT_PROGBITS) [SHF_ALLOC]
+    Size   : 256 bytes
+    Address: 0x00000000
+
+
+** Section #44 '.rodata.rsbox' (SHT_PROGBITS) [SHF_ALLOC]
+    Size   : 256 bytes
+    Address: 0x00000000
+
+
+** Section #45 '.rodata.Rcon' (SHT_PROGBITS) [SHF_ALLOC]
+    Size   : 10 bytes
+    Address: 0x00000000
+
+
+** Section #46 '.rodata.divisors64' (SHT_PROGBITS) [SHF_ALLOC]
+    Size   : 80 bytes (alignment 8)
+    Address: 0x00000000
+
+
+** Section #47 '.comment' (SHT_PROGBITS) [SHF_MERGE + SHF_STRINGS]
+    Size   : 69 bytes
+
+
+** Section #48 '.note.GNU-stack' (SHT_PROGBITS)
+    Size   : 0 bytes
+
+
+** Section #49 '.ARM.attributes' (SHT_ARM_ATTRIBUTES)
+    Size   : 84 bytes
+
+
+** Section #50 '.debug_frame' (SHT_PROGBITS)
+    Size   : 280 bytes (alignment 4)
+
+
+** Section #51 '.rel.debug_frame' (SHT_REL) [SHF_INFO_LINK]
+    Size   : 160 bytes (alignment 4)
+    Symbol table #52 '.symtab'
+    20 relocations applied to section #50 '.debug_frame'
+
+
+** Section #52 '.symtab' (SHT_SYMTAB)
+    Size   : 1120 bytes (alignment 4)
+    String table #1 '.strtab'
+    Last local symbol no. 51
+
+

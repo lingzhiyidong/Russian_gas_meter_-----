@@ -1,0 +1,7 @@
+-I"C:\Users\Admin\Desktop\desktop_file\workspace\Russian_gas_meter\S\Russian_gas_meter\v2.1\example\source"
+-I"C:\Users\Admin\Desktop\desktop_file\workspace\Russian_gas_meter\S\Russian_gas_meter\v2.1\example\driver"
+-I"C:\Users\Admin\Desktop\desktop_file\workspace\Russian_gas_meter\S\Russian_gas_meter\v2.1\example\driver\inc"
+-I"C:\Users\Admin\Desktop\desktop_file\workspace\Russian_gas_meter\S\Russian_gas_meter\v2.1\common"
+-I"C:\Users\Admin\Desktop\desktop_file\workspace\Russian_gas_meter\S\Russian_gas_meter\v2.1\app"
+-I"C:\Users\Admin\Desktop\desktop_file\workspace\Russian_gas_meter\S\Russian_gas_meter\v2.1\example\server"
+-I"C:\Users\Admin\AppData\Local\Arm\Packs\ARM\CMSIS\5.9.0\CMSIS\Core\Include"
