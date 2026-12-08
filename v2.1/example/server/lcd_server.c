@@ -487,9 +487,30 @@ static void LCD_Mod_Dev(LCD_DisplayTypeDef *disp)
 		buffer[i] = tempVer[i];
 	}
 	
-	snprintf(&buffer[4],3, "%u",g_dev_info.sw_ver);	
-	Disp_ShowIcon(disp,LCD_ICON_DOT3); 
-	Disp_ShowIcon(disp,LCD_ICON_DOT4); 
+	uint16_t ver = g_dev_info.sw_ver;
+	if (ver >= 1000) {
+		buffer[4] = (char)('0' + (ver / 1000) % 10);
+		buffer[5] = (char)('0' + (ver / 100) % 10);
+		buffer[6] = (char)('0' + (ver / 10) % 10);
+		buffer[7] = (char)('0' + ver % 10);
+	} else if (ver >= 100) {
+		buffer[4] = (char)('0' + (ver / 100) % 10);
+		buffer[5] = (char)('0' + (ver / 10) % 10);
+		buffer[6] = (char)('0' + ver % 10);
+	} else if (ver >= 10) {
+		buffer[4] = (char)('0' + (ver / 10) % 10);
+		buffer[5] = (char)('0' + ver % 10);
+	} else {
+		buffer[4] = (char)('0' + ver % 10);
+	}
+
+	if (ver >= 1000) {
+		Disp_ShowIcon(disp,LCD_ICON_DOT4);
+		Disp_ShowIcon(disp,LCD_ICON_DOT5);
+	} else {
+		Disp_ShowIcon(disp,LCD_ICON_DOT3);
+		Disp_ShowIcon(disp,LCD_ICON_DOT4);
+	}
 	LCD_Show(buffer,8,disp);
 	return;
 }
@@ -500,7 +521,7 @@ static void LCD_CRC_Dev(LCD_DisplayTypeDef *disp)
 
 	DDL_ZERO_STRUCT(disp->bitFie); 	
 	
-	snprintf(&buffer[2], 4, "%X", g_dev_info.CRC16);
+	snprintf(&buffer[2], 5, "%04X", g_dev_info.CRC16);
 	LCD_Show(buffer,8,disp);
 	return;
 }

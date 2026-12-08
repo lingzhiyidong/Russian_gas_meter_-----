@@ -4,7 +4,7 @@
 
 mod_dev_p g_dev_info={
 	  .model=3,     	 // 表端型号，默认G4
-    .sw_ver=312,     // 软件版本，如 "V1.2.3"
+    .sw_ver=1010,     // 软件版本：major*100+minor*10+patch，1010 = V10.1.0
     .serial_id={0},    // 序列号/表号
     .prod_date =__DATE__   // 编辑日期，格式：Jun 25 2026 或 距某基准日的天数
 };

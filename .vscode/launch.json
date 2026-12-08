@@ -37,13 +37,13 @@
             "request": "launch",
             "servertype": "jlink",
             "serverpath": "C:/Program Files/SEGGER/JLink_V944/JLinkGDBServerCL.exe",
-            "device": "HC32L196MCTA",
+            "device": "HC32L19X",
             "interface": "swd",
             // 注意：cortex-debug 的 J-Link 实现**不认 "speed" 属性**，速度只能通过
             // serverArgs 传给 JLinkGDBServer（它内部固定拼 -device/-if/-port，
             // 不加 -speed，默认跑 4000kHz）。
             // 调试构建（保留 SWD）实测 4000 可用；正式固件（SWD 已关）才需要降到 1000。
-            "serverArgs": ["-speed", "4000"],
+            "serverArgs": ["-speed", "1000"],
 
 
             "armToolchainPath": "C:/Users/Admin/.eide/tools/gcc_arm/bin",
@@ -69,7 +69,7 @@
             "request": "launch",
             "servertype": "jlink",
             "serverpath": "C:/Program Files/SEGGER/JLink_V944/JLinkGDBServerCL.exe",
-            "device": "HC32L196MCTA",
+            "device": "HC32L19X",
             "interface": "swd",
             // ⚠ 实测：4000 kHz 时 GDB Server 连不上目标（报 "Could not connect to target"），
             //    降到 1000 kHz 才能连上。原因是固件把 SWD 引脚复用成 GPIO 后信号质量变差。
@@ -99,7 +99,7 @@
             "request": "attach",
             "servertype": "jlink",
             "serverpath": "C:/Program Files/SEGGER/JLink_V944/JLinkGDBServerCL.exe",
-            "device": "HC32L196MCTA",
+            "device": "HC32L19X",
             "interface": "swd",
             // ⚠ 实测：4000 kHz 时 GDB Server 连不上目标（报 "Could not connect to target"），
             //    降到 1000 kHz 才能连上。原因是固件把 SWD 引脚复用成 GPIO 后信号质量变差。

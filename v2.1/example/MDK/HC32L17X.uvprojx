@@ -314,7 +314,7 @@
           </ArmAdsMisc>
           <Cads>
             <interw>1</interw>
-            <Optim>1</Optim>
+            <Optim>2</Optim>
             <oTime>0</oTime>
             <SplitLS>0</SplitLS>
             <OneElfS>1</OneElfS>
@@ -338,7 +338,7 @@
             <v6Rtti>0</v6Rtti>
             <VariousControls>
               <MiscControls></MiscControls>
-              <Define>DEBUG_SKIP_CRC</Define>
+              <Define></Define>
               <Undefine></Undefine>
               <IncludePath>..\source;..\driver;..\driver\inc;..\..\common;..\..\app;..\server</IncludePath>
             </VariousControls>
@@ -699,6 +699,11 @@
               <FileName>lptim.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\driver\src\lptim.c</FilePath>
+            </File>
+            <File>
+              <FileName>timer3.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\driver\src\timer3.c</FilePath>
             </File>
             <File>
               <FileName>lpm.c</FileName>

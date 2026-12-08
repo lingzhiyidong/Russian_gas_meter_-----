@@ -3,15 +3,31 @@
 #include "uart.h"
 #include "common_util.h"
 #include "time_har.h"
+#include "timer3.h"
+#include "comm_ht_server.h"
+#include "sys_run.h"
+#include "flash.h"
+
+#define HOST_TIMER_UART 0
 Upload_t upData={
 	.rxDataLen=0,
 	.frame_head=0,
 	.rxLen=0
 };
 void RiEn(void){Gpio_SetIO(GpioPortB, GpioPin5);}// 打开接收	
-static void RiDn(void){Gpio_ClrIO(GpioPortB, GpioPin5);}// 关闭接收	
+static void RiDn(void){Gpio_ClrIO(GpioPortB, GpioPin5);}
+static void Host_PutRxByte(uint8_t Rdata);
+static void HostTimerUart_Init(void);
+static void HostTimerUart_Stop(void);
+static void HostTimerUart_Start(void);
+// 关闭接收	
 
 static drv_upload_t s_upload_cb = NULL;
+
+static void Host_UploadDone(void)
+{
+	if (s_upload_cb != NULL) s_upload_cb();
+}
 void Up_Dev_Init(uint8_t *data,drv_upload_t cb)
 {
 	if(data == NULL) return;
@@ -22,6 +38,123 @@ void Up_Dev_Init(uint8_t *data,drv_upload_t cb)
 
 
 //表头上位机===================================================
+/* [timer] timer-based software UART RX */
+#define HOST_TIMER_ARR 833u
+static volatile uint8_t host_timer_active=0;
+static volatile uint8_t host_timer_tick=0;
+static volatile uint8_t host_timer_data=0;
+
+static void Host_PutRxByte(uint8_t Rdata)
+{
+    if (upData.rxLen >= 127)
+    {
+        upData.rxLen = 0;
+        upData.frame_head = 0;
+    }
+    if (upData.rxLen == 0) upData.frame_head = Rdata;
+    if (upData.rxLen >= 3)
+    {
+        uint16_t frameLen = (uint16_t)(upData.rx_data[1] | ((uint16_t)upData.rx_data[2] << 8));
+        if (frameLen > 127) { upData.rxLen = 0; upData.frame_head = 0; }
+    }
+    if (upData.frame_head == 0xA8 || upData.frame_head == 0x68)
+        upData.rx_data[upData.rxLen++] = Rdata;
+
+    if (upData.frame_head == 0xA8)
+    {
+        if (upData.rxLen > 3 && upData.rxLen >= (uint16_t)(upData.rx_data[2] << 8 | upData.rx_data[1]))
+        {
+            upData.rxDataLen = upData.rxLen;
+            upData.rxLen = 0;
+            RiDn();
+            Host_UploadDone();
+        }
+    }
+    else if (upData.rx_data[0] == 0x68 && upData.rxLen > 3)
+    {
+        if (upData.rx_data[2] == 0xE1 && upData.rx_data[3] == 0xA1)
+        {
+            if (upData.rxLen >= upData.rx_data[1])
+            {
+                upData.rxDataLen = upData.rxLen; upData.rxLen = 0; upData.frame_head = 0xAB; RiDn();
+                Host_UploadDone();
+            }
+        }
+        else if (upData.rxLen >= upData.rx_data[2])
+        {
+            upData.rxDataLen = upData.rxLen; upData.rxLen = 0; RiDn();
+            Host_UploadDone();
+        }
+    }
+}
+
+static void HostTimerUart_Stop(void)
+{
+    Tim3_M0_Stop();
+    host_timer_active = 0;
+}
+
+static void HostTimerUart_Finish(void)
+{
+    HostTimerUart_Stop();
+    Gpio_ClearIrq(GpioPortB, GpioPin7);
+    Gpio_EnableIrq(GpioPortB, GpioPin7, GpioIrqFalling);
+}
+
+static void HostTimerUart_Init(void)
+{
+    stc_tim3_mode0_cfg_t cfg;
+    DDL_ZERO_STRUCT(cfg);
+    Sysctrl_SetPeripheralGate(SysctrlPeripheralTim3, TRUE);
+    cfg.enWorkMode = Tim3WorkMode0;
+    cfg.enGateP = Tim3GatePositive;
+    cfg.bEnGate = FALSE;
+    cfg.enPRS = Tim3PCLKDiv1;
+    cfg.bEnTog = FALSE;
+    cfg.enCT = Tim3Timer;
+    cfg.enCntMode = Tim316bitArrMode;
+    Tim3_Mode0_Init(&cfg);
+    Tim3_M0_ARRSet(HOST_TIMER_ARR);
+    Tim3_M0_Cnt16Set(0);
+    Tim3_ClearAllIntFlag();
+    Tim3_Mode0_EnableIrq();
+    EnableNvic(TIM3_IRQn, IrqLevel0, TRUE);
+    Tim3_M0_Stop();
+}
+
+static void HostTimerUart_Start(void)
+{
+    host_timer_tick = 0;
+    host_timer_data = 0;
+    host_timer_active = 1;
+    Tim3_M0_Cnt16Set(0);
+    Tim3_M0_Run();
+}
+
+void Tim3_IRQHandler(void)
+{
+    if (!Tim3_GetIntFlag(Tim3UevIrq)) return;
+    Tim3_ClearIntFlag(Tim3UevIrq);
+    if (!host_timer_active) return;
+    host_timer_tick++;
+    if (host_timer_tick == 1)
+    {
+        if (Gpio_GetInputIO(GpioPortB, GpioPin7)) HostTimerUart_Finish();
+    }
+    else if (host_timer_tick >= 8 && host_timer_tick <= 64 && ((host_timer_tick - 8) % 8) == 0)
+    {
+        host_timer_data >>= 1;
+        if (Gpio_GetInputIO(GpioPortB, GpioPin7)) host_timer_data |= 0x80;
+    }
+    else if (host_timer_tick >= 72)
+    {
+        uint8_t stop = Gpio_GetInputIO(GpioPortB, GpioPin7);
+        uint8_t data = host_timer_data;
+        HostTimerUart_Finish();
+        if (stop) Host_PutRxByte(data);
+    }
+}
+
 #define SIMUART_TX_GPIO_PORT    GpioPortB
 #define SIMUART_TX_GPIO_PIN     GpioPin6
 
@@ -31,10 +164,11 @@ void Up_Dev_Init(uint8_t *data,drv_upload_t cb)
 // GPIO 操作宏（模拟UART必需）
 //===============================
 
-#define RX_READ()           Gpio_GetInputIO(SIMUART_RX_GPIO_PORT, SIMUART_RX_GPIO_PIN)
+#define Gpio_GetInputIO(GpioPortB, GpioPin7)           Gpio_GetInputIO(SIMUART_RX_GPIO_PORT, SIMUART_RX_GPIO_PIN)
 
 void Host_Pc_Close(void)
 {
+	HostTimerUart_Stop();  // [timer]
 	Uart_ClrStatus(M0P_UART0,UartRC);                ///<清接收请求
   Uart_ClrStatus(M0P_UART0,UartTC);                ///<清接收请求
 	EnableNvic(UART0_2_IRQn, IrqLevel3, FALSE);//关闭中断
@@ -134,6 +268,7 @@ void Host_Pc_Init(void)
     Gpio_Init(GpioPortB, GpioPin7, &stcGpioCfg);
 		Gpio_EnableIrq(GpioPortB, GpioPin7, GpioIrqFalling);
 		EnableNvic(PORTB_IRQn, IrqLevel3, TRUE);
+		HostTimerUart_Init();  // [timer]
 
 }
 
@@ -205,7 +340,7 @@ void Uart0_IRQHandler(void)
 								upData.rxLen = 0;
 								upData.frame_head = upData.rx_data[0];
 								RiDn();
-								if (s_upload_cb != NULL) s_upload_cb();
+								Host_UploadDone();
 							uart0_Close();
 						}
 				}
@@ -219,7 +354,7 @@ void Uart0_IRQHandler(void)
 										upData.rxLen = 0;
 										upData.frame_head = 0xAB;
 										RiDn();
-										if (s_upload_cb != NULL) s_upload_cb();
+										Host_UploadDone();
 									uart0_Close();
 								}
 						}
@@ -231,7 +366,7 @@ void Uart0_IRQHandler(void)
 										upData.rxLen = 0;
 										upData.frame_head = upData.rx_data[0];
 										RiDn();
-										if (s_upload_cb != NULL) s_upload_cb();
+										Host_UploadDone();
 									uart0_Close();
 								}
 						}
@@ -245,6 +380,17 @@ void Uart0_IRQHandler(void)
 
 }
 
+#if HOST_TIMER_UART
+void PortB_IRQHandler(void)
+{
+    if (TRUE == Gpio_GetIrqStatus(SIMUART_RX_GPIO_PORT, SIMUART_RX_GPIO_PIN))
+    {
+        Gpio_ClearIrq(SIMUART_RX_GPIO_PORT, SIMUART_RX_GPIO_PIN);
+        Gpio_DisableIrq(SIMUART_RX_GPIO_PORT, SIMUART_RX_GPIO_PIN, GpioIrqFalling);
+        HostTimerUart_Start();
+    }
+}
+#else
 void PortB_IRQHandler(void)
 {
     if (TRUE == Gpio_GetIrqStatus(SIMUART_RX_GPIO_PORT, SIMUART_RX_GPIO_PIN))
@@ -252,24 +398,34 @@ void PortB_IRQHandler(void)
         Gpio_ClearIrq(SIMUART_RX_GPIO_PORT, SIMUART_RX_GPIO_PIN);
         Gpio_DisableIrq(SIMUART_RX_GPIO_PORT, SIMUART_RX_GPIO_PIN, GpioIrqFalling);
 				delay10us(5);
-				if(RX_READ())
+				if(Gpio_GetInputIO(GpioPortB, GpioPin7))
 				{
 					Gpio_ClearIrq(SIMUART_RX_GPIO_PORT, SIMUART_RX_GPIO_PIN);
 					Gpio_EnableIrq(SIMUART_RX_GPIO_PORT, SIMUART_RX_GPIO_PIN,GpioIrqFalling);
 					return ;
 				}
 				
-				delay10us(49);
+				delay10us(54);  // [修改] first sample offset
 				uint8_t Rdata =0;
 
         for (uint8_t rx_bit_cnt = 0; rx_bit_cnt < 8; rx_bit_cnt++)
         {
             Rdata >>= 1;
-            if (RX_READ()) Rdata |= 0x80;
-            delay10us(42); 
+            if (Gpio_GetInputIO(GpioPortB, GpioPin7)) Rdata |= 0x80;
+            if (rx_bit_cnt < 7) delay10us(38);  // [修改] ~420us actual per bit
         }
 
+				if (upData.rxLen >= 127)
+				{
+					upData.rxLen = 0;
+					upData.frame_head = 0;
+				}
 				if(upData.rxLen == 0)upData.frame_head=Rdata;
+				if(upData.rxLen >= 3)
+				{
+					uint16_t frameLen = (uint16_t)(upData.rx_data[1] | ((uint16_t)upData.rx_data[2] << 8));
+					if (frameLen > 127) { upData.rxLen = 0; upData.frame_head = 0; }
+				}
 				if(upData.frame_head==0xA8||upData.frame_head==0x68) upData.rx_data[upData.rxLen++] = Rdata;	
 				
     }		
@@ -284,7 +440,7 @@ void PortB_IRQHandler(void)
             upData.rxDataLen = upData.rxLen;
             upData.rxLen = 0;
             RiDn();
-            if (s_upload_cb != NULL) s_upload_cb();
+            Host_UploadDone();
         }
     }
     else if (upData.rx_data[0] == 0x68 && upData.rxLen > 3)
@@ -297,7 +453,7 @@ void PortB_IRQHandler(void)
                 upData.rxLen = 0;
                 upData.frame_head = 0xAB;
                 RiDn();
-                if (s_upload_cb != NULL) s_upload_cb();
+                Host_UploadDone();
             }
         }
         else
@@ -307,11 +463,13 @@ void PortB_IRQHandler(void)
                 upData.rxDataLen = upData.rxLen;
                 upData.rxLen = 0;
                 RiDn();
-                if (s_upload_cb != NULL) s_upload_cb();
+                Host_UploadDone();
             }
         }
     }
 }
+
+#endif
 
 bool irTimeEn(void)
 {

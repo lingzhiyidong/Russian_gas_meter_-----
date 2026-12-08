@@ -287,6 +287,7 @@ void RegWrite(char *value,uint8_t len)
         uint8_t display_pos = (8 - len) + i; // 靠右显示起始位置 + 当前字符偏移
 
         // 查找字符映射
+        addr = 0;
         for (uint8_t j = 0; j < DECODE_TAB_NUM; j++)
         {
             if (value[i] == BitmapType0Tbl[j].Character)

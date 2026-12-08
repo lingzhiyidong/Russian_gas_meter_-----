@@ -54,8 +54,8 @@ void GPIO_Set_ALL_AIN_Close_GPIO_Clock(void)
     // 开 GPIO 时钟仅用于配置
     Sysctrl_SetPeripheralGate(SysctrlPeripheralGpio, TRUE);
     // SWD 彻底断电
-//    Sysctrl_SetFunc(SysctrlSWDUseIOEn, TRUE);
-//	  Sysctrl_SetPeripheralGate(SysctrlPeripheralSwd, FALSE);
+    Sysctrl_SetFunc(SysctrlSWDUseIOEn, TRUE);
+	  Sysctrl_SetPeripheralGate(SysctrlPeripheralSwd, FALSE);
     // 所有 GPIO = 模拟输入 AIN
     M0P_GPIO->PAADS = 0xFFFF;
     M0P_GPIO->PBADS = 0xFFFF;
@@ -101,6 +101,13 @@ static uint16_t Crc16Modbus_Bitwise(const uint8_t *data, uint16_t len)
 
 void Firmware_CrcInit(void)
 {
+#ifdef DEBUG_CLEAR_CRC_MARK
+    {
+        uint8_t zero[2] = {0, 0};
+        EEPROM_Write(MOD_CRC_ADDR_BZ, zero, 2);
+    }
+    return;
+#endif
     uint8_t flag = 0;
 
     if (!getTxCrc()) {
