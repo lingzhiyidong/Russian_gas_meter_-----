@@ -55,3 +55,8 @@ JLinkLog.txt
 #   .vscode/launch.json              调试配置
 #   v2.1/example/mdk_startup/*.s     启动文件
 # ----------------------------------------------------------------------------
+
+# ---- agent_anlyze 机器输出（体积大、compare 页面刷屏，按 README 第三节可随时重生成）----
+/agent_anlyze/raw/
+# mine*.txt 是自编译对比转储，同样不入库
+/agent_anlyze/_build/mine*.txt

@@ -754,3 +754,8 @@ r.low = (uint32_t)(num - q * K);` 后 123 → 141 条、LCS 82 → 94（**58.4%*
 **结论**：`common_util_bin` 在 `armclang 6.19 -O1` 下的可达上限约 **77~78%**。
 若必须 85%，只有两条路：(a) 换 6.24 重编；(b) 放弃"源码可读"，按机器码逐条写死
 （含手写指令序），本质不再是"复原源码"。
+## 八、为什么 raw/ 和 _build/mine*.txt 不入库
+
+这两个是机器输出（objdump / readelf / 重定位注解 / 自编译对比转储），加起来 3 MB 多，还会把 GitHub 的 compare 页面刷成一堆 txt。
+需要时按「三、复原方法」里的三条命令在本地重新生成即可，不要手改，也不要提交。
+gent_anlyze/_build/HC32L17X.lib 与 2.1/example/MDK/HC32L17X.lib 是同一个库，只保留后者。
